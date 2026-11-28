@@ -207,7 +207,7 @@ const AcousticsPsychoacoustics = () => {
   const tabs = [
     { id: 'learn', label: 'Learn' },
     { id: 'hearing', label: 'Hearing Curve' },
-    { id: 'masking', label: 'Masking Lab' },
+    { id: 'masking', label: 'Masking' },
     { id: 'room', label: 'Room Treatment' },
     { id: 'quiz', label: 'Quiz' },
     { id: 'reference', label: 'Reference' },

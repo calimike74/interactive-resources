@@ -368,7 +368,7 @@ const DistortionLab = () => {
   const copyToOneNote = async () => {
     const date = new Date().toLocaleDateString('en-GB');
 
-    let text = `Distortion Learning Lab - Quiz Results\n${'═'.repeat(50)}\n\n`;
+    let text = `The Distortion bench: quiz results\n${'═'.repeat(50)}\n\n`;
     text += `Date: ${date}\nScore: ${score}/${answeredQuestions.length}\n\n`;
 
     answeredQuestions.forEach((result, idx) => {
@@ -505,7 +505,7 @@ const DistortionLab = () => {
         <CardHeader className="bg-gradient-to-r from-slate-900 to-slate-700 text-white">
           <CardTitle className="flex items-center gap-3 text-2xl">
             <Lightbulb className="w-8 h-8" />
-            Distortion Learning Lab
+            The Distortion bench
             <span className="text-sm font-normal ml-auto">A-Level Music Technology</span>
           </CardTitle>
           <p className="text-slate-200 text-sm mt-2">
@@ -1561,8 +1561,8 @@ const DistortionLab = () => {
       {/* Footer */}
       <div className="mt-6 text-center text-xs text-gray-500 p-4 bg-white rounded border">
         <p>
-          Distortion Learning Lab • A-Level Music Technology Component 4 •
-          Visual learning tool (no audio playback)
+          The Distortion bench, A-Level Music Technology Component 4.
+          A visual tool with no audio playback.
         </p>
       </div>
     </div>
