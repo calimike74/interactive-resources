@@ -118,12 +118,6 @@ const ESSAY_TOPICS = [
     },
 ];
 
-function getAOStats(points) {
-    const ao3Count = points.filter(p => p.ao === 3).length;
-    const ao4Count = points.filter(p => p.ao === 4).length;
-    const ao3Pct = Math.round((ao3Count / points.length) * 100);
-    return { ao3Count, ao4Count, ao3Pct, ao4Pct: 100 - ao3Pct };
-}
 
 const LEVELS = [
     { key: 'full', label: 'Full', icon: '' },
@@ -292,7 +286,10 @@ function QuestionPanel({ topic }) {
 
 function UnderstandTab({ topic }) {
     const [hoveredPoint, setHoveredPoint] = useState(null);
-    const { ao3Pct, ao4Pct } = getAOStats(topic.points);
+    // The bar shows where the marks are (AO3 5, AO4 15 of 20), the same figures as the chips beside it.
+    // It used to show the share of scaffold points tagged AO3 (2 of 5, so "40%"), which read as a wrong mark split.
+    const ao3Pct = Math.round((topic.marks.ao3 / topic.marks.total) * 100);
+    const ao4Pct = 100 - ao3Pct;
 
     return (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
