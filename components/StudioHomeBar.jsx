@@ -49,7 +49,7 @@ export default function StudioHomeBar() {
             ) : (
                 <>
                     <a className="in" href={MEMBER + '/'}>Sign in</a>
-                    <a className="go" href={HOME + '/#ways'}>Start here</a>
+                    <a className="go" href={HOME + '/#start-route'}>Start here</a>
                 </>
             )}
             <style>{`
