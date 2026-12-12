@@ -157,8 +157,7 @@ h1.title em { font-style: italic; font-weight: 400; color: var(--brass); }
 .caveat {
   margin: 0 0 22px; padding: 16px 22px;
   background: linear-gradient(180deg, #18181b 0%, #121214 100%);
-  border: 1px solid rgba(255,255,255,0.10);
-  border-left: 3px solid var(--brass);
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
   border-radius: 6px;
   display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start;
 }
@@ -800,8 +799,8 @@ body.diagnose-active .caution-tape { display: block; }
 .d-section h3::before { content: ''; display: inline-block; width: 14px; height: 1px; background: currentColor; opacity: 0.4; }
 .d-section p { margin: 0; font-size: 14px; line-height: 1.6; color: rgba(236,229,212,0.78); }
 .why-here {
-  background: rgba(212,166,87,0.10); border-left: 2px solid var(--brass);
-  padding: 14px 18px; margin-top: 20px; border-radius: 0 6px 6px 0;
+  background: rgba(212,166,87,0.10); border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
+  padding: 14px 18px; margin-top: 20px; border-radius: 6px;
 }
 .why-here h3 { color: var(--amber); }
 .why-here h3::before { background: var(--amber); opacity: 0.6; }
