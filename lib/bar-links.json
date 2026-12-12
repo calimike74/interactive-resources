@@ -1,0 +1,19 @@
+{
+  "_note": "The one set of words and links for every Music Tech Studio top bar and ball menu (step 4, Mike's yes 12 Dec 2026). Copy this file into each site; never edit a copy. Order is Mike's (8 Nov). Signed out the right side is Sign in + Start here; signed in (member or school pass, cookie mts_signed_in=1 on .musictechstudio.co.uk) it is Your studio alone. Every link opens in the same tab.",
+  "brand": { "label": "Music Tech Studio", "href": "https://musictechstudio.co.uk/" },
+  "links": [
+    { "key": "learn", "label": "Learn", "href": "https://member.musictechstudio.co.uk/member/topics" },
+    { "key": "lessons", "label": "Lessons", "href": "https://musictechstudio.co.uk/lessons" },
+    { "key": "explore", "label": "Explore", "href": "https://resources.musictechstudio.co.uk/" },
+    { "key": "figures", "label": "Figures", "href": "https://musictechstudio.co.uk/figures" },
+    { "key": "teachers", "label": "For teachers", "href": "https://musictechstudio.co.uk/for-teachers" }
+  ],
+  "signedOut": [
+    { "key": "signin", "label": "Sign in", "href": "https://member.musictechstudio.co.uk/" },
+    { "key": "start", "label": "Start here", "href": "https://musictechstudio.co.uk/#start-route" }
+  ],
+  "signedIn": [
+    { "key": "studio", "label": "Your studio", "href": "https://member.musictechstudio.co.uk/member" }
+  ],
+  "signedInCookie": "mts_signed_in"
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { safeStudioOrigin, memberTopicHref, STUDIO_URL } from '../lib/studio-return.js';
+import { safeStudioOrigin, memberTopicHref, memberTopicFor, STUDIO_URL } from '../lib/studio-return.js';
 
 // The defect this file exists to catch (2026-08-20). The bench's way home
 // hard-coded member.musictechstudio.co.uk, but the member area also answers
@@ -83,4 +83,22 @@ test('the named topic wins over what the bench is filed under', () => {
         memberTopicHref('/acoustics-flashcards', null, null),
         `${STUDIO_URL}/member/topics/acoustics`,
     );
+});
+
+// 12 Dec 2026: with no topic the way home was /member/map, which has no page (a 404 signed in).
+test('no topic: the way home is the member home, never the dead Map', () => {
+    assert.equal(memberTopicHref('/not-a-bench', null, null), `${STUDIO_URL}/member`);
+    assert.equal(
+        memberTopicHref('/not-a-bench', null, 'https://grades.musictechstudio.co.uk'),
+        'https://grades.musictechstudio.co.uk/member',
+    );
+});
+
+// The ball's topic link is named after the member topic it goes to, not what the bench is filed under.
+test('the ball\'s topic link: slug and name agree', () => {
+    assert.deepEqual(memberTopicFor('/acoustics-flashcards', 'reverb'), { slug: 'reverb', label: 'Reverb' });
+    const eq = memberTopicFor('/eq-bench', null);
+    assert.equal(eq.slug, 'eq-filters');
+    assert.ok(eq.label.length > 0);
+    assert.equal(memberTopicFor('/not-a-bench', null), null);
 });
