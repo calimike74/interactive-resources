@@ -240,7 +240,6 @@ export default function SignalChainBuilder() {
                     ...card,
                     background: t.accent.successLight,
                     borderColor: t.accent.success,
-                    borderLeft: `4px solid ${t.accent.success}`,
                 }}>
                     <p style={{
                         fontSize: typography.size.sm,
@@ -290,7 +289,6 @@ export default function SignalChainBuilder() {
                     ...card,
                     background: t.accent.errorLight,
                     borderColor: t.accent.error,
-                    borderLeft: `4px solid ${t.accent.error}`,
                 }}>
                     <p style={{
                         fontSize: typography.size.sm,
@@ -322,7 +320,6 @@ export default function SignalChainBuilder() {
                     ...card,
                     background: t.accent.warningLight,
                     borderColor: t.accent.warning,
-                    borderLeft: `4px solid ${t.accent.warning}`,
                 }}>
                     <p style={{
                         fontSize: typography.size.sm,
@@ -359,7 +356,7 @@ export default function SignalChainBuilder() {
             <div style={{
                 ...card,
                 background: t.accent.infoLight,
-                borderLeft: `4px solid ${t.accent.info}`,
+                borderColor: `color-mix(in srgb, ${t.accent.info} 45%, transparent)`,
             }}>
                 <span style={{
                     ...sectionLabel,

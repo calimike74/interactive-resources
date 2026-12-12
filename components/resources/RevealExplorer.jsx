@@ -1705,7 +1705,7 @@ const SpotlightExplorerView = ({ example, onBack }) => {
                                                     padding: '4px 8px',
                                                     background: 'rgba(255,255,255,0.05)',
                                                     borderRadius: borderRadius.sm,
-                                                    borderLeft: `3px solid hsl(${200 + idx * 25}, 70%, 50%)`,
+                                                    border: `1px solid hsla(${200 + idx * 25}, 70%, 50%, 0.45)`,
                                                 }}
                                             >
                                                 <span style={{

@@ -142,7 +142,6 @@ const CopyableNote = ({ title, children, color = '#DCC892', variant = 'definitio
         <div style={{
             background: `linear-gradient(135deg, ${color}15 0%, ${color}08 100%)`,
             border: `1px solid ${color}50`,
-            borderLeft: `4px solid ${color}`,
             borderRadius: '12px',
             padding: '1rem 1.25rem',
             marginTop: '1.5rem'
@@ -316,8 +315,8 @@ const MistakeSection = ({ onComplete }) => {
                             margin: '0 0 1rem 0',
                             padding: '0.75rem 1rem',
                             background: 'rgba(0,0,0,0.3)',
-                            borderLeft: '3px solid #ef4444',
-                            borderRadius: '0 8px 8px 0',
+                            border: '1px solid rgba(239, 68, 68, 0.45)',
+                            borderRadius: '8px',
                             fontStyle: 'italic',
                             color: '#fca5a5'
                         }}>

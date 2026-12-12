@@ -148,7 +148,6 @@ const CopyableNote = ({ title, children, variant = 'definition' }) => {
             style={{
                 background: `linear-gradient(135deg, ${color}15 0%, ${color}08 100%)`,
                 border: `1px solid ${color}50`,
-                borderLeft: `4px solid ${color}`,
                 borderRadius: borderRadius.xl,
                 padding: spacing[4],
                 marginTop: spacing[3],

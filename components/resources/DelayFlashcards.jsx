@@ -306,12 +306,12 @@ const DESIGN_TOKENS_CSS = `
   }
   .dfc-explain-block {
     background: var(--bg);
-    border-left: 2px solid var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
     padding: 0.75rem 1rem;
     margin-top: 0.75rem;
     font-size: 0.9rem;
     color: var(--fg-secondary);
-    border-radius: 0 3px 3px 0;
+    border-radius: 3px;
   }
   .dfc-explain-label {
     font-size: 0.65rem;
@@ -545,12 +545,11 @@ const DESIGN_TOKENS_CSS = `
     padding: 0.75rem 1rem;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-left: 3px solid var(--border);
     border-radius: 4px;
     margin-bottom: 0.5rem;
   }
-  .dfc-summary-item[data-tone="needs-review"] { border-left-color: var(--danger); }
-  .dfc-summary-item[data-tone="mastered"] { border-left-color: var(--success); }
+  .dfc-summary-item[data-tone="needs-review"] { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+  .dfc-summary-item[data-tone="mastered"] { border-color: color-mix(in srgb, var(--success) 45%, transparent); }
   .dfc-summary-item p { margin: 0; }
   .dfc-summary-item p + p { margin-top: 0.35rem; font-size: 0.85rem; color: var(--fg-secondary); }
 

@@ -51,7 +51,7 @@ const InfoTooltip = ({ tooltipKey }) => {
           <h4 className="font-semibold text-sm mb-1">{info.title}</h4>
           <p className="text-xs text-gray-600 mb-2">{info.description}</p>
           {info.examTip && (
-            <p className="text-xs bg-blue-50 p-2 rounded border-l-2 border-blue-500">
+            <p className="text-xs bg-blue-50 p-2 rounded border border-blue-500/45">
               <strong>DAW Context:</strong> {info.examTip}
             </p>
           )}
@@ -486,7 +486,7 @@ const FilterRolloffVisualization = () => {
         {/* Compare Rolloff Tab */}
         {activeTab === 'compare' && (
           <div className="space-y-6">
-            <div className="p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+            <div className="p-4 bg-blue-50 border border-blue-500/45 rounded">
               <p className="text-sm">
                 <strong>Compare how different rolloff slopes affect the filter response.</strong> A steeper slope (more poles) means frequencies beyond the cutoff are attenuated more aggressively.
               </p>
@@ -559,7 +559,7 @@ const FilterRolloffVisualization = () => {
                 </ul>
               </div>
 
-              <div className="p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+              <div className="p-4 bg-blue-50 border border-blue-500/45 rounded">
                 <h4 className="font-medium mb-2">Exam Tip</h4>
                 <p className="text-sm">
                   Be prepared to identify filter types from frequency response graphs.

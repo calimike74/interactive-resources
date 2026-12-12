@@ -1017,8 +1017,7 @@ const TAPE_LAB_CSS = `
 
 .tape-lab .tl-bd-try {
   margin-top: 14px; padding: 12px 14px;
-  background: #efe2c4; border: 1px solid var(--paper-edge);
-  border-left: 3px solid var(--oxblood);
+  background: #efe2c4; border: 1px solid color-mix(in srgb, var(--oxblood) 45%, transparent);
 }
 .tape-lab .tl-bd-try-tag {
   font-family: var(--f-body); font-weight: 700; font-size: 9.5px;
@@ -1041,12 +1040,11 @@ const TAPE_LAB_CSS = `
 .tape-lab .tl-bd-preset {
   text-align: left; cursor: pointer;
   background: var(--paper); border: 1.5px solid var(--paper-edge);
-  border-left: 3px solid var(--paper-edge);
   padding: 14px 16px; transition: all 120ms;
 }
 .tape-lab .tl-bd-preset:hover { background: var(--paper-edge); }
 .tape-lab .tl-bd-preset.active {
-  background: #efe2c4; border-color: var(--oxblood); border-left-color: var(--oxblood);
+  background: #efe2c4; border-color: var(--oxblood);
 }
 .tape-lab .tl-bd-preset-row {
   display: flex; justify-content: space-between; align-items: center;
@@ -1068,8 +1066,7 @@ const TAPE_LAB_CSS = `
 
 .tape-lab .tl-bd-walk {
   margin-top: 18px; padding: 12px 16px;
-  background: var(--paper); border: 1.5px solid var(--paper-edge);
-  border-left: 3px solid var(--oxblood);
+  background: var(--paper); border: 1.5px solid color-mix(in srgb, var(--oxblood) 45%, transparent);
   display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
 }
 .tape-lab .tl-bd-walk-cap {

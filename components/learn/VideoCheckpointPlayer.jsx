@@ -412,7 +412,7 @@ export default function VideoCheckpointPlayer({
                                 padding: spacing[3],
                                 borderRadius: borderRadius.lg,
                                 background: isCorrect ? '#16a34a12' : '#f59e0b12',
-                                borderLeft: `4px solid ${isCorrect ? '#16a34a' : '#f59e0b'}`,
+                                border: `1px solid ${isCorrect ? '#16a34a73' : '#f59e0b73'}`,
                                 fontSize: typography.size.sm,
                                 color: t.text.secondary,
                                 lineHeight: 1.5,

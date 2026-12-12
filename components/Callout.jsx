@@ -76,8 +76,8 @@ export default function Callout({
     return (
         <div
             style={{
-                borderLeft: `3px solid ${config.colour}`,
-                borderRadius: `0 ${borderRadius.lg} ${borderRadius.lg} 0`,
+                border: `1px solid color-mix(in srgb, ${config.colour} 45%, transparent)`,
+                borderRadius: borderRadius.lg,
                 background: config.bgTint,
                 marginBottom: spacing[4],
                 overflow: 'hidden',

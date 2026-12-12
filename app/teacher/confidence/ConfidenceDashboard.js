@@ -155,9 +155,8 @@ function TermRow({ term }) {
             alignItems: 'center',
             background: 'white',
             borderRadius: '10px',
-            border: isUrgent ? '1px solid #FEF3C7' : '1px solid #E5E7EB',
+            border: isUrgent ? '1px solid rgba(245, 158, 11, 0.45)' : isGood ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid #E5E7EB',
             padding: '14px 20px',
-            borderLeft: isUrgent ? '4px solid #F59E0B' : isGood ? '4px solid #10B981' : '4px solid #E5E7EB',
         }}>
             <div>
                 <p style={{

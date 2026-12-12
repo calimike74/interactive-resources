@@ -678,7 +678,7 @@ const AudioLeadsFlashcards = () => {
                 <h4 className="font-medium capitalize mb-2">{category} ({cards.length})</h4>
                 <ul className="space-y-2">
                   {cards.map((card, cardIdx) => (
-                    <li key={cardIdx} className="fc-scroll-item bg-white p-2 rounded border-l-4 border-red-400">
+                    <li key={cardIdx} className="fc-scroll-item bg-white p-2 rounded border border-red-400/45">
                       <p className="font-medium">{card.question}</p>
                       <p className="text-sm text-gray-600 mt-1">{card.practicalExample}</p>
                     </li>
@@ -709,7 +709,7 @@ const AudioLeadsFlashcards = () => {
                 <h4 className="font-medium capitalize mb-2">{category} ({cards.length})</h4>
                 <ul className="space-y-2">
                   {cards.map((card, cardIdx) => (
-                    <li key={cardIdx} className="fc-scroll-item bg-white p-2 rounded border-l-4 border-green-400">
+                    <li key={cardIdx} className="fc-scroll-item bg-white p-2 rounded border border-green-400/45">
                       <p className="font-medium">{card.question}</p>
                       <p className="text-sm text-gray-600 mt-1">{card.furtherLearning}</p>
                     </li>

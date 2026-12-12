@@ -65,8 +65,8 @@ const CopyableNote = ({ title, children, color = 'var(--annotation-info)', varia
   };
   return (
     <div style={{
-      background: `linear-gradient(135deg, ${color}15 0%, ${color}08 100%)`,
-      border: `1px solid ${color}50`, borderLeft: `4px solid ${color}`,
+      background: `linear-gradient(135deg, color-mix(in srgb, ${color} 8%, transparent) 0%, color-mix(in srgb, ${color} 3%, transparent) 100%)`,
+      border: `1px solid color-mix(in srgb, ${color} 31%, transparent)`,
       borderRadius: 'var(--radius-lg)', padding: 'var(--space-4) var(--space-5)', marginTop: 'var(--space-4)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--space-2)' }}>
@@ -347,7 +347,7 @@ const ProductionAnalysis = () => {
                   { label: 'EFFECT', color: 'var(--moss)', body: 'What it does for the music: arrangement, listener experience, genre convention. Connect process to outcome.', stem: '“…creating arrival impact while keeping the vocal intelligible.”' },
                 ].map(card => (
                   <div key={card.label} style={{
-                    background: `${card.color}10`, border: `1px solid ${card.color}50`, borderLeft: `4px solid ${card.color}`,
+                    background: `color-mix(in srgb, ${card.color} 6%, transparent)`, border: `1px solid color-mix(in srgb, ${card.color} 31%, transparent)`,
                     borderRadius: 'var(--radius-md)', padding: 'var(--space-4)'
                   }}>
                     <div style={{ color: card.color, fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 'var(--space-2)' }}>{card.label}</div>

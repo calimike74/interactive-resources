@@ -194,7 +194,7 @@ export default function MCQPhase({ questions, scaffoldLevel, questionOffset, onC
                     padding: spacing[4],
                     borderRadius: borderRadius.lg,
                     background: isCorrect ? t.accent.successLight : t.accent.errorLight,
-                    borderLeft: `4px solid ${isCorrect ? t.accent.success : t.accent.error}`,
+                    border: `1px solid color-mix(in srgb, ${isCorrect ? t.accent.success : t.accent.error} 45%, transparent)`,
                 }}>
                     <p style={{
                         fontSize: typography.size.sm,

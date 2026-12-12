@@ -297,9 +297,9 @@ function ExpandedPanel({ annotation }) {
         <div style={{
             margin: '8px 0 12px 0',
             padding: '14px 16px',
-            borderLeft: `4px solid ${colours.underline}`,
+            border: `1px solid color-mix(in srgb, ${colours.underline} 45%, transparent)`,
             backgroundColor: colours.badgeBg,
-            borderRadius: '0 10px 10px 0',
+            borderRadius: '10px',
             fontSize: '0.9em',
             lineHeight: 1.6,
             animation: 'fadeSlideIn 0.2s ease',

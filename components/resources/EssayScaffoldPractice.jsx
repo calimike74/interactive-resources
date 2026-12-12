@@ -375,7 +375,7 @@ function UnderstandTab({ topic }) {
                                 onMouseLeave={() => setHoveredPoint(null)}
                                 style={{
                                     marginBottom: 8, padding: '6px 10px', borderRadius: 8,
-                                    borderLeft: `3px solid ${isAO3 ? C.ao3 : C.ao4}`,
+                                    border: `1px solid color-mix(in srgb, ${isAO3 ? C.ao3 : C.ao4} 45%, transparent)`,
                                     background: isHovered ? (isAO3 ? C.ao3Soft : C.ao4Soft) : 'transparent',
                                     transition: 'background 0.2s ease', cursor: 'default',
                                 }}

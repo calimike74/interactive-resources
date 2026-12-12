@@ -313,7 +313,7 @@ export default function EssayScaffold() {
                         padding: spacing[3],
                         background: t.accent.warningLight,
                         borderRadius: borderRadius.lg,
-                        borderLeft: `3px solid ${t.accent.warning}`,
+                        border: `1px solid color-mix(in srgb, ${t.accent.warning} 45%, transparent)`,
                         marginBottom: spacing[5],
                         fontSize: typography.size.sm,
                         color: t.text.primary,
@@ -525,7 +525,7 @@ function ScaffoldSidebar({ zone, level, zones, theme: t }) {
                 padding: spacing[3],
                 background: t.accent.infoLight,
                 borderRadius: borderRadius.lg,
-                borderLeft: `3px solid ${t.accent.info}`,
+                border: `1px solid color-mix(in srgb, ${t.accent.info} 45%, transparent)`,
             }}>
                 <div style={{
                     fontSize: typography.size.xs,
@@ -554,7 +554,7 @@ function ScaffoldSidebar({ zone, level, zones, theme: t }) {
                     padding: spacing[3],
                     background: t.accent.successLight,
                     borderRadius: borderRadius.lg,
-                    borderLeft: `3px solid ${t.accent.success}`,
+                    border: `1px solid color-mix(in srgb, ${t.accent.success} 45%, transparent)`,
                 }}>
                     <div style={{
                         fontSize: typography.size.xs,
@@ -584,7 +584,7 @@ function ScaffoldSidebar({ zone, level, zones, theme: t }) {
                     padding: spacing[3],
                     background: t.accent.warningLight,
                     borderRadius: borderRadius.lg,
-                    borderLeft: `3px solid ${t.accent.warning}`,
+                    border: `1px solid color-mix(in srgb, ${t.accent.warning} 45%, transparent)`,
                 }}>
                     <div style={{
                         fontSize: typography.size.xs,

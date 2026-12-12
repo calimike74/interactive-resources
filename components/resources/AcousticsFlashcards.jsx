@@ -435,7 +435,7 @@ const AcousticsFlashcards = () => {
             </h3>
             <div className="space-y-2">
               {needsReview.map((card, idx) => (
-                <div key={idx} className="bg-red-50 p-3 rounded-lg border-l-4 border-red-400">
+                <div key={idx} className="bg-red-50 p-3 rounded-lg border border-red-400/45">
                   <p className="font-medium text-sm">{card.question}</p>
                 </div>
               ))}
@@ -451,7 +451,7 @@ const AcousticsFlashcards = () => {
             </h3>
             <div className="space-y-2">
               {mastered.map((card, idx) => (
-                <div key={idx} className="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
+                <div key={idx} className="bg-green-50 p-3 rounded-lg border border-green-400/45">
                   <p className="font-medium text-sm">{card.question}</p>
                 </div>
               ))}

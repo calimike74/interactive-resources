@@ -735,7 +735,7 @@ export default function ImageExplorerAssessment({ imageSrc, imageAlt, hotspots, 
                                             padding: spacing[3],
                                             background: '#FEF3C7',
                                             borderRadius: borderRadius.lg,
-                                            borderLeft: `4px solid ${h.color}`,
+                                            border: `1px solid color-mix(in srgb, ${h.color} 45%, transparent)`,
                                         }}>
                                             <div style={{
                                                 fontSize: typography.size.sm,

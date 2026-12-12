@@ -969,8 +969,7 @@ a.code:hover, a.code:focus-visible { text-decoration: underline; text-underline-
 
 /* ---- think-then-reveal ---- */
 .callout {
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--gold);
+    border: 1px solid rgba(197, 168, 85, 0.45);
     border-radius: 8px;
     padding: 10px 12px;
     margin: 0 0 10px;

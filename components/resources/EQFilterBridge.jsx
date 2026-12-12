@@ -109,7 +109,6 @@ const CopyableNote = ({ title, children, color = '#74b9ff', variant = 'definitio
         <div style={{
             background: `linear-gradient(135deg, ${color}15 0%, ${color}08 100%)`,
             border: `1px solid ${color}50`,
-            borderLeft: `4px solid ${color}`,
             borderRadius: '12px',
             padding: '1rem 1.25rem',
             marginTop: '1rem'
@@ -633,7 +632,7 @@ const Part2Bridge = ({ onComplete }) => {
                 </button>
             </div>
 
-            <div style={{ marginTop: '1.5rem', padding: '1.25rem', background: 'linear-gradient(90deg, rgba(255,159,67,0.08) 0%, transparent 100%)', borderRadius: '12px', borderLeft: '3px solid #ff9f43', display: 'flex', gap: '1rem' }}>
+            <div style={{ marginTop: '1.5rem', padding: '1.25rem', background: 'linear-gradient(90deg, rgba(255,159,67,0.08) 0%, transparent 100%)', borderRadius: '12px', border: '1px solid rgba(255, 159, 67, 0.45)', display: 'flex', gap: '1rem' }}>
                 <span style={{ background: '#ff9f43', color: '#050507', width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '0.9rem', flexShrink: 0 }}>!</span>
                 <div>
                     <div style={{ fontWeight: '600', color: '#ff9f43', marginBottom: '0.25rem' }}>Key Exam Distinction</div>
