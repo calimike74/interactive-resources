@@ -13,7 +13,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 // copy-out (plain text for notes, markdown for AI assistants).
 // ════════════════════════════════════════════════════════════════════
 
-const FONT_LINK_HREF = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700;800&display=swap';
+const FONT_LINK_HREF = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap';
 
 const TAPE_LAB_CSS = `
 .tape-lab {
