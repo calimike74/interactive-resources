@@ -22,8 +22,11 @@ test('a member-area host is kept', () => {
 });
 
 test('a dev server is kept, so the flow is walkable locally', () => {
-    assert.equal(safeStudioOrigin('http://localhost:3000'), 'http://localhost:3000');
-    assert.equal(safeStudioOrigin('http://127.0.0.1:3457'), 'http://127.0.0.1:3457');
+    assert.equal(safeStudioOrigin('http://localhost:3000', 'localhost'), 'http://localhost:3000');
+    assert.equal(safeStudioOrigin('http://localhost:3000', 'resources.musictechstudio.co.uk'), null);
+    assert.equal(safeStudioOrigin('http://localhost:3000'), null);
+    assert.equal(safeStudioOrigin('http://127.0.0.1:3457', '127.0.0.1'), 'http://127.0.0.1:3457');
+    assert.equal(safeStudioOrigin('http://127.0.0.1:3457', 'workshops.musictechstudio.co.uk'), null);
 });
 
 test('anything else is refused — `home` arrives on the URL and is not trusted', () => {
