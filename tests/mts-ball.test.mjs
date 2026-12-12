@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 // lib/bar-links.json (StudioHomeBar's words) and public/mts-ball.js (the ball on the benches).
 // These tests fail when a copy drifts. Copies of a file drift: the three ball.js copies already have.
 // To update: edit mts-shared, run `node build-ball.mjs --copy <this repo>/public/mts-ball.js` there,
-// and copy bar-links.json to lib/.
+// and copy bar-links.json to lib/ and mts-ball.behaviour.test.mjs (what the ball decides) to tests/.
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ball = readFileSync(join(repo, 'public/mts-ball.js'), 'utf8');
@@ -45,6 +45,11 @@ test('the copies match mts-shared, where the vault is to hand', (t) => {
     if (!shared) return t.skip('mts-shared not found beside this checkout');
     assert.equal(ball, readFileSync(join(shared, 'mts-ball.js'), 'utf8'), 'public/mts-ball.js differs from mts-shared/mts-ball.js');
     assert.deepEqual(links, JSON.parse(readFileSync(join(shared, 'bar-links.json'), 'utf8')), 'lib/bar-links.json differs from mts-shared/bar-links.json');
+    assert.equal(
+        readFileSync(join(repo, 'tests/mts-ball.behaviour.test.mjs'), 'utf8'),
+        readFileSync(join(shared, 'mts-ball.behaviour.test.mjs'), 'utf8'),
+        'tests/mts-ball.behaviour.test.mjs differs from mts-shared',
+    );
 });
 
 test('the words Mike chose: Your studio, member Learn, Start here, nothing opens a new tab', () => {

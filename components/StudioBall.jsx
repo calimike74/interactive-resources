@@ -18,8 +18,11 @@ import { memberTopicFor, useStudioArrival } from '@/lib/studio-return';
 //    carries the way home).
 // A member who came from their studio also gets their topic's link at the top of the menu.
 // z 900 keeps it under the cookie banner (1000): consent keeps priority, as with the rail.
-// 8px from the corner, not 16: the benches' Level slider ends 54px above the bottom at every height,
-// and at 16px the ball would sit on it on a 1280 x 700 screen.
+// It rests half tucked past the left edge, 8px up, as on the workshop rooms and benches: the benches'
+// Level slider ends 54px above the bottom (38px on the Piano Roll), so a whole ball in the corner would
+// sit on it on a 1280 x 700 screen. Hover, focus or a tap brings it out. The Piano Roll's slider reaches
+// even the tucked half, so there it sits halfway up the edge. Checked on all 15 benches at 1280 x 700,
+// 1280 x 720 and 375 x 812 (12 Dec 2026).
 
 function segments(pathname) {
     return (pathname || '').replace(/\.html$/, '').split('/').filter(Boolean);
@@ -51,10 +54,10 @@ export default function StudioBall() {
     // The settings go on window before the script runs (it reads them once), and to the ball itself
     // after, as the page changes without a reload.
     useLayoutEffect(() => {
-        const settings = { here: 'explore', z: 900, inset: 8, hidden: !show, topic };
+        const settings = { here: 'explore', z: 900, inset: 8, tuck: true, place: id === 'piano-roll' ? 'middle' : 'bottom', hidden: !show, topic };
         window.MTS_BALL = settings;
         window.mtsBall?.set(settings);
-    }, [show, topic?.slug, topic?.label]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [show, id, topic?.slug, topic?.label]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return loaded ? <Script src="/mts-ball.js" strategy="afterInteractive" /> : null;
 }

@@ -1,6 +1,6 @@
 // mts-ball.js: BUILT FILE, do not edit. Source: Professional (AI)/mts-shared/mts-ball.src.js + bar-links.json,
 // built by build-ball.mjs. Every site's copy must match it byte for byte.
-// sha256 11a5e0a3d148986dd1940435ed412e6702609df7c6824bcac4b50dffa81b87ad
+// sha256 a47991c522713734f97b90ffb32638c68692b52c7208a13f260a05b67b8a1ee0
 // The ball: Music Tech Studio's one menu, folded into a round button, for the full-screen work pages
 // (Explore benches, 3D rooms, workshop benches) where a full top bar has no room. Step 4 of the one
 // path plan, Mike's yes 12 Dec 2026: same words and links as every top bar (bar-links.json, embedded
@@ -20,7 +20,12 @@
 //   data-z="900"                  stacking order (default 99990)
 //   data-inset="8"                distance from the corner in px (default 16), for a page whose controls
 //                                 come close to the corner
-// At run time: window.mtsBall.set({ here, topic: { slug, label } | null, hidden }).
+//   data-tuck                     rest half tucked past the left edge, the wave mark showing, for pages
+//                                 whose controls reach the corner (the workshop rooms and benches, as the
+//                                 rail tucked into its edge tab there). It comes out on hover, focus or tap.
+//   data-place="middle"           sit halfway up the left edge instead of the bottom, for the few pages
+//                                 with a control in the bottom-left corner itself
+// At run time: window.mtsBall.set({ here, topic: { slug, label } | null, hidden, tuck, place }).
 // The topic link shows only to a member who came from their studio (?from=studio, kept per tab).
 // Signed in (cookie mts_signed_in=1, or a studio arrival this tab) the end of the menu is
 // Your studio; signed out it is Sign in and Start here. The cookie only picks the words.
@@ -44,6 +49,8 @@
     var z = parseInt(given.z || ds.z, 10) || 99990;
     var inset = parseInt(given.inset || ds.inset, 10);
     if (!(inset >= 0)) inset = 16;
+    state.tuck = !!(given.tuck || 'tuck' in ds);
+    state.middle = (given.place || ds.place) === 'middle';
 
     // The studio arrival, as the return rails kept it (same keys, so a site's own code and the ball
     // agree): ?from=studio marks a member's tab, ?home= names which member host their session lives
@@ -53,7 +60,10 @@
     var STUDIO_HOSTS = ['https://member.musictechstudio.co.uk', 'https://grades.musictechstudio.co.uk'];
     var DEV_RE = /^http:\/\/(?:localhost|127\.0\.0\.1):\d{2,5}$/;
     var SLUG_RE = /^[a-z0-9-]{1,40}$/;
-    var okHost = function (h) { return !!h && (STUDIO_HOSTS.indexOf(h) !== -1 || DEV_RE.test(h)); };
+    // A dev server counts as a studio host only when this page is itself on a dev server, so the flow
+    // can be walked locally; on the live sites only the two exact member hosts are kept.
+    var onDev = /^(?:localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+    var okHost = function (h) { return !!h && (STUDIO_HOSTS.indexOf(h) !== -1 || (onDev && DEV_RE.test(h))); };
     var studioHome = LINKS.signedIn[0].href;
     var studioOrigin = new URL(studioHome).origin;
     var fromStudio = false;
@@ -94,6 +104,18 @@
         '  color:#2D2D2D;line-height:1.3;letter-spacing:normal;text-align:left;-webkit-font-smoothing:antialiased;',
         '  transition:transform .32s cubic-bezier(.33,1,.68,1),opacity .22s ease-out}',
         '.mb.is-away{transform:translateY(76px);opacity:0;pointer-events:none}',
+        /* half tucked past the left edge, the mark moved into the half that shows; out on hover, focus or open */
+        '.mb.tuck{left:env(safe-area-inset-left,0px)}',
+        '.mb.tuck .btn{transform:translateX(-22px)}',
+        '.mb.tuck .btn svg{transform:translateX(10px) scale(.82);transition:transform .3s cubic-bezier(.22,1,.36,1)}',
+        '.mb.tuck.out .btn,.mb.tuck.is-open .btn{transform:translateX(8px)}',
+        '.mb.tuck.out .btn svg,.mb.tuck.is-open .btn svg{transform:none}',
+        '.mb.tuck .menu{left:8px}',
+        '.mb.tuck.is-away{transform:translateX(-40px)}',
+        /* halfway up the left edge: the menu opens to the right of the ball */
+        '.mb.mid{bottom:auto;top:calc(50% - 22px)}',
+        '.mb.mid .menu{bottom:auto;top:50%;left:60px;transform:translate(-6px,-50%) scale(.98);transform-origin:0 50%}',
+        '.mb.mid.is-open .menu{transform:translate(0,-50%)}',
         '.btn{display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;',
         '  background:#FFFBF5;color:#2D2D2D;cursor:pointer;-webkit-tap-highlight-color:transparent;',
         '  box-shadow:0 0 0 1px rgba(45,45,45,.12),0 8px 22px -10px rgba(45,45,45,.3);transition:transform .3s cubic-bezier(.22,1,.36,1)}',
@@ -124,7 +146,7 @@
 
     var MARK = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M4 28 C10 28 10 12 16 12 S22 28 28 28 S34 12 38 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
 
-    var host, wrap, btn, menu;
+    var host, shadow, wrap, btn, menu;
     var isOpen = false, pinned = false, openT, closeT;
 
     function link(text, href, cls, here) {
@@ -155,6 +177,11 @@
         }
     }
 
+    function place() {
+        if (state.tuck) wrap.classList.add('tuck'); else wrap.classList.remove('tuck');
+        if (state.middle) wrap.classList.add('mid'); else wrap.classList.remove('mid');
+    }
+
     function open(pin) {
         clearTimeout(closeT);
         if (!isOpen) fill();
@@ -170,6 +197,7 @@
         pinned = false;
         wrap.classList.remove('is-open');
         btn.setAttribute('aria-expanded', 'false');
+        if (shadow.activeElement !== btn) wrap.classList.remove('out');
     }
 
     function mount() {
@@ -178,11 +206,13 @@
         host.setAttribute('data-mts-ball', '');
         host.style.cssText = 'all:initial;position:fixed;left:0;bottom:0;width:0;height:0;z-index:' + z + (state.hidden ? ';display:none' : '');
         var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+        shadow = host.attachShadow ? root : document;
         var style = document.createElement('style');
         style.textContent = CSS;
         root.appendChild(style);
         wrap = document.createElement('div');
         wrap.className = 'mb';
+        place();
         wrap.style.setProperty('--inset', inset + 'px');
         wrap.innerHTML = '<button class="btn" type="button" aria-expanded="false" aria-controls="mb-menu" aria-label="Music Tech Studio menu">'
             + MARK + '</button><nav class="menu" id="mb-menu" aria-label="Music Tech Studio"></nav>';
@@ -204,7 +234,10 @@
             if (!pinned) closeT = setTimeout(close, 320);
         });
         btn.addEventListener('click', function () { if (isOpen && pinned) close(); else open(true); });
-        btn.addEventListener('focus', function () { wrap.classList.remove('is-away'); });
+        btn.addEventListener('focus', function () { wrap.classList.remove('is-away'); wrap.classList.add('out'); });
+        btn.addEventListener('blur', function () { wrap.classList.remove('out'); });
+        wrap.addEventListener('mouseenter', function () { if (canHover.matches) wrap.classList.add('out'); });
+        wrap.addEventListener('mouseleave', function () { if (!isOpen) wrap.classList.remove('out'); });
         menu.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) close(); });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && isOpen) { close(); btn.focus(); }
@@ -238,7 +271,10 @@
             if ('here' in o) state.here = o.here || '';
             if ('topic' in o) state.topic = o.topic || null;
             if ('hidden' in o) state.hidden = !!o.hidden;
+            if ('tuck' in o) state.tuck = !!o.tuck;
+            if ('place' in o) state.middle = o.place === 'middle';
             if (!host) return;
+            place();
             if (state.hidden) close();
             host.style.display = state.hidden ? 'none' : '';
             fill();
