@@ -47,7 +47,7 @@ const TITLE = 'Synth bench';
 const FILES = {};
 const ORIENTS = {
     core: 'The wave leaving the synth and its harmonics, the filter drawn over them in gold. Drag the dot; play the keys.',
-    alevel: 'The synth as sections in signal order, the way the paper draws it, each judged for the part it plays.',
+    alevel: 'Each screen shows what its section is doing to the note. Drag the gold curve to move the cutoff.',
     extension: 'One note in time: the envelope asks, the amplifier and the cutoff obey, the LFO drawn to scale, too slow to hear.',
 };
 const PART_GAIN = { bass: 1, pad: 0.6, lead: 0.85, keys: 0.62 }; // the sources' own gains are SOURCE_GAIN in the model, measured (scripts/measure-synth.mjs)
@@ -495,7 +495,30 @@ export default function SynthBench({ back }) {
         const monoBold = `600 10.5px ${monoFace}`;
         const monoBig = `13px ${monoFace}`;
         const FREQS = logFreqs(220);
+        const FREQS_VCF = logFreqs(160, CUTOFF_MIN, CUTOFF_MAX);
+        const vcfCurveY = new Float32Array(FREQS_VCF.length);
         const DB_TOP = 24; const DB_BOT = -48;
+        // Blender renders for the A-level top panel (loaded once; solid-colour fallback until ready)
+        const plateImg = new Image();
+        plateImg.src = '/bench/synth-plate.webp';
+        const cheekImg = new Image();
+        cheekImg.src = '/bench/synth-cheek.webp';
+        // Normalised plate geometry from public/bench/synth-plate.json (plate 900x600, cheek 66x600)
+        const PLATE_W = 900; const PLATE_H = 600;
+        const PLATE_RATIO = PLATE_W / PLATE_H;
+        const SCR = { x: 0.07, y: 0.2, w: 0.86, h: 0.58 };
+        const LAMP = { x: 0.915, y: 0.095 };
+        const PANEL_ORDER = ['lfo', 'osc', 'filter', 'voices', 'env'];
+        const PLAIN_NAME = { lfo: 'low-frequency oscillator', osc: 'oscillator and mixer', filter: 'filter', voices: 'amplifier and voices', env: 'envelope' };
+        let smoothAmp = 0;
+        let noteStartSec = -1;
+        let seenLastOn = -1;
+        let prevSoundLen = 0;
+        let prevSoundKey = '';
+        let wasSounding = false;
+        let keyRelTime = -1;
+        let keyRelVal = 0;
+        let lastHeldVal = 0;
 
         function draw() {
             const canvas = canvasRef.current;
@@ -513,7 +536,9 @@ export default function SynthBench({ back }) {
             g2.clearRect(0, 0, w, hgt);
             const short = hgt < 330;
             const padL = 18; const padR = 16; const top = short ? 58 : 62; const bottom = hgt - 14;
-            const settingY = 46;
+            // on a phone the caption wraps to a second and third line, so the A-level panel's setting line drops below it
+            const narrowNote = d === 'alevel' && w < 500;
+            const settingY = narrowNote ? 84 : 46;
             const gr = graphRef.current;
             const ctx = ctxRef.current;
             const sounding = gr && ctx ? gr.sounding() : [];
@@ -658,78 +683,687 @@ export default function SynthBench({ back }) {
                 }
                 geomRef.current = { d, L, R, keys, xHz, yDb, hzOfX: (x) => hzOfPos((x - R.x0) / RW), dbOfY: (y) => DB_TOP - ((y - R.top) / RH) * (DB_TOP - DB_BOT) };
             } else if (d === 'alevel') {
-                // ---- the paper's drawing: sections in signal order ----
+                // ---- the synth's top panel: five module plates, each with a live screen ----
                 const all = judgeAll(s0);
                 const sec = sectionOfLast(lastRef.current);
-                const job = PARTS[s0.part].job;
-                g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left';
-                g2.fillText(`The paper's drawing: a synthesiser as sections, in signal order, judged for ${job}`, padL, top + 6);
-                const areaTop = top + 18; const areaBot = bottom - 4;
-                const H = areaBot - areaTop;
-                const gapX = 46; const gapY = short ? 14 : 20;
-                const outW = 44;
-                const bw = Math.floor((w - padL - padR - outW - gapX * 3) / 3);
-                const bh = Math.floor((H - gapY) / 2);
-                const row1 = areaTop; const row2 = areaTop + bh + gapY;
-                const bx = (i) => padL + i * (bw + gapX);
-                boxes = {
-                    osc: { x: bx(0), y: row1, w: bw, h: bh },
-                    filter: { x: bx(1), y: row1, w: bw, h: bh },
-                    voices: { x: bx(2), y: row1, w: bw, h: bh },
-                    lfo: { x: bx(0), y: row2, w: bw, h: bh },
-                    env: { x: bx(1), y: row2, w: bw, h: bh },
-                };
-                const lineOf = {
-                    osc: [`${sourcesShort(s0)}${s0.osc2 === 'pair' ? ' × 2' : s0.osc2 === 'fifth' ? ' + a fifth' : ''}`, `range ${RANGE_WORD[s0.octave]}${s0.osc2 === 'pair' ? `, detune ${s0.detune} ct` : ''}${s0.pulse > 0 ? `, PW ${pwmOn(s0) ? 'by LFO' : `${s0.width} %`}` : ''}`, harmonicsSaid(s0)],
-                    filter: [`${FILTERS[s0.filter].label}, cutoff ${fmtHz(s0.cutoff)}`, `resonance ${s0.res} % (${resDb(s0.res) > 0 ? '+' : ''}${resDb(s0.res).toFixed(0)} dB peak)`, s0.envAmt > 0 ? `env → cutoff ${envOctaves(s0).toFixed(1)} oct` : 'no envelope on the cutoff'],
-                    voices: [`VCA ${s0.vca}, ${VOICES[s0.voices].label.toLowerCase()}${GLIDES[s0.glide].label.toLowerCase() === 'off' ? '' : `, glide ${GLIDES[s0.glide].ms} ms`}`, `level ${Math.round(s0.volume * 100)} %`, s0.vca === 'gate' ? 'the key sets its gain: on, then off' : 'the envelope sets its gain'],
-                    lfo: lfoOn(s0) ? [`${LFO_SHAPES[s0.lfoShape].label.toLowerCase()}, ${fmtRate(s0.lfoRate)}`, `to ${LFO_TARGETS[s0.lfoTarget].label.toLowerCase()}, depth ${s0.lfoDepth} %`, 'a control signal, never heard'] : ['depth 0 %', 'nothing modulated', 'a control signal, never heard'],
-                    env: [`A ${fmtMs(s0.attack)}, D ${fmtMs(s0.decay)}`, `S ${s0.sustain} %, R ${fmtMs(s0.release)}`, 'times, times, a level, a time'],
-                };
-                const arrow = (x0, y0, x1, y1, colour, dashed) => {
-                    g2.strokeStyle = colour; g2.setLineDash(dashed ? [4, 4] : []); g2.beginPath(); g2.moveTo(x0, y0); g2.lineTo(x1, y1); g2.stroke(); g2.setLineDash([]);
-                    const a = Math.atan2(y1 - y0, x1 - x0);
-                    g2.fillStyle = colour; g2.beginPath(); g2.moveTo(x1, y1); g2.lineTo(x1 - 7 * Math.cos(a - 0.4), y1 - 7 * Math.sin(a - 0.4)); g2.lineTo(x1 - 7 * Math.cos(a + 0.4), y1 - 7 * Math.sin(a + 0.4)); g2.closePath(); g2.fill();
-                };
-                // the signal path
-                const my = row1 + bh / 2;
-                arrow(boxes.osc.x + bw, my, boxes.filter.x, my, col.ink, false);
-                arrow(boxes.filter.x + bw, my, boxes.voices.x, my, col.ink, false);
-                arrow(boxes.voices.x + bw, my, boxes.voices.x + bw + outW - 6, my, col.ink, false);
-                g2.fillStyle = col.inkSoft; g2.font = monoSmall; g2.textAlign = 'left'; g2.fillText('Out', boxes.voices.x + bw + outW - 4, my - 6);
-                // the control routes
-                const envTop = boxes.env.y;
-                arrow(boxes.env.x + bw * 0.62, envTop, boxes.voices.x + bw * 0.3, row1 + bh, s0.vca === 'gate' ? col.inkFaint : col.purple, s0.vca === 'gate');
-                arrow(boxes.env.x + bw * 0.38, envTop, boxes.filter.x + bw * 0.5, row1 + bh, s0.envAmt > 0 ? col.purple : col.inkFaint, s0.envAmt === 0);
-                const target = s0.lfoTarget === 'pitch' ? boxes.osc : s0.lfoTarget === 'cutoff' ? boxes.filter : boxes.voices;
-                arrow(boxes.lfo.x + bw * 0.5, boxes.lfo.y, target.x + bw * (s0.lfoTarget === 'pitch' ? 0.5 : 0.18), row1 + bh, lfoOn(s0) ? col.purple : col.inkFaint, !lfoOn(s0));
-                if (pwmOn(s0)) { arrow(boxes.lfo.x + bw * 0.22, boxes.lfo.y, boxes.osc.x + bw * 0.22, row1 + bh, col.purple, false); g2.fillStyle = col.purple; g2.font = monoSmall; g2.textAlign = 'left'; g2.fillText('PW', boxes.osc.x + bw * 0.22 + 5, row1 + bh + 12); }
-                g2.fillStyle = col.purple; g2.font = monoSmall; g2.textAlign = 'left';
-                g2.fillText('control, dashed when not routed', boxes.env.x + bw + 10, row2 + bh - 6);
-                // the boxes
-                for (const id of SECTION_IDS) {
-                    const b = boxes[id];
-                    const gd = all[id];
-                    const lit = sec === id;
-                    rr(g2, b.x, b.y, b.w, b.h, 6);
-                    g2.fillStyle = 'rgba(0, 0, 0, 0.22)'; g2.fill();
-                    g2.strokeStyle = lit ? col.goldBright : col.line; g2.lineWidth = lit ? 2 : 1; g2.stroke(); g2.lineWidth = 1;
-                    g2.fillStyle = lit ? col.goldBright : col.ink; g2.font = `600 12px ${monoFace}`; g2.textAlign = 'left';
-                    g2.fillText(SECTIONS[id].label, b.x + 10, b.y + 17);
-                    g2.fillStyle = col.inkFaint; g2.font = monoSmall;
-                    g2.fillText(SECTIONS[id].name, b.x + 10 + g2.measureText(SECTIONS[id].label).width + 18, b.y + 17);
-                    g2.fillStyle = col.inkSoft; g2.font = mono;
-                    const ls = lineOf[id];
-                    const lh = short ? 14 : 16;
-                    const fit = Math.max(1, Math.min(3, Math.floor((b.h - 36 - 12) / lh)));
-                    ls.slice(0, fit).forEach((t, i) => { g2.fillStyle = i === 2 ? col.inkFaint : col.inkSoft; g2.font = i === 2 ? monoSmall : mono; g2.fillText(t, b.x + 10, b.y + 36 + i * lh); });
-                    const tone = GRADE_TONE[gd.grade];
-                    g2.fillStyle = tone === 'gold' ? col.goldBright : tone === 'coral' ? col.coral : col.inkSoft; g2.font = monoBold; g2.textAlign = 'right';
-                    g2.fillText(gd.grade === 'good' ? `suits ${job}` : gd.grade === 'partly' ? 'partly' : `does not suit ${job}`, b.x + b.w - 10, b.y + b.h - 9);
+                const plateReady = plateImg.complete && plateImg.naturalWidth > 0;
+                const cheekReady = cheekImg.complete && cheekImg.naturalWidth > 0;
+
+                // Responsive layout: largest of 5, 3 or 2 columns with plates >= 150 px wide
+                const plateGap = 4;
+                const cheekGap = 2;
+                const sidePad = w < 480 ? 10 : 16;
+                const areaTop = narrowNote ? 96 : short ? 58 : 62;
+                const areaBot = hgt - (short ? 8 : 12);
+                const availW = Math.max(120, w - sidePad * 2);
+                const availH = Math.max(80, areaBot - areaTop);
+                const cheekPerPlateW = 66 / PLATE_W;
+                const maxPwFor = (c) => (availW - (c - 1) * plateGap - cheekGap * 2) / (c + 2 * cheekPerPlateW);
+                const cols = maxPwFor(5) >= 150 ? 5 : maxPwFor(3) >= 150 ? 3 : 2;
+                const rows = Math.ceil(PANEL_ORDER.length / cols);
+                const routeRows = cols === 2 ? 2 : rows;
+                const routeBand = short ? (rows > 1 ? 12 : 16) : (rows > 1 ? 16 : 20);
+                const phByH = Math.max(24, (availH - routeRows * routeBand) / rows);
+                const pw = Math.max(36, Math.min(maxPwFor(cols), phByH * PLATE_RATIO));
+                // the plate stretches through its middle band only (see drawPlate), so a tall stage gets taller screens, not bigger screws
+                const ps = pw / PLATE_W;
+                const ph = Math.max(pw / PLATE_RATIO, Math.min(phByH, pw * 1.15));
+                const cheekW = 66 * ps;
+                const totalH = rows * ph + routeRows * routeBand;
+                const startY = areaTop + Math.max(0, (availH - totalH) / 2);
+
+                // Live note envelope timing (works for both sequenced bars and held keys)
+                const gate = rdRef.current.gateMs;
+                const span = gate + s.release + 120;
+                const nowSec = ctx ? ctx.currentTime : 0;
+                const lastOnSec = gr && ctx ? gr.lastOn() : -1;
+                const soundKey = sounding.length ? sounding.join(',') : '';
+                if (gr && ctx) {
+                    if (lastOnSec >= 0 && lastOnSec <= nowSec && lastOnSec !== seenLastOn) {
+                        seenLastOn = lastOnSec;
+                        noteStartSec = lastOnSec;
+                    } else if (sounding.length > prevSoundLen || (soundKey !== prevSoundKey && sounding.length > 0 && sounding.length >= prevSoundLen)) {
+                        noteStartSec = nowSec;
+                    } else if (playingRef.current && sounding.length > 0 && noteStartSec >= 0 && (nowSec - noteStartSec) * 1000 >= gate + Math.min(s.release, 60)) {
+                        noteStartSec = nowSec;
+                    }
+                    prevSoundLen = sounding.length;
+                    prevSoundKey = soundKey;
+                } else {
+                    noteStartSec = -1;
+                    prevSoundLen = 0;
+                    prevSoundKey = '';
                 }
-                g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left';
-                g2.fillText(sec ? 'the section you touched last is outlined; touch another to judge it' : 'touch a section to judge it', boxes.lfo.x, boxes.lfo.y + bh + 14);
-                geomRef.current = { d, boxes };
+
+                let envNow = 0;
+                let envDotT = 0;
+                let envActive = false;
+                let gateActive = false;
+                if (gr && ctx && noteStartSec >= 0) {
+                    const sinceMs = Math.max(0, (nowSec - noteStartSec) * 1000);
+                    if (playingRef.current) {
+                        wasSounding = false;
+                        keyRelTime = -1;
+                        if (sinceMs <= gate + s.release) {
+                            envNow = adsrAt(s, sinceMs, gate);
+                            envDotT = sinceMs;
+                            envActive = envNow > 0.002 || sinceMs < s.attack;
+                            gateActive = sinceMs <= gate;
+                        }
+                    } else if (sounding.length > 0) {
+                        envNow = adsrAt(s, sinceMs, Math.max(gate, sinceMs + 1));
+                        envDotT = Math.min(gate, sinceMs);
+                        envActive = true;
+                        gateActive = true;
+                        wasSounding = true;
+                        lastHeldVal = envNow;
+                        keyRelTime = -1;
+                    } else {
+                        if (wasSounding) {
+                            wasSounding = false;
+                            keyRelTime = nowSec;
+                            keyRelVal = lastHeldVal;
+                        }
+                        if (keyRelTime >= 0) {
+                            const relMs = (nowSec - keyRelTime) * 1000;
+                            if (relMs >= 0 && relMs < s.release && keyRelVal > 0.002) {
+                                envNow = keyRelVal * (1 - relMs / s.release);
+                                envDotT = gate + relMs;
+                                envActive = true;
+                            } else {
+                                keyRelTime = -1;
+                            }
+                        }
+                    }
+                } else if (!playingRef.current) {
+                    wasSounding = false;
+                    keyRelTime = -1;
+                }
+                const lfoNow = lfoOn(s) || pwmOn(s) ? lfoValue(s.lfoShape, s.lfoRate, lfoT) : 0;
+                const hasSource = s.pulse > 0 || s.saw > 0 || s.sub > 0 || s.noise > 0;
+                const rawAmpNow = hasSource && (playingRef.current || envActive || sounding.length > 0)
+                    ? (s.vca === 'gate' ? (gateActive ? 1 : 0) : envNow) * (s.lfoTarget === 'amp' && lfoOn(s) ? 1 - (lfoSwing(s) / 2) * (1 - lfoNow) : 1) * s.volume
+                    : 0;
+                smoothAmp = rawAmpNow > smoothAmp ? smoothAmp + (rawAmpNow - smoothAmp) * 0.65 : smoothAmp * 0.84;
+                if (smoothAmp < 0.003) smoothAmp = 0;
+
+                // Compact bottom-band setting items per plate (reusing the old lineOf values)
+                const itemsOf = {
+                    lfo: lfoOn(s0)
+                        ? [LFO_SHAPES[s0.lfoShape].label.toLowerCase(), fmtRate(s0.lfoRate), `${s0.lfoDepth} %`]
+                        : pwmOn(s0)
+                            ? [LFO_SHAPES[s0.lfoShape].label.toLowerCase(), fmtRate(s0.lfoRate), 'PW']
+                            : ['off', 'depth 0 %'],
+                    osc: [
+                        `${sourcesShort(s0)}${s0.osc2 === 'pair' ? ' × 2' : s0.osc2 === 'fifth' ? ' + 5th' : ''}`,
+                        RANGE_WORD[s0.octave],
+                        ...(s0.osc2 === 'pair' ? [`${s0.detune} ct`] : []),
+                        ...(s0.pulse > 0 ? [`PW ${pwmOn(s0) ? 'LFO' : `${s0.width} %`}`] : []),
+                    ],
+                    filter: [
+                        FILTERS[s0.filter].label,
+                        fmtHz(s0.cutoff),
+                        `res ${s0.res} %`,
+                        ...(s0.envAmt > 0 ? [`env ${s0.envAmt} %`] : []),
+                    ],
+                    voices: [
+                        `VCA ${s0.vca}`,
+                        VOICES[s0.voices].label.toLowerCase(),
+                        ...(GLIDES[s0.glide].ms > 0 ? [`glide ${GLIDES[s0.glide].ms} ms`] : []),
+                        ...(s0.arp === 'up' ? ['arp up'] : []),
+                        `vol ${Math.round(s0.volume * 100)} %`,
+                    ],
+                    env: [`A ${fmtMs(s0.attack)}`, `D ${fmtMs(s0.decay)}`, `S ${s0.sustain} %`, `R ${fmtMs(s0.release)}`],
+                };
+
+                // Helper for faint interior screen grid
+                const drawGrid = (sx, sy, sw, sh, nx, ny, midLine = true) => {
+                    g2.lineWidth = 1;
+                    g2.strokeStyle = col.grid;
+                    g2.beginPath();
+                    for (let i = 1; i < nx; i += 1) { const gx = Math.round(sx + (sw * i) / nx) + 0.5; g2.moveTo(gx, sy); g2.lineTo(gx, sy + sh); }
+                    for (let i = 1; i < ny; i += 1) {
+                        if (midLine && i * 2 === ny) continue;
+                        const gy = Math.round(sy + (sh * i) / ny) + 0.5;
+                        g2.moveTo(sx, gy); g2.lineTo(sx + sw, gy);
+                    }
+                    g2.stroke();
+                    if (midLine && ny % 2 === 0) {
+                        const my = Math.round(sy + sh / 2) + 0.5;
+                        g2.strokeStyle = col.gridDiv;
+                        g2.beginPath(); g2.moveTo(sx, my); g2.lineTo(sx + sw, my); g2.stroke();
+                    }
+                };
+
+                // Place rows, walnut cheeks, and plates
+                boxes = {};
+                let vcfGeom = null;
+                const titlePx = pw < 135 ? 11 : pw < 185 ? 12 : pw < 215 ? 12.5 : 13;
+                const subPx = pw < 155 ? 9 : 10;
+                const footPx = pw < 140 ? 8.5 : pw < 175 ? 9.5 : 10;
+                const screenTagFont = `${pw < 150 ? 8.5 : 9.5}px ${monoFace}`;
+                const plateRadius = Math.max(3, Math.min(6, pw * 0.018));
+                const cheekRadius = Math.max(2, Math.min(4, cheekW * 0.2));
+
+                for (let r = 0; r < rows; r += 1) {
+                    const rowIds = PANEL_ORDER.slice(r * cols, (r + 1) * cols);
+                    const n = rowIds.length;
+                    const rowPlatesW = n * pw + (n - 1) * plateGap;
+                    const rowTotalW = rowPlatesW + 2 * cheekW + 2 * cheekGap;
+                    const rowLeft = (w - rowTotalW) / 2;
+                    const rowY = startY + r * (ph + routeBand);
+
+                    // Left walnut cheek
+                    if (cheekReady) g2.drawImage(cheekImg, rowLeft, rowY, cheekW, ph);
+                    else { rr(g2, rowLeft, rowY, cheekW, ph, cheekRadius); g2.fillStyle = '#4b3526'; g2.fill(); }
+
+                    // Right walnut cheek (mirrored)
+                    const rx = rowLeft + cheekW + cheekGap + rowPlatesW + cheekGap;
+                    g2.save();
+                    g2.translate(rx + cheekW, rowY);
+                    g2.scale(-1, 1);
+                    if (cheekReady) g2.drawImage(cheekImg, 0, 0, cheekW, ph);
+                    else { rr(g2, 0, 0, cheekW, ph, cheekRadius); g2.fillStyle = '#4b3526'; g2.fill(); }
+                    g2.restore();
+
+                    // Plates in this row
+                    for (let i = 0; i < n; i += 1) {
+                        const id = rowIds[i];
+                        const bx = rowLeft + cheekW + cheekGap + i * (pw + plateGap);
+                        const b = { x: bx, y: rowY, w: pw, h: ph };
+                        boxes[id] = b;
+
+                        const sx = b.x + b.w * SCR.x;
+                        const sy = b.y + 120 * ps;
+                        const sw = b.w * SCR.w;
+                        const sh = b.h - 252 * ps;
+                        const lx = b.x + b.w * LAMP.x;
+                        const ly = b.y + 57 * ps;
+
+                        // Plate image or solid fallback
+                        if (plateReady) {
+                            // three slices: top and bottom keep their shape (screws, lamp, bevels), the middle stretches
+                            const capH = 180 * ps;
+                            g2.drawImage(plateImg, 0, 0, PLATE_W, 180, b.x, b.y, b.w, capH);
+                            g2.drawImage(plateImg, 0, 180, PLATE_W, 240, b.x, b.y + capH, b.w, b.h - 2 * capH);
+                            g2.drawImage(plateImg, 0, 420, PLATE_W, 180, b.x, b.y + b.h - capH, b.w, capH);
+                        } else {
+                            rr(g2, b.x, b.y, b.w, b.h, plateRadius);
+                            g2.fillStyle = '#262a3a';
+                            g2.fill();
+                            g2.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                            g2.lineWidth = 1;
+                            g2.stroke();
+                            g2.fillStyle = '#151722';
+                            g2.fillRect(sx, sy, sw, sh);
+                            g2.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                            g2.beginPath(); g2.arc(lx, ly, Math.max(3, 18 * ps), 0, Math.PI * 2); g2.stroke();
+                        }
+
+                        // Header: section name + optional plain name
+                        const headY = b.y + 63 * ps;
+                        g2.textBaseline = 'middle';
+                        g2.textAlign = 'left';
+                        g2.font = `600 ${titlePx}px ${monoFace}`;
+                        g2.fillStyle = '#d8dbe6';
+                        const shortLabel = SECTIONS[id].label;
+                        g2.fillText(shortLabel, sx, headY);
+                        const labelW = g2.measureText(shortLabel).width;
+                        const plain = PLAIN_NAME[id];
+                        g2.font = `${subPx}px ${monoFace}`;
+                        const maxHeadX = lx - Math.max(6, 33 * ps) - 4;
+                        if (sx + labelW + 6 + g2.measureText(plain).width <= maxHeadX) {
+                            g2.fillStyle = 'rgba(216, 219, 230, 0.5)';
+                            g2.fillText(plain, sx + labelW + 6, headY + 0.5);
+                        }
+
+                        // Verdict dot inside lamp bezel (the only colour for the verdict)
+                        const grade = all[id].grade;
+                        const dotCol = grade === 'good' ? col.green : grade === 'poor' ? col.coral : col.inkSoft;
+                        const lr = Math.max(2.6, Math.min(5.5, 13.8 * ps));
+                        g2.save();
+                        g2.beginPath();
+                        g2.arc(lx, ly, lr, 0, Math.PI * 2);
+                        g2.fillStyle = dotCol;
+                        if (grade !== 'partly') { g2.shadowColor = dotCol; g2.shadowBlur = 5; }
+                        g2.fill();
+                        g2.restore();
+
+                        // Live screen content (clipped to screen rect)
+                        g2.save();
+                        g2.beginPath();
+                        g2.rect(sx, sy, sw, sh);
+                        g2.clip();
+
+                        if (id === 'lfo') {
+                            drawGrid(sx, sy, sw, sh, 4, 4, true);
+                            const midY = sy + sh / 2;
+                            const lfoActive = lfoOn(s) || pwmOn(s);
+                            if (!lfoActive) {
+                                g2.strokeStyle = col.inkFaint;
+                                g2.globalAlpha = 0.55;
+                                g2.lineWidth = 1.4;
+                                g2.beginPath(); g2.moveTo(sx + 4, midY); g2.lineTo(sx + sw - 4, midY); g2.stroke();
+                                g2.globalAlpha = 1;
+                            } else {
+                                const ampFrac = lfoOn(s) ? (0.32 + 0.58 * (s.lfoDepth / 100)) : (0.35 + 0.5 * ((WIDTH_MAX - s.width) / (WIDTH_MAX - WIDTH_MIN)));
+                                const halfH = (sh / 2 - 6) * ampFrac;
+                                const steps = 120;
+                                g2.beginPath();
+                                for (let k = 0; k <= steps; k += 1) {
+                                    const tSec = (k / steps) * 2;
+                                    const x = sx + (k / steps) * sw;
+                                    const y = midY - lfoValue(s.lfoShape, s.lfoRate, tSec) * halfH;
+                                    if (k === 0) g2.moveTo(x, y); else g2.lineTo(x, y);
+                                }
+                                g2.strokeStyle = col.purple;
+                                g2.lineWidth = 1.8;
+                                g2.lineJoin = 'round';
+                                g2.shadowColor = col.purple;
+                                g2.shadowBlur = 5;
+                                g2.stroke();
+                                g2.shadowBlur = 0;
+                                // Riding dot at real LFO rate across the 2 s window
+                                const tDot = ((lfoT % 2) + 2) % 2;
+                                const dx = sx + (tDot / 2) * sw;
+                                const dy = midY - lfoValue(s.lfoShape, s.lfoRate, tDot) * halfH;
+                                g2.beginPath(); g2.arc(dx, dy, 3.3, 0, Math.PI * 2);
+                                g2.fillStyle = col.white; g2.shadowColor = col.purple; g2.shadowBlur = 7; g2.fill();
+                                g2.shadowBlur = 0;
+                                g2.strokeStyle = col.purple; g2.lineWidth = 1.4; g2.stroke();
+                            }
+                            const lfoTargetWord = !lfoOn(s0) && pwmOn(s0)
+                                ? 'to pulse width'
+                                : s0.lfoTarget === 'cutoff' ? 'to cutoff' : s0.lfoTarget === 'pitch' ? 'to pitch' : 'to amp';
+                            g2.font = screenTagFont;
+                            g2.textAlign = 'right';
+                            g2.textBaseline = 'bottom';
+                            g2.fillStyle = lfoActive ? col.purple : col.inkFaint;
+                            g2.fillText(lfoTargetWord, sx + sw - 5, sy + sh - 4);
+                        } else if (id === 'osc') {
+                            drawGrid(sx, sy, sw, sh, 4, 4, true);
+                            const midY = sy + sh / 2;
+                            const halfH = sh / 2 - 7;
+                            const shape = waveShape(s, { n: 160, cycles: 2, width: wNow });
+                            g2.beginPath();
+                            for (let k = 0; k < shape.raw.length; k += 1) {
+                                const x = sx + (k / (shape.raw.length - 1)) * sw;
+                                const y = midY - shape.raw[k] * halfH;
+                                if (k === 0) g2.moveTo(x, y); else g2.lineTo(x, y);
+                            }
+                            g2.strokeStyle = hasSource ? col.amber : col.inkFaint;
+                            g2.lineWidth = hasSource ? 1.8 : 1.2;
+                            g2.lineJoin = 'round';
+                            g2.lineCap = 'round';
+                            if (hasSource) { g2.shadowColor = col.amber; g2.shadowBlur = 6; }
+                            g2.stroke();
+                            g2.shadowBlur = 0;
+                        } else if (id === 'filter') {
+                            const xHz = (hz) => sx + posOfHz(hz, CUTOFF_MIN, CUTOFF_MAX) * sw;
+                            const yDb = (db) => sy + ((DB_TOP - Math.max(DB_BOT, Math.min(DB_TOP, db))) / (DB_TOP - DB_BOT)) * sh;
+                            // Log frequency & dB grid
+                            g2.lineWidth = 1;
+                            g2.strokeStyle = col.grid;
+                            g2.beginPath();
+                            for (const hz of [100, 300, 1000, 3000, 10000]) { const gx = Math.round(xHz(hz)) + 0.5; g2.moveTo(gx, sy); g2.lineTo(gx, sy + sh); }
+                            g2.stroke();
+                            for (const db of [0, -24]) {
+                                const gy = Math.round(yDb(db)) + 0.5;
+                                g2.strokeStyle = db === 0 ? col.gridDiv : col.grid;
+                                g2.beginPath(); g2.moveTo(sx, gy); g2.lineTo(sx + sw, gy); g2.stroke();
+                            }
+
+                            // Live modulated cutoff when a note is sounding (envelope + LFO)
+                            const modActive = playingRef.current || envActive || sounding.length > 0;
+                            const modOct = modActive
+                                ? envOctaves(s) * envNow + (s.lfoTarget === 'cutoff' && lfoOn(s) ? (lfoSwing(s) * lfoNow) / 1200 : 0)
+                                : 0;
+                            const liveCut = Math.max(20, Math.min(20000, s.cutoff * 2 ** modOct));
+                            const sLive = Math.abs(liveCut - s.cutoff) < 0.5 ? s : { ...s, cutoff: liveCut };
+                            const lines = spectrum(sLive, undefined, { width: wNow });
+                            const nz = noiseLevel(sLive);
+                            const norm = Math.max(...lines.map((l) => l.amp), nz, 1e-6);
+                            const curve = s.bypass ? null : filterCurve(sLive, FREQS_VCF);
+
+                            // Noise floor, shaped by the filter
+                            if (nz > 0) {
+                                const nDb = 20 * Math.log10(nz / norm);
+                                g2.beginPath(); g2.moveTo(sx, sy + sh);
+                                for (let k = 0; k < FREQS_VCF.length; k += 1) {
+                                    g2.lineTo(xHz(FREQS_VCF[k]), yDb(nDb + (curve ? curve[k].db : 0)));
+                                }
+                                g2.lineTo(sx + sw, sy + sh); g2.closePath();
+                                g2.fillStyle = col.teal; g2.globalAlpha = 0.14; g2.fill(); g2.globalAlpha = 1;
+                            }
+
+                            // Faint grey raw harmonic sticks + brighter passed sticks under the curve
+                            for (const l of lines) {
+                                const hx = xHz(l.hz);
+                                const yRaw = yDb(20 * Math.log10(l.amp / norm));
+                                const yOut = yDb(20 * Math.log10(Math.max(1e-6, l.out / norm)));
+                                g2.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+                                g2.lineWidth = 1;
+                                g2.beginPath(); g2.moveTo(hx, sy + sh); g2.lineTo(hx, yRaw); g2.stroke();
+                                g2.strokeStyle = l.src === 'sub' ? col.teal : l.osc === 2 ? col.green : l.src === 'saw' ? col.amber : col.purple;
+                                g2.lineWidth = 1.8;
+                                g2.beginPath(); g2.moveTo(hx, sy + sh); g2.lineTo(hx, yOut); g2.stroke();
+                            }
+
+                            // Gold filter curve + draggable cutoff handle
+                            if (curve) {
+                                g2.beginPath();
+                                for (let k = 0; k < curve.length; k += 1) {
+                                    const cx = xHz(curve[k].hz);
+                                    const cy = yDb(curve[k].db);
+                                    vcfCurveY[k] = cy;
+                                    if (k === 0) g2.moveTo(cx, cy); else g2.lineTo(cx, cy);
+                                }
+                                g2.shadowColor = 'rgba(240, 212, 138, 0.65)';
+                                g2.shadowBlur = 8;
+                                g2.strokeStyle = col.goldBright;
+                                g2.lineWidth = 2;
+                                g2.lineJoin = 'round';
+                                g2.stroke();
+                                g2.shadowBlur = 0;
+
+                                const dx = xHz(s.cutoff);
+                                const dy = yDb(resDb(s.res));
+                                const hot = dragRef.current?.kind === 'cut' || hoverRef.current?.kind === 'cut';
+                                g2.setLineDash([2, 3]);
+                                g2.strokeStyle = col.gold;
+                                g2.globalAlpha = 0.55;
+                                g2.lineWidth = 1;
+                                g2.beginPath(); g2.moveTo(dx, dy); g2.lineTo(dx, sy + sh); g2.stroke();
+                                g2.setLineDash([]);
+                                g2.globalAlpha = 1;
+
+                                g2.beginPath();
+                                g2.arc(dx, dy, hot ? 6.5 : 5, 0, Math.PI * 2);
+                                g2.fillStyle = col.goldBright;
+                                g2.fill();
+                                g2.strokeStyle = '#17172b';
+                                g2.lineWidth = 1.5;
+                                g2.stroke();
+                                g2.lineWidth = 1;
+
+                                handle = { x: dx, y: dy };
+                                vcfGeom = {
+                                    sx, sy, sw, sh,
+                                    hzOfX: (x) => hzOfPos((x - sx) / sw, CUTOFF_MIN, CUTOFF_MAX),
+                                    yAtX: (x) => {
+                                        const idx = Math.max(0, Math.min(vcfCurveY.length - 1, Math.round(((x - sx) / sw) * (vcfCurveY.length - 1))));
+                                        return vcfCurveY[idx];
+                                    },
+                                };
+                            }
+                        } else if (id === 'voices') {
+                            drawGrid(sx, sy, sw, sh, 4, 2, false);
+                            const barW = Math.max(6, Math.min(10, Math.round(sw * 0.065)));
+                            const barX = sx + sw - barW - 4;
+                            const barY = sy + 5;
+                            const barH = sh - 10;
+                            const px0 = sx + 4;
+                            const pwPlot = Math.max(20, barX - 6 - px0);
+                            const pyTop = sy + 6;
+                            const pyBot = sy + sh - 5;
+                            const phPlot = pyBot - pyTop;
+                            const tremOn = s.lfoTarget === 'amp' && lfoOn(s);
+                            const swing = tremOn ? lfoSwing(s) : 0;
+
+                            // Faint key-up marker
+                            const gx = Math.round(px0 + (gate / span) * pwPlot) + 0.5;
+                            g2.strokeStyle = col.gridDiv;
+                            g2.setLineDash([2, 3]);
+                            g2.beginPath(); g2.moveTo(gx, sy); g2.lineTo(gx, sy + sh); g2.stroke();
+                            g2.setLineDash([]);
+
+                            // Loudness shape over time (hard rectangle on Gate, envelope on Env)
+                            const ampAtMs = (ms) => {
+                                const base = s.vca === 'gate' ? (ms <= gate ? 1 : 0) : adsrAt(s, ms, gate);
+                                if (!tremOn) return base;
+                                const l = lfoValue(s.lfoShape, s.lfoRate, ms / 1000);
+                                return base * (1 - (swing / 2) * (1 - l));
+                            };
+                            const traceVca = () => {
+                                g2.beginPath();
+                                if (s.vca === 'gate' && !tremOn) {
+                                    g2.moveTo(px0, pyBot);
+                                    g2.lineTo(px0, pyTop);
+                                    g2.lineTo(px0 + (gate / span) * pwPlot, pyTop);
+                                    g2.lineTo(px0 + (gate / span) * pwPlot, pyBot);
+                                    g2.lineTo(px0 + pwPlot, pyBot);
+                                } else if (!tremOn) {
+                                    const pts = [0];
+                                    if (s.attack < gate) pts.push(s.attack);
+                                    if (s.attack + s.decay < gate) pts.push(s.attack + s.decay);
+                                    pts.push(gate, Math.min(span, gate + s.release), span);
+                                    for (let k = 0; k < pts.length; k += 1) {
+                                        const ms = pts[k];
+                                        const x = px0 + Math.max(0, Math.min(1, ms / span)) * pwPlot;
+                                        const y = pyBot - adsrAt(s, ms, gate) * phPlot;
+                                        if (k === 0) g2.moveTo(x, y); else g2.lineTo(x, y);
+                                    }
+                                } else {
+                                    const steps = 80;
+                                    for (let k = 0; k <= steps; k += 1) {
+                                        const ms = (k / steps) * span;
+                                        const x = px0 + (k / steps) * pwPlot;
+                                        const y = pyBot - ampAtMs(ms) * phPlot;
+                                        if (k === 0) g2.moveTo(x, y); else g2.lineTo(x, y);
+                                    }
+                                }
+                            };
+                            traceVca();
+                            g2.lineTo(px0 + pwPlot, pyBot);
+                            g2.lineTo(px0, pyBot);
+                            g2.closePath();
+                            g2.fillStyle = col.green;
+                            g2.globalAlpha = 0.2;
+                            g2.fill();
+                            g2.globalAlpha = 1;
+                            traceVca();
+                            g2.strokeStyle = col.green;
+                            g2.lineWidth = 1.8;
+                            g2.lineJoin = 'round';
+                            g2.stroke();
+
+                            // Live vertical level bar at right edge
+                            rr(g2, barX, barY, barW, barH, 2);
+                            g2.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                            g2.fill();
+                            const fillH = Math.round(barH * Math.max(0, Math.min(1, smoothAmp)));
+                            if (fillH > 0) {
+                                g2.fillStyle = col.green;
+                                g2.fillRect(barX, barY + barH - fillH, barW, fillH);
+                            }
+                            g2.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                            g2.lineWidth = 1;
+                            rr(g2, barX + 0.5, barY + 0.5, barW - 1, barH - 1, 2);
+                            g2.stroke();
+                        } else if (id === 'env') {
+                            drawGrid(sx, sy, sw, sh, 4, 2, false);
+                            const ex0 = sx + 5;
+                            const ew = sw - 10;
+                            const eyTop = sy + 6;
+                            const eyBot = sy + sh - 5;
+                            const eh = eyBot - eyTop;
+                            const xMs = (ms) => ex0 + Math.max(0, Math.min(1, ms / span)) * ew;
+                            const yEnv = (val) => eyBot - Math.max(0, Math.min(1, val)) * eh;
+
+                            // Faint key-up marker
+                            const gx = Math.round(xMs(gate)) + 0.5;
+                            g2.strokeStyle = col.gridDiv;
+                            g2.setLineDash([2, 3]);
+                            g2.beginPath(); g2.moveTo(gx, sy); g2.lineTo(gx, sy + sh); g2.stroke();
+                            g2.setLineDash([]);
+
+                            // Exact ADSR breakpoints via adsrAt so instant attacks stay crisp
+                            const pts = [0];
+                            if (s.attack < gate) pts.push(s.attack);
+                            if (s.attack + s.decay < gate) pts.push(s.attack + s.decay);
+                            pts.push(gate, Math.min(span, gate + s.release), span);
+                            const traceEnv = () => {
+                                g2.beginPath();
+                                for (let k = 0; k < pts.length; k += 1) {
+                                    const t = pts[k];
+                                    const x = xMs(t);
+                                    const y = yEnv(adsrAt(s, t, gate));
+                                    if (k === 0) g2.moveTo(x, y); else g2.lineTo(x, y);
+                                }
+                            };
+                            traceEnv();
+                            g2.lineTo(ex0 + ew, eyBot);
+                            g2.lineTo(ex0, eyBot);
+                            g2.closePath();
+                            g2.fillStyle = col.purple;
+                            g2.globalAlpha = 0.18;
+                            g2.fill();
+                            g2.globalAlpha = 1;
+                            traceEnv();
+                            g2.strokeStyle = col.purple;
+                            g2.lineWidth = 1.8;
+                            g2.lineJoin = 'round';
+                            g2.stroke();
+
+                            // Walking dot along the ADSR from last note-on, resting at start on release
+                            const dotX = envActive ? xMs(envDotT) : ex0;
+                            const dotY = envActive ? yEnv(envNow) : eyBot;
+                            g2.beginPath();
+                            g2.arc(dotX, dotY, envActive ? 3.5 : 2.5, 0, Math.PI * 2);
+                            if (envActive) {
+                                g2.fillStyle = col.white;
+                                g2.shadowColor = col.purple;
+                                g2.shadowBlur = 8;
+                                g2.fill();
+                                g2.shadowBlur = 0;
+                                g2.strokeStyle = col.purple;
+                                g2.lineWidth = 1.4;
+                                g2.stroke();
+                            } else {
+                                g2.fillStyle = col.purple;
+                                g2.globalAlpha = 0.55;
+                                g2.fill();
+                                g2.globalAlpha = 1;
+                            }
+
+                            // Target words inside ENV screen
+                            const envTargets = [];
+                            if (s0.vca !== 'gate') envTargets.push('to amp');
+                            if (s0.envAmt > 0) envTargets.push('to cutoff');
+                            if (envTargets.length) {
+                                g2.font = screenTagFont;
+                                g2.textAlign = 'right';
+                                g2.textBaseline = 'top';
+                                g2.fillStyle = col.purple;
+                                envTargets.forEach((txt, ti) => {
+                                    g2.fillText(txt, sx + sw - 5, sy + 4 + ti * (pw < 150 ? 10 : 11));
+                                });
+                            }
+                        }
+                        g2.restore();
+
+                        // Bottom band: one line of settings, cut from end if too wide, never wrap
+                        g2.save();
+                        g2.beginPath();
+                        g2.rect(sx, sy + sh, sw, b.y + b.h - (sy + sh));
+                        g2.clip();
+                        g2.font = `${footPx}px ${monoFace}`;
+                        g2.fillStyle = col.inkSoft;
+                        g2.textAlign = 'left';
+                        g2.textBaseline = 'middle';
+                        const parts = [...itemsOf[id]];
+                        let line = parts.join('  ');
+                        while (parts.length > 1 && g2.measureText(line).width > sw) {
+                            parts.pop();
+                            line = parts.join('  ');
+                        }
+                        g2.fillText(line, sx, b.y + b.h - 63 * ps);
+                        g2.restore();
+
+                        // Last-touched section frame
+                        if (sec === id) {
+                            rr(g2, b.x + 1, b.y + 1, b.w - 2, b.h - 2, plateRadius);
+                            g2.strokeStyle = col.goldBright;
+                            g2.lineWidth = 2;
+                            g2.stroke();
+                            g2.lineWidth = 1;
+                        }
+                    }
+                }
+
+                // Silk-screen signal route under each row: VCO -> VCF -> VCA -> Out
+                const silk = 'rgba(216, 219, 230, 0.35)';
+                const silkOut = 'rgba(216, 219, 230, 0.55)';
+                const head = (x, y) => {
+                    g2.fillStyle = silk;
+                    g2.beginPath();
+                    g2.moveTo(x, y);
+                    g2.lineTo(x - 5, y - 2.6);
+                    g2.lineTo(x - 5, y + 2.6);
+                    g2.closePath();
+                    g2.fill();
+                };
+                const segLine = (x0, x1, y, { tickL = false, tickR = false, arrowAt = null, plateBot = 0 } = {}) => {
+                    g2.strokeStyle = silk;
+                    g2.lineWidth = 1;
+                    g2.beginPath();
+                    if (tickL) { g2.moveTo(x0, plateBot + 2); g2.lineTo(x0, y); }
+                    g2.moveTo(x0, y); g2.lineTo(x1, y);
+                    if (tickR) { g2.moveTo(x1, y); g2.lineTo(x1, plateBot + 2); }
+                    g2.stroke();
+                    if (arrowAt != null) head(arrowAt, y);
+                };
+                const bOsc = boxes.osc;
+                const bFlt = boxes.filter;
+                const bVca = boxes.voices;
+                const cxOf = (b) => b.x + b.w / 2;
+                g2.font = `${pw < 150 ? 8.5 : 9.5}px ${monoFace}`;
+                g2.textAlign = 'left';
+                g2.textBaseline = 'middle';
+
+                if (cols === 5) {
+                    const ry = Math.round(bOsc.y + ph + routeBand * 0.55) + 0.5;
+                    const oscCx = cxOf(bOsc); const fltCx = cxOf(bFlt); const vcaCx = cxOf(bVca);
+                    const outEnd = bVca.x + bVca.w - 22;
+                    segLine(oscCx, fltCx, ry, { tickL: true, tickR: true, arrowAt: (oscCx + fltCx) / 2 + 2, plateBot: bOsc.y + ph });
+                    segLine(fltCx, vcaCx, ry, { tickR: true, arrowAt: (fltCx + vcaCx) / 2 + 2, plateBot: bFlt.y + ph });
+                    segLine(vcaCx, outEnd, ry, { arrowAt: outEnd, plateBot: bVca.y + ph });
+                    g2.fillStyle = silkOut;
+                    g2.fillText('Out', outEnd + 4, ry);
+                } else if (cols === 3) {
+                    const ry0 = Math.round(bOsc.y + ph + routeBand * 0.55) + 0.5;
+                    const oscCx = cxOf(bOsc); const fltCx = cxOf(bFlt);
+                    segLine(oscCx, fltCx, ry0, { tickL: true, tickR: true, arrowAt: (oscCx + fltCx) / 2 + 2, plateBot: bOsc.y + ph });
+                    segLine(fltCx, bFlt.x + bFlt.w - 4, ry0, { arrowAt: bFlt.x + bFlt.w - 4, plateBot: bFlt.y + ph });
+
+                    const ry1 = Math.round(bVca.y + ph + routeBand * 0.55) + 0.5;
+                    const vcaCx = cxOf(bVca);
+                    const outEnd = bVca.x + bVca.w - 22;
+                    segLine(bVca.x + 4, vcaCx, ry1, { tickR: true, arrowAt: (bVca.x + 4 + vcaCx) / 2 + 2, plateBot: bVca.y + ph });
+                    segLine(vcaCx, outEnd, ry1, { arrowAt: outEnd, plateBot: bVca.y + ph });
+                    g2.fillStyle = silkOut;
+                    g2.fillText('Out', outEnd + 4, ry1);
+                } else {
+                    const ry0 = Math.round(bOsc.y + ph + routeBand * 0.55) + 0.5;
+                    const oscCx = cxOf(bOsc);
+                    segLine(oscCx, bOsc.x + bOsc.w - 4, ry0, { tickL: true, arrowAt: bOsc.x + bOsc.w - 4, plateBot: bOsc.y + ph });
+
+                    const ry1 = Math.round(bFlt.y + ph + routeBand * 0.55) + 0.5;
+                    const fltCx = cxOf(bFlt); const vcaCx = cxOf(bVca);
+                    const outEnd = bVca.x + bVca.w - 20;
+                    segLine(bFlt.x + 4, fltCx, ry1, { tickR: true, arrowAt: (bFlt.x + 4 + fltCx) / 2 + 2, plateBot: bFlt.y + ph });
+                    segLine(fltCx, vcaCx, ry1, { tickR: true, arrowAt: (fltCx + vcaCx) / 2 + 2, plateBot: bVca.y + ph });
+                    segLine(vcaCx, outEnd, ry1, { arrowAt: outEnd, plateBot: bVca.y + ph });
+                    g2.fillStyle = silkOut;
+                    g2.fillText('Out', outEnd + 3, ry1);
+                }
+
+                g2.textBaseline = 'alphabetic';
+                g2.lineWidth = 1;
+                g2.globalAlpha = 1;
+                g2.shadowBlur = 0;
+                g2.setLineDash([]);
+                geomRef.current = { d, boxes, vcf: vcfGeom };
             } else {
                 // ---- the machine: one note in time ----
                 const tl = timeline(s0);
@@ -847,11 +1481,21 @@ export default function SynthBench({ back }) {
         return () => cancelAnimationFrame(raf);
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // ---- the stage's pointer: the dot, the keys, the sections ----
+    // ---- the stage's pointer: the dot, the keys, the sections, the A-level cutoff ----
     const hitKey = (px, py) => { const gm = geomRef.current; if (!gm || gm.d !== 'core') return null; return gm.keys.find((k) => px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h) || null; };
     const nearDot = (px, py) => { const gm = geomRef.current; const c = canvasRef.current; if (!gm || gm.d !== 'core' || !c?.dataset.handle) return false; const [hx, hy] = c.dataset.handle.split(':').map(Number); return Math.hypot(hx - px, hy - py) <= 13; };
+    const nearCutHandle = (px, py) => { const gm = geomRef.current; const c = canvasRef.current; if (!gm || gm.d !== 'alevel' || !gm.vcf || !c?.dataset.handle) return false; const [hx, hy] = c.dataset.handle.split(':').map(Number); return Math.hypot(hx - px, hy - py) <= 14; };
+    const nearCut = (px, py) => {
+        if (nearCutHandle(px, py)) return true;
+        const gm = geomRef.current;
+        if (!gm || gm.d !== 'alevel' || !gm.vcf) return false;
+        const v = gm.vcf;
+        if (px < v.sx || px > v.sx + v.sw || py < v.sy || py > v.sy + v.sh) return false;
+        return Math.abs(py - v.yAtX(px)) <= 10;
+    };
     const hitBox = (px, py) => { const gm = geomRef.current; if (!gm || gm.d !== 'alevel') return null; return SECTION_IDS.find((id) => { const b = gm.boxes[id]; return px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h; }) || null; };
     const dotTo = (px, py) => { const gm = geomRef.current; if (!gm || gm.d !== 'core') return; const hz = gm.hzOfX(Math.max(gm.R.x0, Math.min(gm.R.x1, px))); const db = gm.dbOfY(py); setState((st) => dragDot(st, hz, db)); };
+    const cutTo = (px) => { const gm = geomRef.current; if (!gm || gm.d !== 'alevel' || !gm.vcf) return; const v = gm.vcf; const hz = v.hzOfX(Math.max(v.sx, Math.min(v.sx + v.sw, px))); setState((st) => setCutoff(st, hz)); };
     const onStageDown = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const px = e.clientX - rect.left; const py = e.clientY - rect.top;
@@ -860,6 +1504,14 @@ export default function SynthBench({ back }) {
             e.currentTarget.setPointerCapture(e.pointerId);
             dragRef.current = { kind: 'dot' };
             touch('stage');
+            return;
+        }
+        if (nearCut(px, py)) {
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            dragRef.current = { kind: 'cut' };
+            touch('filter');
+            if (!nearCutHandle(px, py)) cutTo(px);
             return;
         }
         const k = hitKey(px, py);
@@ -877,15 +1529,19 @@ export default function SynthBench({ back }) {
         const rect = e.currentTarget.getBoundingClientRect();
         const px = e.clientX - rect.left; const py = e.clientY - rect.top;
         if (dragRef.current?.kind === 'dot') { dotTo(px, py); return; }
+        if (dragRef.current?.kind === 'cut') { cutTo(px); return; }
         if (dragRef.current?.kind === 'key') {
             const k = hitKey(px, py);
             if (k && k.midi !== dragRef.current.midi) { keyOff(dragRef.current.midi); dragRef.current.midi = k.midi; keyOn(k.midi); }
             return;
         }
+        const onCut = nearCut(px, py);
+        const boxHit = hitBox(px, py);
+        e.currentTarget.style.cursor = onCut ? 'ew-resize' : boxHit ? 'pointer' : '';
         if (nearDot(px, py)) { if (hover?.kind !== 'dot') setHover({ kind: 'dot', x: px, y: py, stageW: rect.width, stageH: rect.height }); return; }
+        if (onCut) { if (hover?.kind !== 'cut') setHover({ kind: 'cut', x: px, y: py, stageW: rect.width, stageH: rect.height }); return; }
         if (!teach) { if (hover) setHover(null); return; }
-        const b = hitBox(px, py);
-        if (b) { if (hover?.kind === 'box' && hover.id === b) return; setHover({ kind: 'box', id: b, x: px, y: py, stageW: rect.width, stageH: rect.height }); return; }
+        if (boxHit) { if (hover?.kind === 'box' && hover.id === boxHit) return; setHover({ kind: 'box', id: boxHit, x: px, y: py, stageW: rect.width, stageH: rect.height }); return; }
         const k = hitKey(px, py);
         if (k) { if (hover?.kind === 'key' && hover.midi === k.midi) return; setHover({ kind: 'key', midi: k.midi, x: px, y: py, stageW: rect.width, stageH: rect.height }); return; }
         const gm = geomRef.current;
@@ -1256,6 +1912,7 @@ export default function SynthBench({ back }) {
     const hoverTip = () => {
         if (!hover) return null;
         if (hover.kind === 'dot') return <><i>cutoff, {fmtHz(state.cutoff)}</i><p>Drag across to move the cutoff, up for more resonance. The Cutoff slider follows.</p></>;
+        if (hover.kind === 'cut') return <><i>cutoff, {fmtHz(state.cutoff)}</i><p>Drag left or right to move the cutoff. The Cutoff slider follows.</p></>;
         if (hover.kind === 'key') return <><i>{noteName(hover.midi)}, {fmtHz(midiHz(hover.midi) * 2 ** state.octave)}</i><p>Press to play the voice at this note; {KEYBOARD_KEYS.charAt(hover.midi - PARTS[state.part].keyC).toUpperCase()} on your keyboard does the same.</p></>;
         if (hover.kind === 'box') { const gd = judgeAll(state)[hover.id]; return <><i>{SECTIONS[hover.id].label}, {GRADE_WORD[gd.grade]} {PARTS[state.part].job}</i><p>{gd.why.charAt(0).toUpperCase() + gd.why.slice(1)}.</p></>; }
         if (hover.kind === 'time') { const g = readings(state).gateMs; const e = adsrAt(state, hover.ms, g); return <><i>{fmtMs(hover.ms)}, envelope {Math.round(e * 100)} %</i><p>{hover.ms <= g ? `The key is down: ${hover.ms < state.attack ? 'the attack is rising' : hover.ms < state.attack + state.decay ? 'the decay is falling to the sustain' : 'holding at the sustain'}.` : `The key is up: the release is ${Math.round((1 - Math.min(1, (hover.ms - g) / state.release)) * 100)} % of the way to silence.`}</p></>; }
@@ -1266,7 +1923,7 @@ export default function SynthBench({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={maths ? (ext ? 'One note in time: the envelope, the amplifier, the cutoff and the LFO as lanes' : 'The synthesiser as sections in signal order, each judged for the part') : 'The wave leaving the synth, its harmonics with the filter drawn over them, and a keyboard'}
+                aria-label={maths ? (ext ? 'One note in time: the envelope, the amplifier, the cutoff and the LFO as lanes' : 'The synthesiser\'s top panel: five screens, LFO, oscillator, filter, amplifier and envelope, each showing what its section does to the note. The filter curve is the cutoff, drag it left or right.') : 'The wave leaving the synth, its harmonics with the filter drawn over them, and a keyboard'}
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
@@ -1287,12 +1944,7 @@ export default function SynthBench({ back }) {
                         {state.osc2 !== 'off' ? <span><i style={{ background: 'var(--gen-1)' }} />{state.osc2 === 'fifth' ? 'a fifth up' : 'osc 2'}</span> : null}
                         <span><i style={{ background: 'var(--gold-bright)' }} />filter</span>
                     </>
-                ) : depth === 'alevel' ? (
-                    <>
-                        <span><i style={{ background: 'rgba(255,255,255,0.86)' }} />signal</span>
-                        <span><i style={{ background: 'var(--gen-3)' }} />control</span>
-                    </>
-                ) : (
+                ) : depth === 'alevel' ? null : (
                     <>
                         <span><i style={{ background: 'var(--gen-3)' }} />asks</span>
                         <span><i style={{ background: 'var(--gen-1)' }} />amplifier</span>
@@ -1300,7 +1952,7 @@ export default function SynthBench({ back }) {
                     </>
                 )}
             </div>
-            {hover && (teach || hover.kind === 'dot') ? (
+            {hover && (teach || hover.kind === 'dot' || hover.kind === 'cut') ? (
                 <div
                     className={styles.tip}
                     style={{
