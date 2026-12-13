@@ -1,13 +1,14 @@
 // An Explore topic page (8 Nov 2026), in the Music Tech Studio look to match the Explore
-// home: the drawing and the topic name, what the spec asks, every tool on the topic with
-// its kind, then the quiz. Replaces the Fraunces italic hero, the glass grid and "C4 · 1.3".
+// home. 13 Dec 2026 (step 5, option B, Mike's pick): the page is the shelf of benches for
+// the topic. The topic's one home is the member topic page (lessons, chapters, revision), so
+// the first line under the title links there, the spec list is gone (the home covers it) and
+// the walkthrough, practice and exam links sit in one small line at the bottom.
 import { notFound } from 'next/navigation';
 import { getAllTopicIds, getTopic } from '@/lib/topics';
 import { getResource, resourceExists } from '@/lib/resources';
 import { hasLearnContent } from '@/lib/learn/topics';
 import { hasReviseContent } from '@/lib/questions';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
-import QuizProgress from '@/components/explore/QuizProgress';
 import h from '../../explore-home.module.css';
 import s from './topic.module.css';
 
@@ -48,7 +49,6 @@ export default async function TopicPage({ params }) {
     const walkthrough = hasLearnContent(topic.id);
     const quiz = hasReviseContent(topic.id);
     const nearest = topic.nearestLiveTopicId ? getTopic(topic.nearestLiveTopicId) : null;
-    const spec = topic.specSummary || [];
 
     return (
         <div className={h.page}>
@@ -58,12 +58,15 @@ export default async function TopicPage({ params }) {
                 <header className={s.hero}>
                     <img className={s.pic} src={`/explore/${topic.id}.webp`} alt="" width="200" height="200" />
                     <div className={s.heroText}>
-                        <p className={s.eyebrow}>Explore, topic {topic.specRef}</p>
+                        <p className={s.eyebrow}>The benches for</p>
                         <h1 className={`${h.display} ${s.title}`}>{topic.name}</h1>
-                        <p className={s.lede}>{topic.description}</p>
                         {chapter ? (
-                            <p className={s.read}><a href={chapter}>Read the chapters</a> first, free.</p>
+                            <p className={s.home}>
+                                Lessons, chapters and revision for {topic.name} are on{' '}
+                                <a href={chapter}>its topic page</a>.
+                            </p>
                         ) : null}
+                        <p className={s.lede}>{topic.description}</p>
                     </div>
                 </header>
 
@@ -97,41 +100,17 @@ export default async function TopicPage({ params }) {
                         )}
 
                         {walkthrough || quiz ? (
-                            <>
-                                <h2 className={`${h.display} ${s.head} ${s.headGap}`}>Check yourself</h2>
-                                {quiz ? <QuizProgress topicId={topic.id} /> : null}
-                                <ul className={s.tools}>
-                                    {walkthrough ? (
-                                        <li><a href={`/learn/${topic.id}`} className={s.tool}>
-                                            <span className={s.toolTop}><span className={s.toolName}>Walkthrough</span><span className={h.kind}>Step by step</span></span>
-                                            <span className={s.toolDesc}>Animated diagrams with a quick question after each step.</span>
-                                        </a></li>
-                                    ) : null}
-                                    {quiz ? (
-                                        <>
-                                            <li><a href={`/revise/${topic.id}`} className={s.tool}>
-                                                <span className={s.toolTop}><span className={s.toolName}>Practice questions</span><span className={h.kind}>Quiz</span></span>
-                                                <span className={s.toolDesc}>Multiple choice, calculations and short answers, marked as you go.</span>
-                                            </a></li>
-                                            <li><a href={`/exam/${topic.id}`} className={s.tool}>
-                                                <span className={s.toolTop}><span className={s.toolName}>Exam mode</span><span className={h.kind}>Timed</span></span>
-                                                <span className={s.toolDesc}>Every question once, against the clock, with no going back to change an answer.</span>
-                                            </a></li>
-                                        </>
-                                    ) : null}
-                                </ul>
-                            </>
+                            <p className={s.more}>
+                                More practice on Explore:{' '}
+                                {[
+                                    walkthrough && <a key="w" href={`/learn/${topic.id}`}>Walkthrough</a>,
+                                    quiz && <a key="p" href={`/revise/${topic.id}`}>Practice questions</a>,
+                                    quiz && <a key="e" href={`/exam/${topic.id}`}>Exam mode</a>,
+                                ].filter(Boolean).reduce((acc, el, i) => (i ? [...acc, ' · ', el] : [el]), [])}
+                            </p>
                         ) : null}
                     </section>
 
-                    {spec.length ? (
-                        <aside aria-labelledby="spec-h" className={s.side}>
-                            <h2 id="spec-h" className={s.sideHead}>What the spec asks</h2>
-                            <ul className={s.spec}>
-                                {spec.map((item, i) => <li key={i}>{item}</li>)}
-                            </ul>
-                        </aside>
-                    ) : null}
                 </div>
             </main>
         </div>
