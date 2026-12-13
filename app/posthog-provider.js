@@ -46,6 +46,7 @@ export function PHProvider({ children }) {
                 disable_surveys: true,
                 // Autocapture keeps the element, not its words (13 Dec 2026), as on the member site.
                 mask_all_text: true,
+                mask_all_element_attributes: true,
                 session_recording: {
                     maskAllInputs: true,
                     maskTextSelector: '[data-student]',
