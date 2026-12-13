@@ -377,8 +377,8 @@
 
 .foot { position: relative; margin-top: auto; min-height: 56px; }
 
-/* ---- short desktop screen (e.g. 1280 x 700) ---- */
-@media (max-height: 760px) and (min-width: 641px) {
+/* ---- short desktop screen (1280 x 800 and below): the compact stage keeps Reveal on the first screen (cold walk, 13 Dec) ---- */
+@media (max-height: 860px) and (min-width: 641px) {
     .stage { height: 220px; }
     .stageTransport {
         left: 16px;
@@ -388,6 +388,12 @@
         gap: 8px;
     }
     .stagePlay { width: 44px; height: 44px; }
+}
+/* a 700px-tall screen: tighter answer rows so Reveal still shows without a scroll */
+@media (max-height: 760px) and (min-width: 641px) {
+    .tr { padding: 4px 0; }
+    .tr[data-head] { padding: 3px 0; }
+    .roundSection { gap: 8px; padding-top: 8px; }
 }
 
 @media (max-width: 720px) {

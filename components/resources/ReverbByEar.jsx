@@ -387,7 +387,7 @@ export default function ReverbByEar({ back }) {
                                         <tr key={r.n}>
                                             <td>{r.n}</td>
                                             <td>{TYPE_LABEL[r.type]}, {r.time.toFixed(1)} s, {pct(r.wet)}</td>
-                                            <td>{a.type ? TYPE_LABEL[a.type] : '-'}, {a.time == null ? '-' : `${a.time.toFixed(1)} s`}, {a.wet == null ? '-' : pct(a.wet)}</td>
+                                            <td>{a.type ? TYPE_LABEL[a.type] : 'type not set'}, {a.time == null ? 'time not set' : `${a.time.toFixed(1)} s`}, {a.wet == null ? 'wet not set' : pct(a.wet)}</td>
                                             <td>{markRound(a, r).total} of 3</td>
                                         </tr>
                                     );
@@ -875,7 +875,7 @@ function ReverbDeviceStage({ truth, answer, marks, roundPlaying, dryOn, nodesRef
             g.fillText('Reverb', dx + 30, dy + th / 2 + 4.5);
 
             // Quiet status right side of title bar
-            const statusText = bypassed ? 'Dry only' : playingRef.current ? 'Playing' : truth ? 'Revealed' : 'Blind';
+            const statusText = bypassed ? 'Dry: reverb off' : playingRef.current ? 'Playing' : truth ? 'Revealed' : 'Blind';
             g.fillStyle = bypassed ? col.gold : playingRef.current ? col.tail : truth ? col.ink : col.faint;
             g.font = `500 11px ${face}`;
             g.textAlign = 'right';
@@ -889,7 +889,7 @@ function ReverbDeviceStage({ truth, answer, marks, roundPlaying, dryOn, nodesRef
                     ok: Boolean(marks?.type),
                 },
                 {
-                    label: 'Decay',
+                    label: 'Reverb time',
                     value: truth ? `${truth.time.toFixed(1)} s` : '?',
                     you: answer.time == null ? 'you: not set' : `you: ${answer.time.toFixed(1)} s`,
                     ok: Boolean(marks?.time),
