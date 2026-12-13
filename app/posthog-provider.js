@@ -37,6 +37,13 @@ export function PHProvider({ children }) {
                 capture_pageview: false,
                 capture_pageleave: true,
                 cross_subdomain_cookie: true,
+                // 13 Dec 2026: no session recording and no surveys, as on the member site
+                // (grades-dashboard app/posthog-provider.js explains why: recording a child's
+                // screen is not part of what this product does, and the privacy notice does not
+                // say it happens). A signed-out walk saw the recorder load here after Accept,
+                // because this file left it to the PostHog project's setting.
+                disable_session_recording: true,
+                disable_surveys: true,
                 session_recording: {
                     maskAllInputs: true,
                     maskTextSelector: '[data-student]',

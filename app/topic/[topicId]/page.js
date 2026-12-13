@@ -11,6 +11,7 @@ import { hasReviseContent } from '@/lib/questions';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
 import h from '../../explore-home.module.css';
 import s from './topic.module.css';
+import { MembersTag } from '@/components/lock/MembersLock';
 
 export function generateStaticParams() {
     return getAllTopicIds().map(id => ({ topicId: id }));
@@ -104,8 +105,8 @@ export default async function TopicPage({ params }) {
                                 More practice on Explore:{' '}
                                 {[
                                     walkthrough && <a key="w" href={`/learn/${topic.id}`}>Walkthrough</a>,
-                                    quiz && <a key="p" href={`/revise/${topic.id}`}>Practice questions</a>,
-                                    quiz && <a key="e" href={`/exam/${topic.id}`}>Exam mode</a>,
+                                    quiz && <span key="p"><a href={`/revise/${topic.id}`}>Practice questions</a><MembersTag /></span>,
+                                    quiz && <span key="e"><a href={`/exam/${topic.id}`}>Exam mode</a><MembersTag /></span>,
                                 ].filter(Boolean).reduce((acc, el, i) => (i ? [...acc, ' · ', el] : [el]), [])}
                             </p>
                         ) : null}
