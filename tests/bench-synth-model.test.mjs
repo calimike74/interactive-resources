@@ -402,7 +402,7 @@ test('the arpeggiator steps a chord up in sixteenths over its own length and lea
     assert.equal(setArp(DEFAULT_STATE, 'sideways'), DEFAULT_STATE);
 });
 
-test('the wave slider has a shape, saw, tri or sine, in the words the schemes use; the triangle draws with its alternating series', () => {
+test('the wave slider has a shape, saw, tri or sine; the triangle draws with its alternating series', () => {
     const s = applyPreset(DEFAULT_STATE, 'as2024'); // two saws
     assert.equal(waveOf(s), 'saw');
     const tri = setShape(s, 'tri');
@@ -438,7 +438,7 @@ test('the wave slider has a shape, saw, tri or sine, in the words the schemes us
     assert.equal(verdict(leadTri).points[0].ok, true);
     const leadSine = setShape(leadTri, 'sine');
     assert.equal(verdict(leadSine).points[0].ok, false);
-    assert.match(verdict(leadSine).points[0].said, /rules out/);
+    assert.match(verdict(leadSine).points[0].said, /no harmonics to filter/);
     // the judge: a sine leaves the filter nothing to do, whatever the part; a triangle bass is soft
     assert.equal(judgeSection({ ...leadSine, task: null }, 'osc').grade, 'partly');
     assert.match(judgeSection({ ...leadSine, task: null }, 'osc').why, /nothing to take away/);
@@ -450,10 +450,10 @@ test('the wave slider has a shape, saw, tri or sine, in the words the schemes us
     assert.equal(SHAPES.tri.node, 'triangle');
 });
 
-test('Core presets are the four sounds, each suiting its part in every section; the past tasks and the Judge patches are the A-level and Extension presets, the held pad left out', () => {
+test('Core presets are the four sounds, each suiting its part in every section; the tasks and the Judge patches are the A-level and Extension presets, the held pad left out', () => {
     assert.deepEqual(presetsFor('core').map((p) => p.id), ['bass', 'pad', 'stab', 'lead']);
     assert.deepEqual(presetsFor('alevel').map((p) => p.id), ['as2023', 'as2024', 'a2025', 'fills2023', 'judgeBass']);
-    assert.deepEqual(presetsFor('alevel').map((p) => p.name), ['Past task: bass', 'Past task: keys', 'Past task: lead', 'Fills', 'Judge: a bass']);
+    assert.deepEqual(presetsFor('alevel').map((p) => p.name), ['Task: bass', 'Task: keys', 'Task: lead', 'Fills', 'Judge: a bass']);
     assert.ok(ALL_PRESETS.some((p) => p.id === 'judgePad'), 'the held pad is kept in the raw list');
     assert.equal(applyPreset(DEFAULT_STATE, 'judgePad').presetId, DEFAULT_STATE.presetId, 'a held preset does not load');
     assert.deepEqual(presetsFor('extension'), presetsFor('alevel'));

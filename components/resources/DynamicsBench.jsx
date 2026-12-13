@@ -58,7 +58,7 @@ const TITLE = 'Dynamics bench';
 // What the stage is, for the depth: three levels, three pictures (28 Aug 2026).
 const ORIENTS = {
     core: 'The filled shape is the sound after the processor; the ghost line is before. The coral band is what is being taken off. Drag the gold threshold line.',
-    alevel: "Before and after against the beat; the paper's drawing beside it, input across, output up, the dot is the loop now. Drag inside it to read a level off.",
+    alevel: 'Before and after against the beat; the transfer curve beside it, input across, output up, the dot is the loop now. Drag inside it to read a level off.',
     extension: 'Dotted coral is what the gain computer asks for; the band is what attack and release let it apply. On the drawing, the dot leaves the curve by that lag.',
 };
 const BPM = 110;
@@ -686,7 +686,7 @@ export default function DynamicsBench({ back }) {
                         <dt>Limiter</dt><dd>A compressor whose ratio is infinity: nothing passes the threshold. Used to stop peaks, not to shape a part.</dd>
                         <dt>Gate</dt><dd>Shuts the signal off below the threshold: noise between notes, spill, the tail of a sound. Its range (or floor) is how far down it shuts; real gates add a hold time.</dd>
                         <dt>Expander</dt><dd>The gate&apos;s gentle cousin: below the threshold it turns the signal further down by a ratio, rather than off.</dd>
-                        <dt>Side-chain</dt><dd>Feeding the processor a different signal to listen to from the one it acts on: a gate on a synth keyed from the kick, a compressor on a bass ducking to the kick. Not on this bench; it often comes up in the practical tasks.</dd>
+                        <dt>Side-chain</dt><dd>Feeding the processor a different signal to listen to from the one it acts on: a gate on a synth keyed from the kick, a compressor on a bass ducking to the kick. Not on this bench, though it is a standard mixing move.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
@@ -700,7 +700,7 @@ export default function DynamicsBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>Control names as they appear in Live 12 and Logic Pro 11 device panels. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Look-ahead</dt><dd>A limiter with no look-ahead lets the first fraction of a millisecond of every peak through. A mastering limiter delays the signal by a few milliseconds so the gain is already down when the peak arrives.</dd>
                         <dt>Peak against RMS</dt><dd>This bench reads the level as a peak every half millisecond. An RMS detector averages over tens of milliseconds and follows loudness instead of transients, which is why two compressors set the same can sound different.</dd>
@@ -717,18 +717,18 @@ export default function DynamicsBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>The stage shows the loop before and after the processor, and the coral band is what is being taken off. Hold the dry button and the filled shape becomes the ghost line; let go and watch what the threshold catches. Once you can hear a hit being held rather than &quot;quieter&quot;, you are describing dynamics the way the paper marks it.</p>
-                    <h3>Where marks are lost</h3>
-                    <p>A heavily compressed vocal is easy to spot from a very high ratio. Make-up gain is the part people confuse: it lifts the output after the compression, it does not compress. Define every parameter you name (threshold, ratio, attack, release): a setting you clearly know still earns nothing until you say what it does.</p>
-                    <p>Drawing a compressor&apos;s curve: the axes are the easy marks. Then come the flatter line, the hard knee, the 1:1 line up to the threshold, the slope of the ratio, and last the make-up lift, the mark people most often miss.</p>
-                    <p>Labelling which of 1:1 and ∞:1 is limiting: the flat one. It is a short answer that few get right.</p>
-                    <p>A noise gate is not limiting, compressing or filtering. &quot;Below the threshold the frequencies are cut&quot; earns nothing: a gate cuts level, not frequencies. On a practical gate, set the threshold carefully so the noise goes and the part stays whole.</p>
-                    <p>Compressing a vocal: an attack that is too long lets the transients through too loud. That is a fault that costs marks.</p>
-                    <p>Those are the moves on this bench: define every parameter before you judge it; press <b>Past task: curve</b> and read the seven marks off the drawing; press <b>Limiter</b> and name the flat line; press <b>Gate the hats</b> and find the threshold that keeps the kit; slow the attack on the vocal and hear the transients get through.</p>
+                    <p>The stage shows the loop before and after the processor, and the coral band is what is being taken off. Hold the dry button and the filled shape becomes the ghost line; let go and watch what the threshold catches. Once you can hear a hit being held rather than &quot;quieter&quot;, you are describing dynamics like an engineer.</p>
+                    <h3>Common mistakes</h3>
+                    <p>A steep ratio on a vocal squashes the sound fast. Make-up gain is the control people mix up most: it lifts the output after compression, it does not add more compression. Always explain what each control does (threshold, ratio, attack, release), not just the number on the dial.</p>
+                    <p>When we draw a transfer curve, check every part: label both axes in dB, draw the 1:1 line up to the threshold, show the hard corner, draw the flatter ratio slope above it, and lift the whole curve by the make-up gain. People often forget that last lift.</p>
+                    <p>Between 1:1 and ∞:1, the flat horizontal line above the threshold is limiting. It is easy to mix up under pressure, so check which line stops rising.</p>
+                    <p>A noise gate is not limiting, compressing or filtering. Do not say it cuts frequencies below the threshold: a gate cuts level, not frequencies. Set the threshold carefully so the background noise drops out while the part stays whole.</p>
+                    <p>On a vocal, an attack that is too slow lets the front of each word jump through too loud before the compressor catches it.</p>
+                    <p>Those are the moves on this bench: define every control before you judge it; press <b>Task: curve</b> and read every part of the transfer curve off the stage; press <b>Limiter</b> and spot the flat line; press <b>Gate the hats</b> and find the threshold that keeps the kit; slow the attack on the vocal and hear the transients get through.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Past task: vocal</b>, switch the bench to A-level, and judge the ratio and the make-up from what you hear before you read the notes above. Then fix it: bring the ratio to 4:1, match the level, and say what came back.</li>
-                        <li>Press <b>Past task: curve</b> and draw the transfer curve on paper from the stage: dB on both axes, 1:1 up to −30, a flatter line above it, a hard corner, the whole thing lifted by the make-up. Seven marks.</li>
+                        <li>Press <b>Task: vocal</b>, switch the bench to A-level, and judge the ratio and the make-up from what you hear before you read the notes above. Then fix it: bring the ratio to 4:1, match the level, and say what came back.</li>
+                        <li>Press <b>Task: curve</b> and draw the transfer curve on paper from the stage: dB on both axes, 1:1 up to −30 dB, a flatter line above it, a hard corner, and the whole thing lifted by the make-up.</li>
                         <li>Press <b>Limiter</b>, then switch the processor back to Compressor at 20:1 and say what changed on the drawing. Then say which line is limiting.</li>
                         <li>Press <b>Gate the hats</b>, then drag the threshold above the snare and below the hats. Say what goes wrong in each case.</li>
                         <li>Choose the vocal at <b>Vocal level</b>, turn the attack up to 60 ms and hold dry against it: hear the front of each word get through. That is the attack-too-long fault.</li>
@@ -737,18 +737,18 @@ export default function DynamicsBench({ back }) {
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="A past task: A compressor reduces dynamic range. Give a reason why the recording engineer compressed the rap vocal, and state a disadvantage of doing so. (2 marks)"
-                        answer="Reasons that earn the mark: control the peaks, keep the volume consistent, increase the average level, help the vocal sit in the mix. Disadvantages: increased noise, louder breaths, more reverb, increased sibilance. 'Dynamics' alone earns nothing, because dynamic range was given in the question."
+                        prompt="Compression narrows the dynamic range of a track. Give one reason a producer might compress a lead vocal, and state one unwanted side effect of doing so."
+                        answer="Listen for a clear reason: taming sudden loud peaks, keeping the level steady across the phrase, raising the average loudness, or helping the voice sit cleanly in the mix. For a side effect, say louder breaths, raised background noise, harsher sibilance, or more room sound coming up between words. Do not just repeat 'controls dynamics', because dynamic range is already in the question."
                     />
                     {!isTextHeld('comp', 'gateThresholdPrompt') && (
                         <ExamCallout
-                            prompt="A past task: On a noise gate, describe how the threshold control affects the signal. (2 marks)"
-                            answer="Sound below the threshold is removed or reduced; the higher the threshold, the more is cut. 'The threshold is the point at which the gate is activated' scores nothing, because it says neither below nor what a gate does."
+                            prompt="Describe what the threshold control does to an audio signal on a noise gate."
+                            answer="Say two clear things: any audio quieter than the threshold is turned down or silenced, and raising the threshold cuts more of the signal. Just saying 'it sets where the gate turns on' is too vague because it does not say below or what happens to the sound."
                         />
                     )}
                     <ExamCallout
-                        prompt="A past task: Draw and label lines on the graph showing compression ratios of 1:1 and ∞:1 using the threshold shown, and label which is limiting. (3 marks)"
-                        answer="1:1 is the diagonal, output equal to input. ∞:1 follows the diagonal up to the threshold and then runs almost horizontally: the output stays at the threshold however loud the input. The horizontal one is limiting."
+                        prompt="On a transfer curve with a marked threshold, draw and label lines for a 1:1 ratio and an ∞:1 ratio, and identify which one shows limiting."
+                        answer="Draw 1:1 as a straight diagonal where output equals input all the way up. For ∞:1, follow the 1:1 diagonal up to the threshold, then turn flat and horizontal so the output never rises past it. Label the flat line as limiting."
                     />
                 </>
             ),
@@ -762,7 +762,7 @@ export default function DynamicsBench({ back }) {
                     <a className={styles.conn} href={topicHref('eq-filters')}>
                         <i>1.11 EQ</i>
                         <b>Before or after the compressor</b>
-                        <span>A cut before the compressor changes what it reacts to; a boost after it changes only the tone. The order is an exam point.</span>
+                        <span>A cut before the compressor changes what it reacts to; a boost after it changes only the tone. Always notice which comes first in the chain.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('synthesis')}>
                         <i>1.3 Synthesis</i>
@@ -956,7 +956,7 @@ export default function DynamicsBench({ back }) {
                 <div className={styles.meaning}>{slopeLine}</div>
                 <Why>{down
                     ? 'Below the threshold an expander turns the signal down by its ratio; a gate shuts it off. The drawing is the transfer curve: input across, output up.'
-                    : 'For every this-many dB the input goes over the threshold, the output goes over it by one. Infinity is a limiter. The knee is how sharply the ratio arrives; the drawing is the transfer curve the paper asks you to draw.'}</Why>
+                    : 'For every this-many dB the input goes over the threshold, the output goes over it by one. Infinity is a limiter. The knee is how sharply the ratio arrives; the drawing is the transfer curve.'}</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secKnob}`} data-teach={teach || undefined}>
@@ -977,7 +977,7 @@ export default function DynamicsBench({ back }) {
                     <span className={styles.value}>{fmtMs(state.attack)}</span>
                 </div>
                 <div className={styles.meaning}>{attackWord(state.attack)}</div>
-                <Why>Attack is how long the {def.name} takes to {down ? 'open' : 'act'} once the signal crosses the threshold. Slow it and the front of each hit gets through before the level comes down; that is the transient the paper asks about.</Why>
+                <Why>Attack is how long the {def.name} takes to {down ? 'open' : 'act'} once the signal crosses the threshold. Slow it and the front of each hit gets through before the level comes down; that sharp front is the transient.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secKnob}`} data-teach={teach || undefined}>
@@ -1043,7 +1043,7 @@ export default function DynamicsBench({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={maths ? "The loop before and after the processor, with the threshold, and the paper's drawing of input against output" : 'The loop before and after the processor, with the threshold'}
+                aria-label={maths ? 'The loop before and after the processor, with the threshold, and the transfer curve of input against output' : 'The loop before and after the processor, with the threshold'}
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}

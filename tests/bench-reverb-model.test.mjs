@@ -65,7 +65,7 @@ test('damping runs the top band out faster and never changes the length', () => 
     assert.ok(hf(dark) / lf(dark) < hf(bright) / lf(bright));
 });
 
-test('Core presets are the six types, each suiting its part in every section; the papers and the Judge patches live at A-level', () => {
+test('Core presets are the six types, each suiting its part in every section; the tasks and the Judge patches live at A-level', () => {
     const core = presetsFor('core');
     assert.deepEqual(core.map((p) => p.name), ['Small room', 'Hall', 'Plate', 'Spring', 'Gated', 'Reverse']);
     assert.deepEqual(core.map((p) => p.set.type), TYPE_IDS);
@@ -73,9 +73,9 @@ test('Core presets are the six types, each suiting its part in every section; th
         const all = judgeAll(applyPreset(DEFAULT_STATE, p.id));
         for (const id of SECTION_IDS) assert.equal(all[id].grade, 'good', `${p.name} ${id}: ${all[id].why}`);
     }
-    assert.deepEqual(presetsFor('alevel').map((p) => p.name), ['Past task: vocal', 'Past task: gate', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
+    assert.deepEqual(presetsFor('alevel').map((p) => p.name), ['Task: vocal', 'Task: gate', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
     // the 2019 A-level tasks are held (lib/bench/held-papers.js) but kept in the raw list
-    assert.deepEqual(ALL_PRESETS.filter((p) => p.level !== 'core').map((p) => p.name), ['Past task: vocal', 'Past task: blend', 'Past task: gate', 'Past task: dials', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
+    assert.deepEqual(ALL_PRESETS.filter((p) => p.level !== 'core').map((p) => p.name), ['Task: vocal', 'Task: blend', 'Task: gate', 'Task: dials', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
     assert.equal(applyPreset(DEFAULT_STATE, 'a2019'), DEFAULT_STATE);
     assert.equal(applyPreset(DEFAULT_STATE, 'dials2019'), DEFAULT_STATE);
     assert.deepEqual(presetsFor('extension'), presetsFor('alevel'));

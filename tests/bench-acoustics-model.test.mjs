@@ -243,7 +243,7 @@ test('the presets are the papers, and each one lands its own verdict', () => {
     assert.ok(presetsFor('core').every((p) => p.task === null));
 });
 
-test('the papers\' presets are pinned to the exact settings their schemes describe', () => {
+test('the task presets are pinned to the exact settings their points describe', () => {
     // 2021 A Q6: a side mic closer to the snare than the overhead, so a delay
     // of a few milliseconds between two mics on one source
     const c = applyPreset(DEFAULT_STATE, 'comb2021');
@@ -251,14 +251,14 @@ test('the papers\' presets are pinned to the exact settings their schemes descri
     assert.equal(c.delay, 3);
     assert.ok(c.delay < COLOUR_LIMIT_MS, 'the 2021 fault must be inside the colouration window');
     assert.ok(combDepthDb(c.reflect) > 20, 'two mics on one source sum at nearly equal level');
-    assert.match(TASKS.comb2021.scheme, /Comb filtering/);
+    assert.match(TASKS.comb2021.scheme, /comb filtering/);
     assert.equal(TASKS.comb2021.cite, '2021 A Q6');
     // 2024 AS Q6: thin panels reach the mid and high only
     const r = applyPreset(DEFAULT_STATE, 'room2024');
     assert.equal(r.absorb, 'panels');
     const t = bandTimes(r.rt60, r.absorb);
     assert.ok(t.low > t.high * 3, 'the 2024 line only holds if the low end is left behind');
-    assert.match(TASKS.room2024.scheme, /Only reduces mid and high frequency reflections/);
+    assert.match(TASKS.room2024.scheme, /thin panels only catch mid and high frequencies/);
     // 2022 AS Q6: the trap. Soundproofing must change nothing the model makes
     const p = applyPreset(DEFAULT_STATE, 'judgeProof');
     assert.equal(p.proof, true);

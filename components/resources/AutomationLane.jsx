@@ -65,11 +65,11 @@ const LOOP_BPM = 240 / SONG.loopSec; // one scheduler bar is the whole loop
 const CURVE_N = Math.round(SONG.loopSec * 1000); // one value a millisecond
 const ORIENTS = {
     core: 'The part\'s clip above, its automation lane below. Drag a point; click the lane to add one; double-click a point to remove it.',
-    alevel: 'The stem\'s shape is dashed for you to match, the bars it names shaded. Where the lane fails a check, the fault is in coral.',
+    alevel: 'The target shape is dashed for you to match, the active bars shaded. Where the lane fails a check, the fault is in coral.',
     extension: 'Under the lane, the channel: the lit box is where this lane writes. Move the Value dial as the loop runs and the lane records it.',
 };
 const CHAIN = ['file', 'filter', 'fader', 'pan', 'send', 'room', 'bus'];
-const LANE_TOOLS = [{ id: 'reset', label: 'Back to the stem' }, { id: 'flat', label: 'Flatten' }];
+const LANE_TOOLS = [{ id: 'reset', label: 'Back to the task' }, { id: 'flat', label: 'Flatten' }];
 const dbToGain = (db) => 10 ** (db / 20);
 
 // ---- the graph ------------------------------------------------------------
@@ -567,7 +567,7 @@ export default function AutomationLane({ back }) {
                 const f = vdd.faults[0];
                 g2.font = monoSmall;
                 if (!f) {
-                    g2.fillStyle = col.goldBright; g2.textAlign = 'right'; g2.fillText('as directed', L.x1 - 6, L.top + 11);
+                    g2.fillStyle = col.goldBright; g2.textAlign = 'right'; g2.fillText('on target', L.x1 - 6, L.top + 11);
                 } else {
                     g2.fillStyle = col.coral; g2.textAlign = 'right';
                     const word = { placement: 'landed off the barline', direction: 'the wrong way round', position: 'not full travel', scope: 'leaks outside the bars', smooth: 'not smooth', start: 'wrong at the start', rate: 'too slow to rise', arrival: 'does not arrive' }[f.id] || f.id;
@@ -652,7 +652,7 @@ export default function AutomationLane({ back }) {
             // the setting line, for the depth, stopping short of the legend
             const segs = [`${SONG.bars} bars`, `${PARTS[s.part].short.toLowerCase()} · ${TARGETS[s.target].label.toLowerCase()} · ${SHAPES[s.shape].label.toLowerCase()}`];
             segs.push(isHeld ? 'lane off' : s.presetId ? PRESETS.find((p) => p.id === s.presetId)?.name.toLowerCase() : 'your lane');
-            if (d !== 'core' && vdd.key !== 'free') segs.push(vdd.ok ? 'as directed' : 'not as directed');
+            if (d !== 'core' && vdd.key !== 'free') segs.push(vdd.ok ? 'on target' : 'off target');
             if (d === 'extension') segs.push(`grid ${GRIDS[s.grid].label.toLowerCase()}`);
             g2.fillStyle = col.goldBright; g2.font = mono; g2.textAlign = 'left';
             if (frameRef.current % 20 === 0 && legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
@@ -780,18 +780,18 @@ export default function AutomationLane({ back }) {
             render: () => (
                 <>
                     <h2>Automation, in the spec&apos;s words</h2>
-                    <p>Automation is a parameter changing over time, drawn or recorded into a lane and played back the same way every pass. The spec names what gets automated (volume, panning, effect parameters, sends, instrument parameters), the shapes the data takes (linear, curved, step) and the timing (grid-synchronised or free-form, drawn, recorded, edited). The practical paper sets one move a year and marks the doing.</p>
+                    <p>Automation is a parameter changing over time, drawn or recorded into a lane and played back the same way every pass. The spec names what gets automated (volume, panning, effect parameters, sends, instrument parameters), the shapes the data takes (linear, curved, step) and the timing (grid-synchronised or free-form, drawn, recorded, edited). In practical work, accuracy is everything: exact bars, clean shapes and landing on the beat.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Lane</dt><dd>The strip under a track where one parameter&apos;s value is drawn against time. One lane per parameter; this bench shows one at a time.</dd>
                         <dt>Breakpoint</dt><dd>A point on the lane: a time and a value. What the DAW stores. Everything between two points is the shape&apos;s rule, not data.</dd>
-                        <dt>Step</dt><dd>The value holds until the next point, then jumps. The papers&apos; hard-pan-by-bar move is a step; so is a mute.</dd>
+                        <dt>Step</dt><dd>The value holds until the next point, then jumps. Hard-panning by bar is a step; so is a mute.</dd>
                         <dt>Linear</dt><dd>A constant rate from one point to the next: the fade, the sweep, the ramp to a named level.</dd>
                         <dt>Curved</dt><dd>The rate changes through the move, fast then easing (or the reverse): the filter that opens with intent, the fade that breathes.</dd>
                         <dt>Grid-synchronised</dt><dd>Points snap to the bar or the beat, so a jump lands on the barline and the transient.</dd>
                         <dt>Free-form</dt><dd>Points land where you put them, which is what a recorded pass gives you.</dd>
                         <dt>Read · Write · Touch · Latch</dt><dd>The DAW&apos;s automation modes. Read plays the lane. Write records everything as it passes, erasing what was there. Touch records while you hold the control and returns to the lane when you let go. Latch keeps writing the last value after you let go. The Value dial on this bench is Touch.</dd>
-                        <dt>Channel or plug-in</dt><dd>A fader, a pan pot and a send live on the channel; a cut-off lives inside the insert. Automating one is not automating the other, and the written paper asks which.</dd>
+                        <dt>Channel or plug-in</dt><dd>A fader, a pan pot and a send live on the channel; a cut-off lives inside the insert. Always say which one is being automated.</dd>
                         <dt>LFO</dt><dd>Not automation. A low-frequency oscillator is a modulation source that moves a parameter in a cycle by itself; a lane is drawn or recorded. Both are on the spec, in different places (1.12 Modulation for the LFO).</dd>
                     </dl>
                     <h3>In your DAW</h3>
@@ -806,13 +806,13 @@ export default function AutomationLane({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>EXT</span></h3>
+                    <h3>Going further<span className={styles.ext}>EXT</span></h3>
                     <dl>
                         <dt>What plays is a rule, not the points</dt><dd>The engine samples the shape between points once a millisecond and books the values ahead of the beat. Two lanes with the same points and different shapes are different sounds.</dd>
                         <dt>Why a step must land on the transient</dt><dd>The attack of a note is where the ear places it. A pan that arrives 70 ms late lets the attack play in the old position; the rest of the note moving is heard as a drift, not a placement.</dd>
-                        <dt>Sends and depth</dt><dd>A send lane is not a level lane: more send is further back, not louder. A send that opens at a section boundary is heard as the room changing, which is what the listening paper asks you to name.</dd>
+                        <dt>Sends and depth</dt><dd>A send lane is not a level lane: more send is further back, not louder. A send that opens at a section boundary is heard as the room growing around the part.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and the practical paper&apos;s past automation tasks.</p>
+                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and our automation practice tasks.</p>
                 </>
             ),
         },
@@ -822,31 +822,31 @@ export default function AutomationLane({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>Press Play and the keys jump hard left for bar 2 and hard right for bar 3. Hold the lane off and the keys sit in the centre: that difference is the move. Every preset is a real practical re-scoped to these four bars, and the ones named for a fault are common ways the move goes wrong. When you can hear the late step before the stage marks it, and say why the mark went, you are doing what the practical marks.</p>
-                    <h3>What loses marks</h3>
+                    <p>Press Play and the keys jump hard left for bar 2 and hard right for bar 3. Hold the lane off and the keys sit in the centre: that difference is the move. Each preset pairs a practice task with a common fault. When we can hear the late step before the stage flags it, and say how to fix it, our ears are doing the real work.</p>
+                    <h3>Common mistakes to watch for</h3>
                     <p>The pan: automation placed a little late, so the transients are not hard panned. Every jump belongs on its barline.</p>
                     <p>The filter: a cut-off that starts too low, or rises too slowly, so the part is not heard where it should be.</p>
                     <p>The ramp: an uneven volume ramp, or one that does not reach a suitable level by the end of the chord. A patch whose own volume envelope has a fast decay can fight the ramp and stop it reaching the level.</p>
-                    <p>The sweep: a perfect sweep run from right to left. The shape is right and the mark is gone.</p>
-                    <p>The part that is not there: leave the named part out of the mix and there is nothing to pan, so the task scores 0.</p>
-                    <p>Those are the moves on this bench: press <b>Late step</b> and hear the first note of bar 2 play centred; press <b>Backwards</b> and say what is wrong before the stage does; press <b>Slow to rise</b> and hear the keys go missing; press <b>Falls short</b> and count the marks gone.</p>
+                    <p>The sweep: a smooth sweep run from right to left instead of left to right. The shape is right, but the direction is backwards.</p>
+                    <p>The missing part: leave the named part muted or too quiet in the mix and we cannot hear the automation at all.</p>
+                    <p>Try each fault on this bench: press <b>Late step</b> and hear the first note of bar 2 play centred; press <b>Backwards</b> and spot what is wrong before the stage flags it; press <b>Slow to rise</b> and hear the keys disappear; press <b>Falls short</b> and spot both problems with the rise.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>Hard pan</b>, play, and hold the lane off on bar 2. Say what the move adds in one sentence: the part, the bars, the positions, the order.</li>
                         <li>Press <b>Late step</b>, switch to A-level, and read the bracket. Then set the grid to Bar and drag the jump onto the line; watch the verdict change.</li>
-                        <li>Press <b>Sweep</b>, then switch the shape to Step. Say which word in the stem the step breaks.</li>
+                        <li>Press <b>Sweep</b>, then switch the shape to Step. Say what changes when a smooth sweep turns into a step.</li>
                         <li>Press <b>Filter build</b>, then switch the target to Send. Same shape, different job: say what you hear the room do.</li>
-                        <li>Press <b>Ramp</b> and hold the lane off at bar 3. Then drag the first point of the ramp down until the keys are inaudible, and say which of the three marks that loses.</li>
+                        <li>Press <b>Ramp</b> and hold the lane off at bar 3. Then drag the first point of the ramp down until the keys disappear, and explain what went wrong with the start of the swell.</li>
                         <li>Switch to Extension, press Play, and grab the Value dial through bar 2. Look at what the lane recorded, and say what Latch would have done differently.</li>
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="Apply automated panning to the synth riff. Only bars 4–5 should be affected; all other bars should be panned to the centre. Bar 4 should be panned hard left. Bar 5 should be panned hard right. (3 marks)"
-                        answer="The scheme is four words, &quot;L – R as directed&quot;, so the marks are in the doing: a step lane on the riff's pan, centre until bar 4, hard left on the barline of bar 4, hard right on the barline of bar 5, centre again on bar 6. Grid on, the jumps on the transients. Marks go on placement: the transients are not hard panned when the step lands late."
+                        prompt="Use pan automation on a synth hook across bars 6 and 7, keeping every other bar in the centre. Place bar 6 hard left and bar 7 hard right."
+                        answer="Listen for: a step lane on the synth pan, centred until bar 6, hard left right on the bar 6 barline, hard right right on bar 7, and back to centre on bar 8. Turn snap to grid on so the jumps catch the note attacks instead of landing late."
                     />
                     <ExamCallout
-                        prompt="Apply volume automation to the long chord that plays from the end of bar 24 to the end of bar 25. The chord should be quiet but still audible when it starts playing. It should gradually get louder through to the end of bar 25, finishing at the original level. There must be no other volume changes in the keyboard part. (3 marks)"
-                        answer="One mark each: audible at the start; the rise smooth; the end at the original level with nothing else changed. A linear lane from about −17 dB at the chord's start to 0 dB at the end of bar 25, flat at 0 dB everywhere else. The faults to avoid: an uneven ramp, and not reaching the level, sometimes because the patch's own decay fights the ramp."
+                        prompt="Add volume automation to a sustained pad chord across bar 12. Start the chord quiet but clearly audible, build smoothly through the bar back to its original level by bar 13, and leave the rest of the track untouched."
+                        answer="Listen for: the chord audible from the start, one smooth linear rise from around −17 dB back to 0 dB at bar 13, and flat at 0 dB everywhere else. Watch out for dips in the curve or a synth envelope that decays before the swell reaches full level."
                     />
                 </>
             ),
@@ -860,7 +860,7 @@ export default function AutomationLane({ back }) {
                     <a className={styles.conn} href={topicHref('stereo')}>
                         <i>1.10 Stereo</i>
                         <b>What a pan is</b>
-                        <span>Six of the topic&apos;s eight practicals are pan moves. The pan law, hard positions and the stereo image are that topic; the lane only moves the pot.</span>
+                        <span>Panning is one of the most common automation moves. The pan law, hard positions and the stereo image live in that topic; the lane only moves the pot.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('eq-filters')}>
                         <i>1.11 EQ and filters</i>
@@ -921,9 +921,9 @@ export default function AutomationLane({ back }) {
     const targetOptions = TARGET_IDS.map((id) => ({ id, label: TARGETS[id].label, title: `${TARGETS[id].label}: the same points, on this parameter` }));
     const shapeOptions = SHAPE_IDS.map((id) => ({ id, label: SHAPES[id].label, title: SHAPES[id].does }));
     const gridOptions = GRID_IDS.map((id) => ({ id, label: GRIDS[id].label, title: GRIDS[id].short }));
-    const verdictWord = vd.key === 'free' ? 'no stem' : vd.ok ? 'as directed' : 'not yet';
+    const verdictWord = vd.key === 'free' ? 'no task' : vd.ok ? 'on target' : 'not yet';
     const nodeWord = { vol: 'the fader', pan: 'the pan pot', filter: 'the cut-off, inside the insert', send: 'the send, into the room' }[state.target];
-    const hearOptions = [{ id: 'mix', label: 'the mix', title: 'All four parts, as the marker hears the move' }, { id: 'solo', label: 'solo', title: 'This part alone: the DAW\'s S button, for hearing exactly what the lane does to it' }];
+    const hearOptions = [{ id: 'mix', label: 'the mix', title: 'All four parts together in the full mix' }, { id: 'solo', label: 'solo', title: 'This part alone: the DAW\'s S button, for hearing exactly what the lane does to it' }];
 
     const consoleSlot = (
         <>
@@ -944,8 +944,8 @@ export default function AutomationLane({ back }) {
                 <div className={styles.secHead}><span className={styles.eyebrow}>Part</span><span className={styles.value}>{PARTS[state.part].short}</span></div>
                 <Chips label="Part" options={partOptions} value={state.part} onChange={choosePart} />
                 <Chips label="Hear" options={hearOptions} value={solo ? 'solo' : 'mix'} onChange={(id) => { setSolo(id === 'solo'); touch('solo'); }} />
-                <div className={styles.meaning}>{solo ? `${PARTS[state.part].short.toLowerCase()} alone` : task && task.part === state.part ? 'the part the stem names' : 'the lane moves with you'}</div>
-                <Why>The papers name one part: the keyboards, a synth riff, the bass, a riser in the drums, a vocal phrase. The lane belongs to whichever part is chosen here; the other three play as they are.</Why>
+                <div className={styles.meaning}>{solo ? `${PARTS[state.part].short.toLowerCase()} alone` : task && task.part === state.part ? 'the part the task names' : 'the lane moves with you'}</div>
+                <Why>A brief names one part to automate, such as the keys, bass, drums or guitar. The lane belongs to whichever part is chosen here; the other three play as they are.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secTarget}`} data-teach={teach || undefined}>
@@ -959,14 +959,14 @@ export default function AutomationLane({ back }) {
                 <div className={styles.secHead}><span className={styles.eyebrow}>Shape</span><span className={styles.value}>{SHAPES[state.shape].label}</span></div>
                 <Chips label="Shape" options={shapeOptions} value={state.shape} onChange={chooseShape} />
                 <div className={styles.meaning}>{SHAPES[state.shape].short}</div>
-                <Why>How the value gets from one point to the next. The spec&apos;s three data types: step (hold, then jump), linear (a constant rate), curved (fast, then easing in). The stems say which: a list of hard positions is a step; &quot;smoothly&quot; is a ramp.</Why>
+                <Why>How the value gets from one point to the next. The spec&apos;s three data types: step (hold, then jump), linear (a constant rate), curved (fast, then easing in). The brief tells us which: sudden jumps between hard positions need a step, while a smooth sweep needs a ramp.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secGrid}`} data-teach={teach || undefined}>
                 <div className={styles.secHead}><span className={styles.eyebrow}>Grid</span><span className={styles.value}>{GRIDS[state.grid].label}</span></div>
                 <Chips label="Grid" options={gridOptions} value={state.grid} onChange={chooseGrid} />
                 <div className={styles.meaning}>{GRIDS[state.grid].short}</div>
-                <Why>Grid-synchronised or free-form, the spec&apos;s two timings. On the bar or the beat a jump lands on the barline and the transient; free is where a hand-recorded pass puts its points, and where late, sloppy placement comes from.</Why>
+                <Why>Grid-synchronised or free-form, the spec&apos;s two timings. On the bar or the beat a jump lands on the barline and the transient; free is where a hand-recorded pass puts its points, and where late placement comes from.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secValue}`} data-teach={teach || undefined}>
@@ -998,12 +998,12 @@ export default function AutomationLane({ back }) {
                     <div><b>{SHAPES[state.shape].label} · {state.points.length} point{state.points.length === 1 ? '' : 's'}</b><span>the lane</span></div>
                     <div><b>{listBars(moving)}</b><span>where it moves</span></div>
                     {maths
-                        ? <div><b>{verdictWord}</b><span>the scheme&apos;s checks{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
+                        ? <div><b>{verdictWord}</b><span>task checks{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
                         : <div><b>{held ? 'lane off' : solo ? `${PARTS[state.part].short.toLowerCase()} alone` : 'your lane'}</b><span>what is playing</span></div>}
                 </div>
-                {teach ? <div className={styles.meaning}>all from the points, the shape and the stem</div> : null}
+                {teach ? <div className={styles.meaning}>all from the points, the shape and the task</div> : null}
                 <Legal />
-                <Why>Every word here comes from the lane: the value at the playhead in the stem&apos;s words, how many points and which shape join them, the bars it moves in, and whether it passes every check the scheme makes for the stem it was set.</Why>
+                <Why>Every word here comes from the lane: the value at the playhead in plain words, how many points and which shape join them, the bars it moves in, and whether it passes every check for the active task.</Why>
             </div>
         </>
     );
@@ -1020,7 +1020,7 @@ export default function AutomationLane({ back }) {
         <div className={styles.moreItem}>
             <span className={styles.eyebrow}>Lane</span>
             <Chips label="Lane" options={LANE_TOOLS} value={null} onChange={laneTool} />
-            <span className={styles.chipNote}>{task ? 'back to the stem\'s own lane, or a flat lane at rest to draw from' : 'a flat lane at rest to draw from; press a preset for a stem'}</span>
+            <span className={styles.chipNote}>{task ? 'back to the task\'s lane, or a flat lane at rest to draw from' : 'a flat lane at rest to draw from; press a preset for a task'}</span>
         </div>
     ) : null;
 
@@ -1028,7 +1028,7 @@ export default function AutomationLane({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={maths ? (ext ? 'The clip, its automation lane, and the channel the lane writes to' : 'The clip, its automation lane, and the stem\'s own shape to match') : 'The clip and its automation lane, as a DAW draws them'}
+                aria-label={maths ? (ext ? 'The clip, its automation lane, and the channel the lane writes to' : 'The clip, its automation lane, and the target shape to match') : 'The clip and its automation lane, as a DAW draws them'}
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
@@ -1044,7 +1044,7 @@ export default function AutomationLane({ back }) {
             <div ref={legendRef} className={`${styles.stageLegend} ${styles.legendTop}`} aria-hidden="true">
                 <span><i style={{ background: PARTS[state.part].colour }} />clip</span>
                 <span><i style={{ background: TARGETS[state.target].colour }} />lane</span>
-                {depth === 'alevel' ? <span><i style={{ background: 'transparent', border: '1.5px dashed var(--gold-bright)', borderRadius: 0 }} />as directed</span> : null}
+                {depth === 'alevel' ? <span><i style={{ background: 'transparent', border: '1.5px dashed var(--gold-bright)', borderRadius: 0 }} />target</span> : null}
                 {depth === 'alevel' ? <span><i style={{ background: 'var(--gen-6)' }} />fault</span> : null}
                 {depth === 'extension' ? <span><i style={{ background: TARGETS[state.target].colour, opacity: 0.6, width: 5, height: 5 }} />played</span> : null}
             </div>
@@ -1067,7 +1067,7 @@ export default function AutomationLane({ back }) {
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
                             Play the bench
-                            <small>One loop, one lane, the move the paper sets. Headphones help.</small>
+                            <small>One loop, one lane, four targets to automate. Headphones help.</small>
                         </span>
                     </button>
                 </div>

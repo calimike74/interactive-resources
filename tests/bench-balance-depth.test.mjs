@@ -29,19 +29,19 @@ test('the next move names the part furthest off, with a direction', () => {
     assert.match(nextMove(setPan(referenceState(song), 'bass', 0.8)), /back to the centre/);
 });
 
-test('A-level judges in two segments, AO3 then AO4, and quotes the line the mix sits on', () => {
+test('A-level judges in two segments, AO3 then AO4, and names the balance verdict', () => {
     for (const p of PRESETS) {
         const segs = judge({ state: applyPreset(DEFAULT_STATE, p.id), last: 'preset' });
         assert.equal(segs.length, 2, p.id);
         assert.equal(segs[0].ao, 3);
         assert.equal(segs[1].ao, 4);
-        assert.match(segs[1].text, /-mark line:/, p.id);
+        assert.match(segs[1].text, /^Balance:/, p.id);
     }
     const ref = judge({ state: applyPreset(DEFAULT_STATE, 'reference'), last: 'preset' });
-    assert.match(ref[1].text, /three-mark line/);
+    assert.match(ref[1].text, /Balance: well balanced and blended, vocal clear on top\./);
     const buried = judge({ state: applyPreset(DEFAULT_STATE, 'buried'), last: 'preset' });
-    assert.match(buried[1].text, /one-mark line/);
-    assert.match(buried[1].text, /barely audible/);
+    assert.match(buried[1].text, /Balance: one part too dominant or buried\./);
+    assert.match(buried[1].text, /one part is buried/);
 });
 
 test('the judge follows the control that was touched', () => {

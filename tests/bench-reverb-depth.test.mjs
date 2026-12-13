@@ -31,13 +31,13 @@ test('Core names what is heard in the spec\'s words and says what to try', () =>
     [line, hearingLine(applyPreset(DEFAULT_STATE, 'gated')), nextMove(DEFAULT_STATE)].forEach(noDash);
 });
 
-test('A-level judges a task against its marks with no citation, and a section the way Q6 does', () => {
+test('A-level judges a task against its listen-for points with no citation, and a section on its own', () => {
     const as = applyPreset(DEFAULT_STATE, 'as2019');
     const segs = judge({ state: as, last: 'preset' });
     assert.equal(segs.length, 2);
     assert.equal(segs[0].ao, 3);
     assert.equal(segs[1].ao, 4);
-    assert.match(segs[1].text, /^As directed: a 2 second reverb on the whole vocal \(1\)/);
+    assert.match(segs[1].text, /^That fits the brief\. Listen for: a 2 second tail across the vocal/);
     assert.doesNotMatch(segs[1].text, /2019|Q5|AS/);
     const mono = judge({ state: setStereo(as, 'mono'), last: 'stereo' });
     assert.match(mono[1].text, /^Not yet: in mono, where the task wants the reverb in stereo/);

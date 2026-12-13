@@ -118,3 +118,17 @@ test('no preset or task string cites a paper, a question number or an examiner',
         }
     }
 });
+
+// Nothing a student sees quotes a mark scheme or names where a line came
+// from (Mike, 6 Dec 2026: our own questions, our own mark points). The
+// fields that are data for the held switch stay skipped, as above.
+const SCHEME_RX = /\(\d\)|mark scheme|\bthe scheme\b|\bscheme (says|wants|names)|\bthe marks:|worth \w+ marks|marks? the exam|examiners?\b|\breport says|year after year|\bpast task\b|\b20(1[6-9]|2\d)\b/i;
+// `years` (the sequence bench's note of when a point was set) is never rendered.
+test('no preset or task string quotes a mark scheme, counts marks or names a year', () => {
+    for (const [bench, m] of Object.entries(BENCHES)) {
+        for (const [key, s] of [...strings(m.ALL_PRESETS), ...strings(m.ALL_TASKS || {})]) {
+            if (key === 'years') continue;
+            assert.ok(!SCHEME_RX.test(s), `${bench}.${key}: "${s}"`);
+        }
+    }
+});

@@ -761,7 +761,7 @@ export default function DelayBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>Control names as they appear in Live 12 and Logic Pro 11 device panels. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Precedence (Haas) window</dt><dd>Under about 30 ms a repeat fuses with the original: the ear hears one sound, placed where the first arrival came from. Doubling and ADT live here; slapback starts above it.</dd>
                         <dt>Multitap</dt><dd>Several delays in parallel from one input, each with its own time and level. Feed them from one line and the taps share its feedback; give each its own line and each can feed back on its own.</dd>
@@ -777,13 +777,13 @@ export default function DelayBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>The stage is showing you the feedback loop itself. Each repeat is the one before it, scaled by the Feedback amount and pushed along by the Delay time. Once you can see that, you will stop describing feedback as &quot;volume&quot; or &quot;distortion&quot;, which is where marks go.</p>
-                    <h3>Three ways a delay answer loses marks</h3>
-                    <p>A past task showed a vocal chain with compression, EQ and a delay. High feedback on it was wrong because it causes too many repeats; feedback is not distortion, and it has nothing to do with heavy metal. The delay time was tempo synced at a quaver, which is easy to miss unless you work it out from the tempo. And the two sides had slightly different delay times on purpose: making them identical would not improve the stereo image.</p>
+                    <p>The stage is showing you the feedback loop itself. Each repeat is the one before it, scaled by the Feedback amount and pushed along by the Delay time. Once you can see that, you will not confuse feedback with volume or distortion.</p>
+                    <h3>Three common delay mistakes</h3>
+                    <p>Watch out for three habits when judging a vocal delay. First, high feedback gives too many repeats that blur into the next line; feedback controls repeat count, not distortion. Second, always check whether the delay time is synced to the tempo by working out the note value from the BPM. Third, slightly different delay times on the left and right sides are there to create stereo width, so making both sides identical would narrow the sound rather than fix it.</p>
                     <p>Those three mistakes are your three moves on this bench: raise Feedback and count the repeats; switch Sync to 1/8 and watch them land on the beat; set Ping-pong and hear why two different-sided delay times are the point, not a mistake.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Past task</b>, switch the bench to A-level, and judge all six settings from what you hear before you read the three mistakes above. Then fix it.</li>
+                        <li>Press <b>Practice task</b>, switch the bench to A-level, and judge all six settings from what you hear before you read the three mistakes above. Then fix it.</li>
                         <li>Hold the dry button while it plays, let go, and say out loud what came back.</li>
                         <li>Set Time by ear until the repeats sit on the beat at 110 BPM, then switch Sync on and compare your number with the bench&apos;s.</li>
                         <li>Push Feedback to 100% and decide when you would turn it down. Then ask what the limiter is doing for you.</li>
@@ -810,7 +810,7 @@ export default function DelayBench({ back }) {
                     <a className={styles.conn} href={topicHref('numeracy')}>
                         <i>2.5 Numeracy</i>
                         <b>Delay time from tempo</b>
-                        <span>The bracket on the stage is 60,000 ÷ BPM × the note value. The Numeracy topic works the relationship the way the paper asks it.</span>
+                        <span>The bracket on the stage is 60,000 ÷ BPM × the note value. The Numeracy topic walks through this calculation step by step.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('eq-filters')}>
                         <i>1.11 EQ and filters</i>

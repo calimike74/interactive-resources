@@ -181,7 +181,7 @@ test('every octave question asks for one octave, and never for two', () => {
         assert.equal(q.figure.caption, 'Figure 1');
         assert.equal(q.timeBase, 1);
         assert.deepEqual(q.marks.map((m) => m.id), ['shape', 'period']);
-        assert.equal(q.accept, 'Accept DC offset. Accept different amplitude.');
+        assert.equal(q.accept, 'A DC offset or a different height is fine here.');
         assert.match(q.report, /octave lower is double the period/i);
     }
 });
@@ -229,9 +229,9 @@ test('every question prints a stem, a source and its marks, in the house style',
         assert.ok(real || /^Practice/.test(q.source), `${q.id}: "${q.source}" claims neither`);
     }
     assert.equal(QUESTIONS[1].source, '2023 Q2(e)(i)');
-    assert.equal(QUESTIONS[1].stem, 'On the graph below draw a square wave with a period of 1 ms.');
+    assert.equal(QUESTIONS[1].stem, 'Draw a square wave on the grid with a 1 ms period.');
     assert.equal(QUESTIONS[12].source, '2023 Q2(e)(ii)');
-    assert.equal(QUESTIONS[12].stem, 'On the graph below, draw a saw wave one octave lower.');
+    assert.equal(QUESTIONS[12].stem, 'Draw a saw wave on the grid, one octave lower than Figure 1.');
 });
 
 test('the marks in brackets are the paper\'s own totals', () => {
@@ -341,7 +341,7 @@ test('a mark that is lost says what the page measured, in its own margin', () =>
     const kept = put(at(13), { shape: 'saw', periodMs: 1 });
     const period = marksFor(kept).find((m) => m.id === 'period');
     assert.equal(period.ok, false);
-    assert.match(period.note, /you drew 1\.00 ms, and the scheme wants 2\.00 ms/);
+    assert.match(period.note, /you drew 1\.00 ms, and we want 2\.00 ms/);
     const blank = at(13);
     assert.match(marksFor(blank).find((m) => m.id === 'shape').note, /nothing drawn yet/);
     const quiet = put(at(11), { shape: 'square', periodMs: 2, amp: 0.45 });
