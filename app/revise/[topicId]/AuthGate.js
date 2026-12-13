@@ -27,7 +27,7 @@ export default function AuthGate({ onAuthenticated, submitLabel = 'Start Quiz', 
                 .rpc('get_student_by_token', { p_token: token.trim() });
 
             if (rpcError || !studentRows || studentRows.length === 0) {
-                setError('Invalid token. Check your student link and try again.');
+                setError('That code did not work. Check your student link, or ask your teacher.');
                 setLoading(false);
                 return;
             }
@@ -59,9 +59,11 @@ export default function AuthGate({ onAuthenticated, submitLabel = 'Start Quiz', 
                     type="text"
                     value={token}
                     onChange={e => setToken(e.target.value)}
-                    placeholder="Paste your token here"
+                    placeholder="Paste your code here"
                     aria-labelledby="student-token-label"
-                                        style={{
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? 'student-token-error' : undefined}
+                    style={{
                         width: '100%',
                         padding: `${spacing[3]} ${spacing[4]}`,
                         fontSize: typography.size.base,
@@ -83,7 +85,7 @@ export default function AuthGate({ onAuthenticated, submitLabel = 'Start Quiz', 
                 />
 
                 {error && (
-                    <p style={{
+                    <p id="student-token-error" role="alert" style={{
                         marginTop: spacing[2],
                         fontSize: typography.size.sm,
                         color: t.accent.error,

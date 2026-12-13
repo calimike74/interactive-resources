@@ -161,7 +161,7 @@ export default function ExamModeClient({ topic }) {
                         lock={{
                             kicker: 'EXAM MODE',
                             name: `Exam mode: ${topic.name}`,
-                            lede: 'Timed exam practice is in the membership. Members do it in their studio.',
+                            lede: 'Exam questions, with the marks, are in the membership.',
                         }}
                     />
                 </main>

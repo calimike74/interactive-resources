@@ -44,6 +44,8 @@ export function PHProvider({ children }) {
                 // because this file left it to the PostHog project's setting.
                 disable_session_recording: true,
                 disable_surveys: true,
+                // Autocapture keeps the element, not its words (13 Dec 2026), as on the member site.
+                mask_all_text: true,
                 session_recording: {
                     maskAllInputs: true,
                     maskTextSelector: '[data-student]',

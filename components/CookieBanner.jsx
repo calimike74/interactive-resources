@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { setConsent, onConsentChange } from '@/lib/consent';
-import { COOKIE_WORDS, ASK_ID, setAsking } from '@/lib/consentWords';
+import { COOKIE_WORDS, setAsking } from '@/lib/consentWords';
 
 // The one cookie question (13 Dec 2026). The same component, word for word, on the member
 // site and the resources site, and one cookie (mts_consent on .musictechstudio.co.uk, see
@@ -49,8 +49,7 @@ export default function CookieBanner() {
                 <button type="button" onClick={choose('essential')}>{COOKIE_WORDS.no}</button>
             </div>
             <style>{`
-                .mts-cookie { display: none }
-                :root:has(#${ASK_ID}) .mts-cookie { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 20px;
+                .mts-cookie { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 20px;
                     padding: 10px 20px; background: var(--mts-chrome-surface, #FFFBF5); color: var(--mts-chrome-ink, #2D2D2D);
                     border-bottom: 1px solid var(--mts-chrome-line, rgba(45, 45, 45, .16));
                     font: 400 14.5px/1.5 var(--font-public, var(--mts-body, var(--font-inter))), "Public Sans", system-ui, sans-serif }

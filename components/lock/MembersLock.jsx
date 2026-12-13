@@ -24,13 +24,19 @@ export function LockIcon({ className }) {
     );
 }
 
-/** The small "Members" tag a locked link carries before it is clicked. */
+/** The small "Members" tag a locked link carries before it is clicked. Hidden from screen readers:
+ * put <MembersWord /> inside the link instead. */
 export function MembersTag() {
     return (
-        <span className={s.tag} title="For members">
+        <span className={s.tag} title="For members" aria-hidden="true">
             <LockIcon className={s.tagIcon} />Members
         </span>
     );
+}
+
+/** Said by a screen reader as part of the link: "Practice questions, for members". */
+export function MembersWord() {
+    return <span className={s.srOnly}>, for members</span>;
 }
 
 /**
