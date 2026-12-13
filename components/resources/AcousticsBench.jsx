@@ -73,7 +73,7 @@ const ORIENTS = {
     },
     room: {
         core: 'A room adds an early copy that colours the sound, then a tail that runs on after it.',
-        alevel: 'A studio evaluation is worth sixteen marks, and half of it can be the room the mic is standing in.',
+        alevel: 'A live room from above: watch the snare hit the mic, the walls and next door. Click any part to check it.',
         extension: 'The room is an answer the bench writes, then stamps on every sample of the stem.',
     },
 };
@@ -335,6 +335,8 @@ export default function AcousticsBench({ back }) {
     const depthRef = useRef(depth);
     const vddRef = useRef(vdd);
     const gradesRef = useRef(grades);
+    const lastRef = useRef(last);
+    const pickedRef = useRef(null);
 
     // The draw loop is born once and reads these, so they are refreshed here
     // rather than during render: a ref written while rendering is a value the
@@ -345,12 +347,14 @@ export default function AcousticsBench({ back }) {
         depthRef.current = depth;
         vddRef.current = vdd;
         gradesRef.current = grades;
+        lastRef.current = last;
     });
 
     useEffect(() => {
         const first = canvasRef.current;
         if (!first) return undefined;
         let raf = 0;
+        let smoothRoomLvl = 0;
         const css = getComputedStyle(first.parentElement);
         const v = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
         const col = {
@@ -413,13 +417,38 @@ export default function AcousticsBench({ back }) {
                 // take back the strip Core keeps for its frequency labels and
                 // the head costs them almost nothing
                 const box = { x0: padL, y0: top + HEAD, x1: w - padR, y1: d === 'core' ? bottom : h - 12 };
-                drawHead(g, padL, w - padR, top, col, monoFace, pics[0]);
+                if (d !== 'alevel') drawHead(g, padL, w - padR, top, col, monoFace, pics[0]);
                 if (d === 'core') {
                     if (s.station === 'loudness') drawContours(g, s, box, col, mono, monoSmall, w, padL, padR, bottom);
                     else drawMasking(g, s, box, col, mono, monoSmall, bottom, nodesRef, playingRef);
                 } else if (d === 'alevel') {
-                    drawPaper(g, s, box, col, mono, monoSmall, gradesRef.current, vddRef.current);
-                    geomRef.current = { d, p: paperBoxes(s, box) };
+                    const graph = nodesRef.current?.graph;
+                    const rawLvl = graph && playingRef.current ? graph.level() : 0;
+                    if (playingRef.current) {
+                        smoothRoomLvl = rawLvl > smoothRoomLvl
+                            ? smoothRoomLvl + (rawLvl - smoothRoomLvl) * 0.65
+                            : smoothRoomLvl * 0.9;
+                    } else {
+                        smoothRoomLvl *= 0.82;
+                    }
+                    let sinceHit = 99;
+                    const ctxA = ctxRef.current;
+                    if (playingRef.current && ctxA) {
+                        const evs = audio.eventsRef.current;
+                        const lastEv = evs.length ? evs[evs.length - 1] : null;
+                        if (lastEv) sinceHit = Math.max(0, ctxA.currentTime - lastEv.time);
+                    }
+                    const aBox = w < 640
+                        ? { x0: 12, y0: 74, x1: w - 12, y1: h - 12 }
+                        : { x0: 24, y0: 56, x1: w - 22, y1: h - 14 };
+                    const pickedId = pickedRef.current && pickedRef.current.last === lastRef.current ? pickedRef.current.id : null;
+                    const hit = drawPaper(g, s, aBox, col, mono, monoSmall, monoFace, bandCol, gradesRef.current, vddRef.current, nodesRef, playingRef, {
+                        smoothLvl: smoothRoomLvl,
+                        sinceHit,
+                        activeSec: sectionOfLast(lastRef.current),
+                        pickedId,
+                    });
+                    geomRef.current = { d, p: hit };
                 } else {
                     drawMachine(g, s, box, col, mono, monoSmall);
                     geomRef.current = { d, m: machineBoxes(s, box) };
@@ -485,7 +514,11 @@ export default function AcousticsBench({ back }) {
             return;
         }
         const b = hitBox(px, py);
-        if (b?.section) touch(b.section === 'walls' ? 'absorb' : b.section === 'tail' ? 'rt60' : b.section === 'reflection' ? 'delay' : b.section);
+        if (b?.section) {
+            const nextLast = b.section === 'walls' ? 'absorb' : b.section === 'tail' ? 'rt60' : b.section === 'reflection' ? 'delay' : b.section;
+            pickedRef.current = { id: b.id, last: nextLast };
+            touch(nextLast);
+        }
     };
     const onStageMove = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -929,7 +962,7 @@ export default function AcousticsBench({ back }) {
                 {depth === 'core' && station === 'room' ? (
                     <em>drag the first notch, or the tail&apos;s end</em>
                 ) : null}
-                {depth === 'alevel' ? <em>click a box for its verdict</em> : null}
+                {depth === 'alevel' ? <em>click a part for its verdict</em> : null}
                 {depth === 'extension' ? <em>the nodes, in signal order</em> : null}
             </div>
             {hover && (teach || hover.kind === 'handle') ? (
@@ -1394,116 +1427,607 @@ function drawDecay(g, s, box, col, mono, monoSmall, bandCol) {
     return sh.handle;
 }
 
-function drawPaper(g, s, box, col, mono, monoSmall, grades, vdd) {
-    const p = paperBoxes(s, box);
-    g.lineWidth = 1;
-    if (s.station === 'room') {
-        const cy = (b) => b.y + b.h / 2;
-        const cx = (b) => b.x + b.w / 2;
-        // the dividing wall: the only line soundproofing is about
-        g.strokeStyle = col.ink;
-        g.lineWidth = 4;
+function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, vdd, nodesRef, playingRef, live) {
+    const W = box.x1 - box.x0;
+    const H = box.y1 - box.y0;
+    const narrow = W < 560;
+    const boldFont = `600 11.5px ${monoFace}`;
+    const headFont = `600 12px ${monoFace}`;
+    const isSelected = (id, section) => (live.pickedId ? live.pickedId === id : Boolean(section && live.activeSec === section));
+    const drawLamp = (cx, cy, grade) => {
+        if (!grade) return;
         g.beginPath();
-        g.moveTo(p.divide, box.y0 + 4);
-        g.lineTo(p.divide, box.y1 - 4);
+        g.arc(cx, cy, 4, 0, Math.PI * 2);
+        if (grade === 'good') {
+            g.fillStyle = col.one;
+            g.fill();
+        } else if (grade === 'partly') {
+            g.fillStyle = col.gold;
+            g.fill();
+        } else {
+            g.fillStyle = col.gold;
+            g.fill();
+            g.strokeStyle = col.white;
+            g.lineWidth = 1.6;
+            g.stroke();
+            g.lineWidth = 1;
+        }
+    };
+
+    if (s.station === 'room') {
+        const meterOf = (amp) => (amp < 1e-4 ? 0 : Math.max(0, Math.min(1, (dbOfAmp(amp) + 54) / 54)));
+        const roomFill = meterOf(live.smoothLvl);
+        const since = live.sinceHit;
+        const hitFlash = playingRef.current && since < 0.8 ? Math.exp(-since * 7.5) : 0;
+        const reflAmp = reflectGain(s);
+        const wallFlash = playingRef.current && since < 0.8 ? Math.exp(-Math.abs(since - 0.09) * 18) * reflAmp : 0;
+        const tailGlow = playingRef.current ? Math.min(1, roomFill * (0.28 + 0.72 * (s.room / 100))) : 0;
+        const rd = readings(s);
+
+        // Layout: Desktop = left 64% floor plan, right 34% comb + tail; Phone = top plan, bottom comb + tail
+        const gap = narrow ? 10 : 18;
+        const plan = narrow
+            ? { x: box.x0, y: box.y0, w: W, h: Math.round(H * 0.52) }
+            : { x: box.x0, y: box.y0, w: Math.round(W * 0.64), h: H };
+        const graphs = narrow
+            ? { x: box.x0, y: plan.y + plan.h + gap, w: W, h: H - plan.h - gap }
+            : { x: plan.x + plan.w + gap, y: box.y0, w: W - plan.w - gap, h: H };
+
+        // ---- 1. Architectural top-down studio floor plan ----
+        g.fillStyle = 'rgba(255, 255, 255, 0.025)';
+        g.strokeStyle = col.grid;
+        g.lineWidth = 1;
+        g.beginPath();
+        g.roundRect(plan.x, plan.y, plan.w, plan.h, 8);
+        g.fill();
+        g.stroke();
+
+        const pad = narrow ? 8 : 12;
+        const innerX0 = plan.x + pad;
+        const innerY0 = plan.y + pad;
+        const innerW = plan.w - pad * 2;
+        const innerH = plan.h - pad * 2;
+        const liveW = Math.round(innerW * (narrow ? 0.73 : 0.75));
+        const divX = innerX0 + liveW;
+        const proofGap = s.proof ? 14 : 6;
+        const rx0 = innerX0;
+        const ry0 = innerY0;
+        const rx1 = divX;
+        const ry1 = innerY0 + innerH;
+        const rw = rx1 - rx0;
+        const rh = ry1 - ry0;
+        const nx0 = divX + proofGap;
+        const nx1 = innerX0 + innerW;
+        const nw = Math.max(40, nx1 - nx0);
+
+        const gWalls = grades.walls?.grade || null;
+        const gRefl = grades.reflection?.grade || null;
+        const gTail = grades.tail?.grade || null;
+
+        // Diffuse room floor fill + concentric decay glow
+        const roomSel = isSelected('room', 'tail');
+        g.fillStyle = `rgba(127, 179, 155, ${(0.03 + tailGlow * 0.16 * Math.min(1.4, s.rt60 / 1.5)).toFixed(3)})`;
+        g.fillRect(rx0 + 3, ry0 + 3, rw - 6, rh - 6);
+        if (roomSel) {
+            g.strokeStyle = col.gold;
+            g.lineWidth = 1.6;
+            g.strokeRect(rx0 + 5, ry0 + 5, rw - 10, rh - 10);
+            g.lineWidth = 1;
+        }
+        // Subtle floor grid
+        g.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+        const gridStep = narrow ? 28 : 38;
+        for (let gx = rx0 + gridStep; gx < rx1 - 6; gx += gridStep) {
+            g.beginPath(); g.moveTo(gx, ry0 + 6); g.lineTo(gx, ry1 - 6); g.stroke();
+        }
+        for (let gy = ry0 + gridStep; gy < ry1 - 6; gy += gridStep) {
+            g.beginPath(); g.moveTo(rx0 + 6, gy); g.lineTo(rx1 - 6, gy); g.stroke();
+        }
+
+        // Source and mic positions: shorter delay sits closer to the top reflective wall
+        const tDelay = (s.delay - DELAY_MIN) / (DELAY_MAX - DELAY_MIN);
+        const pathY = ry0 + (narrow ? 56 : 70) + tDelay * (rh * (narrow ? 0.34 : 0.36));
+        const srcX = rx0 + Math.round(rw * 0.21);
+        const micX = rx0 + Math.round(rw * 0.76);
+        const bounceX = Math.round((srcX + micX) / 2);
+        const bounceY = ry0 + 7;
+
+        // Diffuse room rings radiating from room centre when tail is active
+        if (tailGlow > 0.03) {
+            const cxRoom = (rx0 + rx1) / 2;
+            const cyRoom = (ry0 + ry1) / 2;
+            for (let k = 1; k <= 3; k += 1) {
+                const rad = (Math.min(rw, rh) * 0.18) * k + ((performance.now() * 0.025) % 24);
+                g.strokeStyle = col.one;
+                g.globalAlpha = Math.max(0, (0.28 - k * 0.07) * tailGlow);
+                g.lineWidth = 1.5;
+                g.beginPath();
+                g.arc(cxRoom, cyRoom, Math.min(rad, Math.min(rw, rh) * 0.45), 0, Math.PI * 2);
+                g.stroke();
+            }
+            g.globalAlpha = 1;
+        }
+
+        // Thick 6 px live room perimeter walls
+        const wallSel = isSelected('walls', 'walls');
+        g.strokeStyle = wallSel ? col.gold : gWalls === 'poor' && !s.proof ? col.white : col.ink;
+        g.lineWidth = 6;
+        g.lineJoin = 'miter';
+        g.beginPath();
+        g.moveTo(rx0, ry1);
+        g.lineTo(rx0, ry0);
+        g.lineTo(rx1, ry0);
+        g.moveTo(rx0, ry1);
+        g.lineTo(rx1, ry1);
         g.stroke();
         g.lineWidth = 1;
-        // the direct path, and the copy that comes by way of a wall
+
+        // Wall acoustic treatment: thin panels on walls (panels/treated) + corner bass traps (treated)
+        if (s.absorb === 'panels' || s.absorb === 'treated') {
+            const pCount = narrow ? 3 : 4;
+            const pW = Math.round((rw - 80) / (pCount * 1.55));
+            const pGap = (rw - 70 - pCount * pW) / Math.max(1, pCount - 1);
+            g.fillStyle = col.purple;
+            for (let i = 0; i < pCount; i += 1) {
+                const px = rx0 + 35 + i * (pW + pGap);
+                g.fillRect(px, ry0 + 3, pW, 6);
+                g.fillRect(px, ry1 - 9, pW, 6);
+            }
+            // Side wall panel on left wall
+            const sideH = Math.round(rh * 0.34);
+            g.fillRect(rx0 + 3, ry0 + (rh - sideH) / 2, 6, sideH);
+        }
+        if (s.absorb === 'treated') {
+            const tr = narrow ? 18 : 24;
+            g.fillStyle = col.one;
+            g.globalAlpha = 0.85;
+            const corners = [
+                [[rx0 + 3, ry0 + 3], [rx0 + 3 + tr, ry0 + 3], [rx0 + 3, ry0 + 3 + tr]],
+                [[rx1 - 3, ry0 + 3], [rx1 - 3 - tr, ry0 + 3], [rx1 - 3, ry0 + 3 + tr]],
+                [[rx0 + 3, ry1 - 3], [rx0 + 3 + tr, ry1 - 3], [rx0 + 3, ry1 - 3 - tr]],
+                [[rx1 - 3, ry1 - 3], [rx1 - 3 - tr, ry1 - 3], [rx1 - 3, ry1 - 3 - tr]],
+            ];
+            for (const tri of corners) {
+                g.beginPath();
+                g.moveTo(tri[0][0], tri[0][1]);
+                g.lineTo(tri[1][0], tri[1][1]);
+                g.lineTo(tri[2][0], tri[2][1]);
+                g.closePath();
+                g.fill();
+            }
+            g.globalAlpha = 1;
+        }
+
+        // Reflection flash right along the 6 px top wall at the bounce point
+        if (wallFlash > 0.04) {
+            g.strokeStyle = col.gold;
+            g.globalAlpha = Math.min(1, wallFlash * 1.1);
+            g.lineWidth = 6;
+            g.beginPath();
+            g.moveTo(bounceX - 32, ry0);
+            g.lineTo(bounceX + 32, ry0);
+            g.stroke();
+            g.globalAlpha = 1;
+            g.lineWidth = 1;
+        }
+
+        // Dividing wall (single thin wall vs double-leaf studio soundproofing wall)
+        const outSel = isSelected('outside', 'walls');
+        if (s.proof) {
+            g.fillStyle = 'rgba(127, 176, 196, 0.22)';
+            g.fillRect(divX, ry0 - 3, proofGap, rh + 6);
+            // Diagonal acoustic cavity hatching
+            g.strokeStyle = col.two;
+            g.globalAlpha = 0.55;
+            g.lineWidth = 1;
+            for (let hy = ry0 + 4; hy < ry1 - 4; hy += 10) {
+                g.beginPath();
+                g.moveTo(divX + 2, hy);
+                g.lineTo(divX + proofGap - 2, hy + 6);
+                g.stroke();
+            }
+            g.globalAlpha = 1;
+            g.strokeStyle = outSel ? col.gold : col.two;
+            g.lineWidth = 4;
+            g.beginPath();
+            g.moveTo(divX, ry0 - 2); g.lineTo(divX, ry1 + 2);
+            g.moveTo(divX + proofGap, ry0 - 2); g.lineTo(divX + proofGap, ry1 + 2);
+            g.stroke();
+            g.lineWidth = 1;
+        } else {
+            g.strokeStyle = outSel ? col.gold : col.ink;
+            g.lineWidth = 5;
+            g.beginPath();
+            g.moveTo(divX + 2.5, ry0 - 2);
+            g.lineTo(divX + 2.5, ry1 + 2);
+            g.stroke();
+            g.lineWidth = 1;
+        }
+
+        // Next Door room enclosure
+        g.fillStyle = s.proof ? 'rgba(0, 0, 0, 0.22)' : `rgba(240, 212, 138, ${(0.02 + hitFlash * 0.08).toFixed(3)})`;
+        g.fillRect(nx0, ry0 + 1, nw, rh - 2);
+        g.strokeStyle = outSel ? col.gold : gWalls === 'poor' && s.proof ? col.white : col.gridStrong;
+        g.lineWidth = outSel || (gWalls === 'poor' && s.proof) ? 1.8 : 1;
+        g.strokeRect(nx0, ry0 + 1, nw, rh - 2);
+        g.lineWidth = 1;
+
+        // Sound leakage waves crossing (or blocked at) the dividing wall
+        const leakY = pathY;
+        if (!s.proof) {
+            const leakPhase = playingRef.current ? (performance.now() * 0.0022) % 1 : 0.35;
+            for (let k = 0; k < 3; k += 1) {
+                const rad = 14 + ((leakPhase + k / 3) % 1) * Math.min(nw * 0.72, 85);
+                g.strokeStyle = col.gold;
+                g.globalAlpha = (1 - rad / Math.max(40, Math.min(nw * 0.72, 85))) * (0.25 + hitFlash * 0.65);
+                g.lineWidth = 1.4;
+                g.beginPath();
+                g.arc(nx0 - 2, leakY, rad, -Math.PI * 0.36, Math.PI * 0.36);
+                g.stroke();
+            }
+            g.globalAlpha = 1;
+        } else {
+            // Stopped at wall: tiny muted tick marks on live room side
+            g.strokeStyle = col.two;
+            g.globalAlpha = 0.65;
+            g.lineWidth = 1.4;
+            g.beginPath();
+            g.moveTo(divX - 7, leakY - 12); g.lineTo(divX - 7, leakY + 12);
+            g.stroke();
+            g.globalAlpha = 1;
+        }
+
+        // Direct path (Source -> Mic)
+        const srcR = narrow ? 15 : 21;
         g.strokeStyle = col.gold;
+        g.lineWidth = 1.6 + hitFlash * 1.4;
+        g.beginPath();
+        g.moveTo(srcX + srcR + 2, pathY);
+        g.lineTo(micX - 18, pathY);
+        g.stroke();
+        arrow(g, micX - 16, pathY, col.gold);
+        // Moving direct wavefront dot
+        if (playingRef.current && since < 0.14) {
+            const u = since / 0.14;
+            const dx = srcX + srcR + 2 + u * (micX - 18 - (srcX + srcR + 2));
+            g.fillStyle = col.hit;
+            g.beginPath();
+            g.arc(dx, pathY, 3.8, 0, Math.PI * 2);
+            g.fill();
+        }
+
+        // Early reflection bounce ray (Source -> Top Wall -> Mic)
+        const reflSel = isSelected('mic', 'reflection');
+        g.strokeStyle = reflSel || gRefl === 'poor' ? col.gold : col.ink;
+        g.globalAlpha = Math.max(0.32, Math.min(1, 0.3 + reflAmp * 0.7 + wallFlash * 0.4));
+        g.lineWidth = reflSel || gRefl === 'poor' ? 1.8 : 1.3;
         g.setLineDash([5, 4]);
         g.beginPath();
-        g.moveTo(p.src.x + p.src.w, cy(p.src));
-        g.lineTo(p.mic.x, cy(p.mic));
+        g.moveTo(srcX + 6, pathY - srcR + 2);
+        g.lineTo(bounceX, bounceY);
+        g.lineTo(micX - 4, pathY - 12);
         g.stroke();
         g.setLineDash([]);
-        arrow(g, p.mic.x, cy(p.mic), col.gold);
-        g.strokeStyle = col.faint;
+        g.globalAlpha = 1;
+        arrow(g, micX - 4, pathY - 12, reflSel || gRefl === 'poor' ? col.gold : col.ink, 'down');
+        // Moving reflection wavefront dot
+        if (playingRef.current && since >= 0 && since < 0.24) {
+            let rxDot; let ryDot;
+            if (since < 0.11) {
+                const u = since / 0.11;
+                rxDot = srcX + 6 + u * (bounceX - (srcX + 6));
+                ryDot = pathY - srcR + 2 + u * (bounceY - (pathY - srcR + 2));
+            } else {
+                const u = (since - 0.11) / 0.13;
+                rxDot = bounceX + u * (micX - 4 - bounceX);
+                ryDot = bounceY + u * (pathY - 12 - bounceY);
+            }
+            g.fillStyle = col.gold;
+            g.beginPath();
+            g.arc(rxDot, ryDot, 3.4, 0, Math.PI * 2);
+            g.fill();
+        }
+
+        // Source icon (Snare top-down drum or Vocal ring)
+        if (hitFlash > 0.05) {
+            g.strokeStyle = col.hit;
+            g.globalAlpha = hitFlash * 0.7;
+            g.lineWidth = 1.6;
+            g.beginPath();
+            g.arc(srcX, pathY, srcR + (1 - hitFlash) * 18, 0, Math.PI * 2);
+            g.stroke();
+            g.globalAlpha = 1;
+        }
+        g.fillStyle = 'rgba(246, 243, 236, 0.12)';
+        g.strokeStyle = col.hit;
+        g.lineWidth = 2;
         g.beginPath();
-        g.moveTo(cx(p.src), p.src.y);
-        g.lineTo(cx(p.wall), p.wall.y + p.wall.h);
-        g.lineTo(cx(p.mic), p.mic.y);
+        g.arc(srcX, pathY, srcR, 0, Math.PI * 2);
+        g.fill();
         g.stroke();
-        arrow(g, cx(p.mic), p.mic.y, col.faint, 'down');
+        if (s.source === 'snare') {
+            // Snare lugs and faint snare wires
+            g.strokeStyle = col.faint;
+            g.lineWidth = 1;
+            for (let k = -1; k <= 1; k += 1) {
+                g.beginPath();
+                g.moveTo(srcX - srcR + 4, pathY + k * 3);
+                g.lineTo(srcX + srcR - 4, pathY + k * 3);
+                g.stroke();
+            }
+            g.fillStyle = col.hit;
+            for (let a = 0; a < 8; a += 1) {
+                const ang = (a / 8) * Math.PI * 2;
+                g.beginPath();
+                g.arc(srcX + Math.cos(ang) * (srcR + 1.5), pathY + Math.sin(ang) * (srcR + 1.5), 1.6, 0, Math.PI * 2);
+                g.fill();
+            }
+        } else {
+            // Vocal pop-shield arc in front
+            g.strokeStyle = col.gold;
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.arc(srcX + 6, pathY, srcR - 4, -Math.PI * 0.35, Math.PI * 0.35);
+            g.stroke();
+        }
+        g.fillStyle = col.white;
+        g.font = boldFont;
+        g.textAlign = 'center';
+        g.fillText(SOURCES[s.source].label, srcX, pathY + srcR + 14);
+
+        // Microphone icon (top-down capsule + cardioid pickup arc)
+        g.strokeStyle = col.gold;
+        g.globalAlpha = 0.32;
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.arc(micX - 10, pathY, narrow ? 14 : 18, Math.PI * 0.65, Math.PI * 1.35);
+        g.stroke();
+        g.globalAlpha = 1;
+        g.fillStyle = reflSel ? 'rgba(240, 212, 138, 0.25)' : 'rgba(255, 255, 255, 0.14)';
+        g.strokeStyle = reflSel ? col.gold : gRefl === 'poor' ? col.white : col.hit;
+        g.lineWidth = reflSel || gRefl === 'poor' ? 2 : 1.5;
+        g.beginPath();
+        g.roundRect(micX - 10, pathY - 7, 20, 14, 7);
+        g.fill();
+        g.stroke();
+        // Boom stand stem behind mic
+        g.strokeStyle = col.faint;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(micX + 10, pathY);
+        g.lineTo(micX + 22, pathY + 8);
+        g.stroke();
+        g.lineWidth = 1;
+        g.fillStyle = col.white;
+        g.font = boldFont;
+        g.textAlign = 'center';
+        g.fillText('Mic', micX, pathY + 21);
+        drawLamp(micX + 18, pathY - 12, gRefl);
+
+        // Clean room labels inside the floor plan
         g.font = monoSmall;
         g.fillStyle = col.gold;
         g.textAlign = 'center';
-        g.fillText('direct', (p.src.x + p.src.w + p.mic.x) / 2, cy(p.src) - 7);
-        g.fillStyle = col.faint;
-        g.fillText('reflected', cx(p.wall), p.wall.y + p.wall.h + 13);
-        // what the room sends after it
-        g.strokeStyle = col.one;
-        g.beginPath();
-        g.moveTo(cx(p.room), p.room.y);
-        g.lineTo(cx(p.mic), p.mic.y + p.mic.h);
-        g.stroke();
-        arrow(g, cx(p.mic), p.mic.y + p.mic.h, col.one, 'up');
-        g.fillStyle = col.one;
-        g.fillText('the tail, after it', cx(p.room), p.room.y - 5);
-        // the path through the wall, which is the one soundproofing touches
-        const py = cy(p.outside);
-        g.strokeStyle = s.proof ? col.two : col.faint;
-        g.setLineDash(s.proof ? [2, 5] : []);
-        g.beginPath();
-        g.moveTo(p.mic.x + p.mic.w, py);
-        g.lineTo(p.outside.x, py);
-        g.stroke();
-        g.setLineDash([]);
-        arrow(g, p.outside.x, py, s.proof ? col.two : col.faint);
-        // run up the wall itself: the gap either side of it is narrower than
-        // the words, and across the row the label sat on the MIC box
-        g.save();
-        g.translate(p.divide + 13, box.y1 - 6);
-        g.rotate(-Math.PI / 2);
-        g.fillStyle = s.proof ? col.two : col.faint;
+        g.fillText('direct', (srcX + micX) / 2, pathY - 7);
+        g.fillStyle = col.ink;
+        g.fillText(`${fmtMs(s.delay)}, ${fmtDb(s.reflect)}`, bounceX, bounceY + 15);
+
+        // Wall treatment tag at top-left of live room
+        g.fillStyle = wallSel ? col.gold : col.ink;
+        g.font = boldFont;
         g.textAlign = 'left';
-        g.fillText(s.proof ? 'stopped by mass' : 'straight through the wall', 0, 0);
-        g.restore();
-    }
-    for (const b of p.boxes) {
-        const grade = b.section && grades[b.section] ? grades[b.section].grade : null;
-        g.strokeStyle = grade === 'poor' ? col.white : grade === 'partly' ? col.ink : col.faint;
-        g.lineWidth = grade === 'poor' ? 2 : 1;
-        g.setLineDash(grade === 'partly' ? [5, 4] : []);
-        g.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        g.fillText(`Walls: ${ABSORB[s.absorb].label}`, rx0 + 14, ry0 + 22);
+        drawLamp(rx1 - 14, ry0 + 18, gWalls);
+
+        // Live room floor tag at bottom-left
+        g.fillStyle = roomSel ? col.gold : col.one;
+        g.font = boldFont;
+        g.textAlign = 'left';
+        g.fillText(`Live room · RT60 ${fmtSec(s.rt60)} · ${s.room} %`, rx0 + 14, ry1 - 14);
+        drawLamp(rx1 - 14, ry1 - 18, gTail);
+
+        // Next Door labels
+        g.fillStyle = col.white;
+        g.font = boldFont;
+        g.textAlign = 'center';
+        g.fillText('Next door', nx0 + nw / 2, ry0 + 22);
+        g.fillStyle = s.proof ? col.two : col.ink;
+        g.font = monoSmall;
+        g.fillText(fit(g, s.proof ? 'isolated' : 'bleed', nw - 10), nx0 + nw / 2, ry0 + 36);
+        g.fillStyle = col.faint;
+        g.fillText(fit(g, s.proof ? 'double wall' : 'single wall', nw - 10), nx0 + nw / 2, ry1 - 14);
+        drawLamp(nx1 - 11, ry0 + 12, s.proof ? gWalls : null);
+
+        // ---- 2. Right (or bottom on phone): Comb Filter + Room Tail live graphs ----
+        const gGap = 10;
+        const combH = Math.floor((graphs.h - gGap) / 2);
+        const tailH = graphs.h - combH - gGap;
+        const combCard = { x: graphs.x, y: graphs.y, w: graphs.w, h: combH };
+        const tailCard = { x: graphs.x, y: graphs.y + combH + gGap, w: graphs.w, h: tailH };
+
+        // Comb card
+        const combSel = isSelected('comb', 'reflection') || reflSel;
+        g.fillStyle = 'rgba(255, 255, 255, 0.035)';
+        g.strokeStyle = combSel ? col.gold : gRefl === 'poor' ? col.white : col.gridStrong;
+        g.lineWidth = combSel || gRefl === 'poor' ? 1.6 : 1;
         g.beginPath();
-        g.roundRect(b.x, b.y, b.w, b.h, 6);
+        g.roundRect(combCard.x, combCard.y, combCard.w, combCard.h, 8);
         g.fill();
         g.stroke();
-        g.setLineDash([]);
-        // the grade as a bar on the box's own edge: at 1280 the stage is too
-        // short to spend a third line on the word in every box
-        if (grade) {
-            g.fillStyle = grade === 'good' ? col.one : grade === 'partly' ? col.gold : col.white;
-            g.fillRect(b.x + 1, b.y + 6, 3, b.h - 12);
+        g.lineWidth = 1;
+        g.fillStyle = col.white;
+        g.font = headFont;
+        g.textAlign = 'left';
+        g.fillText('Comb filter', combCard.x + 10, combCard.y + 18);
+        g.fillStyle = col.gold;
+        g.font = monoSmall;
+        g.textAlign = 'right';
+        g.fillText(`1st notch ${rd.notchText} · ${rd.depthText}`, combCard.x + combCard.w - 22, combCard.y + 17.5);
+        drawLamp(combCard.x + combCard.w - 11, combCard.y + 14, gRefl);
+
+        const cPlot = { x0: combCard.x + 12, y0: combCard.y + 26, x1: combCard.x + combCard.w - 12, y1: combCard.y + combCard.h - 18 };
+        const cSh = combShape(s, cPlot);
+        g.strokeStyle = col.grid;
+        g.beginPath();
+        g.moveTo(cPlot.x0, Math.round(cSh.yOf(0)) + 0.5);
+        g.lineTo(cPlot.x1, Math.round(cSh.yOf(0)) + 0.5);
+        g.stroke();
+        drawSpectrum(g, cSh, col, nodesRef, playingRef, cSh.lo, cSh.hi);
+        g.fillStyle = 'rgba(127, 179, 155, 0.25)';
+        g.beginPath();
+        cSh.band.forEach((pt, i) => (i ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])));
+        for (let i = cSh.band.length - 1; i >= 0; i -= 1) g.lineTo(cSh.band[i][0], cSh.band[i][2]);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = col.one;
+        g.lineWidth = 1.3;
+        g.beginPath();
+        cSh.band.forEach((pt, i) => (i ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])));
+        g.stroke();
+        g.fillStyle = col.gold;
+        g.beginPath();
+        g.arc(cSh.handle.x, cSh.handle.y, 4.5, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = col.faint;
+        g.font = monoSmall;
+        g.textAlign = 'center';
+        for (const hz of [100, 1000, 10000]) g.fillText(fmtHz(hz), cSh.xOf(hz), combCard.y + combCard.h - 5);
+
+        // Room tail card
+        const tailSel = isSelected('tail', 'tail') || roomSel;
+        g.fillStyle = 'rgba(255, 255, 255, 0.035)';
+        g.strokeStyle = tailSel ? col.gold : gTail === 'poor' ? col.white : col.gridStrong;
+        g.lineWidth = tailSel || gTail === 'poor' ? 1.6 : 1;
+        g.beginPath();
+        g.roundRect(tailCard.x, tailCard.y, tailCard.w, tailCard.h, 8);
+        g.fill();
+        g.stroke();
+        g.lineWidth = 1;
+        g.fillStyle = col.white;
+        g.font = headFont;
+        g.textAlign = 'left';
+        g.fillText('Room tail', tailCard.x + 10, tailCard.y + 18);
+        g.fillStyle = col.ink;
+        g.font = monoSmall;
+        g.textAlign = 'right';
+        g.fillText(`low ${fmtSec(rd.times.low)} · high ${fmtSec(rd.times.high)}`, tailCard.x + tailCard.w - 22, tailCard.y + 17.5);
+        drawLamp(tailCard.x + tailCard.w - 11, tailCard.y + 14, gTail);
+
+        // Live tail level strip on left edge of tail plot
+        const tBarX = tailCard.x + 10;
+        const tBarY = tailCard.y + 28;
+        const tBarH = Math.max(24, tailCard.h - 46);
+        g.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        g.fillRect(tBarX, tBarY, 6, tBarH);
+        const tfh = Math.round(tBarH * roomFill);
+        if (tfh > 0) {
+            g.fillStyle = col.one;
+            g.fillRect(tBarX, tBarY + tBarH - tfh, 6, tfh);
         }
+
+        const tPlot = { x0: tailCard.x + 24, y0: tailCard.y + 28, x1: tailCard.x + tailCard.w - 12, y1: tailCard.y + tailCard.h - 18 };
+        const tSh = decayShape(s, tPlot);
+        g.strokeStyle = col.gridStrong;
+        g.setLineDash([3, 3]);
+        g.beginPath();
+        g.moveTo(tPlot.x0, Math.round(tSh.floorY) + 0.5);
+        g.lineTo(tPlot.x1, Math.round(tSh.floorY) + 0.5);
+        g.stroke();
+        g.setLineDash([]);
+        for (const lane of tSh.lines) {
+            g.strokeStyle = bandCol[lane.id];
+            g.lineWidth = lane.id === 'mid' ? 1.8 : 1.2;
+            g.setLineDash(lane.id === 'mid' ? [] : [4, 3]);
+            g.beginPath();
+            lane.points.forEach((pt, i) => (i ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])));
+            g.stroke();
+            g.setLineDash([]);
+        }
+        g.fillStyle = col.faint;
+        g.font = monoSmall;
+        g.textAlign = 'left';
+        g.fillText('-60 dB', tPlot.x0 + 2, tSh.floorY - 3);
+        g.textAlign = 'right';
+        g.fillText(fmtSec(tSh.tMax), tPlot.x1, tailCard.y + tailCard.h - 5);
+
+        if (vdd.ok != null) {
+            g.fillStyle = vdd.ok ? col.one : col.gold;
+            g.font = mono;
+            g.textAlign = 'right';
+            g.fillText(vdd.ok ? 'as directed' : 'not yet', box.x1, box.y1 + 10);
+        }
+
+        // Hit boxes ordered most-specific first so every part clicks cleanly
+        const boxes = [
+            { id: 'source', section: null, label: SOURCES[s.source].label, x: srcX - srcR - 8, y: pathY - srcR - 8, w: (srcR + 8) * 2, h: (srcR + 12) * 2 },
+            { id: 'mic', section: 'reflection', label: 'Mic & reflection', x: micX - 28, y: pathY - 26, w: 58, h: 54 },
+            { id: 'walls', section: 'walls', label: 'Walls', x: rx0, y: ry0 - 4, w: rw, h: 36 },
+            { id: 'outside', section: 'walls', label: 'Next door', x: divX - 4, y: ry0, w: nx1 - divX + 6, h: rh },
+            { id: 'comb', section: 'reflection', label: 'Comb filter', x: combCard.x, y: combCard.y, w: combCard.w, h: combCard.h },
+            { id: 'tail', section: 'tail', label: 'Room tail', x: tailCard.x, y: tailCard.y, w: tailCard.w, h: tailCard.h },
+            { id: 'room', section: 'tail', label: 'Live room', x: rx0, y: ry0 + 32, w: rw, h: rh - 32 },
+        ];
+        return { boxes };
+    }
+
+    // ---- Loudness & Masking stations at A-level: real curve + clean judged cards ----
+    const gap = narrow ? 12 : 18;
+    const plotRect = narrow
+        ? { x0: box.x0 + 34, y0: box.y0 + 8, x1: box.x1 - 8, y1: box.y0 + Math.round(H * 0.54) }
+        : { x0: box.x0 + 36, y0: box.y0 + 8, x1: box.x0 + Math.round(W * 0.62), y1: box.y1 - 24 };
+    if (s.station === 'loudness') {
+        drawContours(g, s, plotRect, col, mono, monoSmall, W, plotRect.x0, 12, plotRect.y1);
+    } else {
+        drawMasking(g, s, plotRect, col, mono, monoSmall, plotRect.y1, nodesRef, playingRef);
+    }
+    const p = paperBoxes(s, box);
+    const cardsArea = narrow
+        ? { x: box.x0, y: plotRect.y1 + 24, w: W, h: box.y1 - (plotRect.y1 + 24) }
+        : { x: plotRect.x1 + gap, y: box.y0 + 8, w: box.x1 - (plotRect.x1 + gap), h: H - 24 };
+    const cardGap = 8;
+    const ch = Math.floor((cardsArea.h - cardGap * (p.boxes.length - 1)) / p.boxes.length);
+    const outBoxes = [];
+    p.boxes.forEach((b, i) => {
+        const rect = { x: cardsArea.x, y: cardsArea.y + i * (ch + cardGap), w: cardsArea.w, h: ch };
+        const grade = b.section && grades[b.section] ? grades[b.section].grade : null;
+        const sel = isSelected(b.id, b.section);
+        g.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        g.strokeStyle = sel ? col.gold : grade === 'poor' ? col.white : col.gridStrong;
+        g.lineWidth = sel || grade === 'poor' ? 1.8 : 1;
+        g.beginPath();
+        g.roundRect(rect.x, rect.y, rect.w, rect.h, 6);
+        g.fill();
+        g.stroke();
+        g.lineWidth = 1;
+        drawLamp(rect.x + rect.w - 12, rect.y + 13, grade);
         g.fillStyle = col.ink;
         g.font = monoSmall;
         g.textAlign = 'left';
-        g.fillText(fit(g, b.label, b.w - 20), b.x + 11, b.y + 15);
+        g.fillText(b.label, rect.x + 11, rect.y + 16);
         g.fillStyle = col.white;
-        g.font = mono;
-        g.fillText(fit(g, b.sub, b.w - 20), b.x + 11, b.y + 32);
-        if (grade && b.words) {
+        g.font = boldFont;
+        g.fillText(fit(g, b.sub, rect.w - 28), rect.x + 11, rect.y + 34);
+        if (grade && ch >= 52) {
             g.fillStyle = grade === 'good' ? col.one : col.gold;
             g.font = monoSmall;
-            g.fillText(fit(g, { good: 'suits', partly: 'partly', poor: 'does not suit' }[grade], b.w - 20), b.x + 11, b.y + 48);
+            g.fillText({ good: 'suits', partly: 'partly', poor: 'does not suit' }[grade], rect.x + 11, rect.y + 50);
         }
-    }
-    // the one number the paper wants
+        outBoxes.push({ ...b, ...rect });
+    });
     const num = paperNumber(s);
-    g.fillStyle = col.gold;
-    g.font = mono;
-    g.textAlign = 'left';
-    g.fillText(`${num.value}`, box.x0, box.y1 - 22);
-    g.fillStyle = col.faint;
-    g.font = monoSmall;
-    g.fillText(fit(g, num.said, box.x1 - box.x0 - 140), box.x0, box.y1 - 8);
+    if (!narrow) {
+        g.fillStyle = col.gold;
+        g.font = monoSmall;
+        g.textAlign = 'left';
+        g.fillText(fit(g, `${num.value} · ${num.said}`, Math.max(80, W - 120)), box.x0, box.y1);
+    }
     if (vdd.ok != null) {
         g.fillStyle = vdd.ok ? col.one : col.gold;
         g.font = mono;
         g.textAlign = 'right';
-        g.fillText(vdd.ok ? 'as directed' : 'not yet', box.x1, box.y1 - 8);
+        g.fillText(vdd.ok ? 'as directed' : 'not yet', box.x1, box.y1);
     }
+    return { boxes: outBoxes };
 }
 
 function drawMachine(g, s, box, col, mono, monoSmall) {
