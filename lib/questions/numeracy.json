@@ -62,19 +62,19 @@
       "id": "numeracy-num-02",
       "type": "numeric",
       "question": "Calculate the file size in megabytes (MB) of a 3-minute stereo audio file recorded at 44,100 Hz with a 16-bit bit depth. Give your answer to the nearest whole number.",
-      "answer": 30,
+      "answer": 31,
       "tolerance": 1,
       "unit": "MB",
-      "explanation": "File size (bytes) = sample rate × bit depth × channels × seconds / 8. = 44,100 × 16 × 2 × 180 / 8 = 31,752,000 bytes ≈ 30.3 MB. Dividing bit depth by 8 converts bits to bytes; stereo = 2 channels; 3 minutes = 180 seconds."
+      "explanation": "File size (bytes) = sample rate × bit depth × channels × seconds / 8. = 44,100 × 16 × 2 × 180 / 8 = 31,752,000 bytes. Divide by 1,000,000 for about 32 MB, or by 1,048,576 for about 30 MB: either is accepted. Dividing bit depth by 8 converts bits to bytes; stereo = 2 channels; 3 minutes = 180 seconds."
     },
     {
       "id": "numeracy-num-03",
       "type": "numeric",
-      "question": "A track is at 90 BPM. Calculate the delay time in milliseconds for a dotted quaver (⅜ of a beat).",
-      "answer": 250,
+      "question": "A track is at 120 BPM. Calculate the delay time in milliseconds for a dotted quaver (¾ of a beat).",
+      "answer": 375,
       "tolerance": 0,
       "unit": "ms",
-      "explanation": "First, find one beat: 60,000 / 90 = 666.67 ms. A dotted quaver = ¾ of a crotchet beat = 666.67 × ¾ = 500 ms. Wait: a dotted quaver is 3/8 of a beat: 666.67 × (3/8) = 250 ms. This is a classic rhythmic delay value used in production to create a syncopated feel."
+      "explanation": "One beat: 60,000 / 120 = 500 ms. A quaver is half a beat (250 ms), and the dot adds half again, so a dotted quaver is ¾ of a beat: 500 × ¾ = 375 ms. A dotted-quaver delay gives the off-beat, syncopated feel heard on many guitar and vocal parts."
     },
     {
       "id": "numeracy-short-01",

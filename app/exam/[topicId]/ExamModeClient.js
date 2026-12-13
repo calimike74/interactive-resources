@@ -7,6 +7,7 @@ import { theme, typography, borderRadius, spacing, transitions, glass, editorial
 import { getQuestions } from '@/lib/questions';
 import { getNextAttemptNumber, saveQuizResponse } from '@/lib/quiz-persistence';
 import AuthGate from '@/app/revise/[topicId]/AuthGate';
+import { shuffleAllOptions } from '@/lib/questions/shuffleOptions';
 
 export default function ExamModeClient({ topic }) {
     const t = theme.light;
@@ -46,7 +47,7 @@ export default function ExamModeClient({ topic }) {
 
     useEffect(() => {
         if (student) {
-            const qs = getQuestions(topic.id);
+            const qs = shuffleAllOptions(getQuestions(topic.id));
             setQuestions(qs);
             setIsLoadingQuestions(false);
             const seconds = qs.length * 60; // 1 minute per question

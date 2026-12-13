@@ -6,6 +6,7 @@ import { theme, typography, borderRadius, spacing, transitions, glass, editorial
 import { getQuestions } from '@/lib/questions';
 import { getNextAttemptNumber, saveQuizResponse, getQuizHistory, getQuestionPerformance } from '@/lib/quiz-persistence';
 import { prioritiseQuestions } from '@/lib/spaced-repetition';
+import { shuffleAllOptions } from '@/lib/questions/shuffleOptions';
 import AuthGate from './AuthGate';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getHintsForTopic, hasHints } from '@/lib/examiner-hints';
@@ -53,11 +54,11 @@ export default function RevisePageClient({ topic }) {
                     if (perfMap.size > 0) {
                         setSmartOrder(true);
                     }
-                    setQuestions(ordered.slice(0, QUIZ_SIZE));
+                    setQuestions(shuffleAllOptions(ordered.slice(0, QUIZ_SIZE)));
                 })
                 .catch(() => {
                     // No history — prioritiseQuestions shuffles by default
-                    setQuestions(prioritiseQuestions(rawQuestions, new Map()).slice(0, QUIZ_SIZE));
+                    setQuestions(shuffleAllOptions(prioritiseQuestions(rawQuestions, new Map()).slice(0, QUIZ_SIZE)));
                 });
         }
     }, [topic.id, student]);
