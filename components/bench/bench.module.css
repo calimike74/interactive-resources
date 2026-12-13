@@ -699,6 +699,8 @@ a.code:hover, a.code:focus-visible { text-decoration: underline; text-underline-
 .why b { font-weight: 600; }
 .sec[data-teach='true']:hover .why,
 .sec[data-teach='true']:has(:focus-visible) .why { opacity: 1; transform: none; }
+/* while a control is held the tip would sit over the stage picture it is changing (cold walk, 13 Dec) */
+.sec[data-teach='true']:has(:active) .why { opacity: 0; transform: translateY(4px); }
 .sec[data-teach='true']:hover { background: rgba(255, 255, 255, 0.55); }
 .secHear .why { left: auto; right: 14px; width: 300px; }
 
@@ -772,7 +774,9 @@ a.code:hover, a.code:focus-visible { text-decoration: underline; text-underline-
     white-space: nowrap;
 }
 .hold[data-held='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
-.levelWrap { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 84px; }
+/* the site ball rests half tucked at the bottom-left corner (StudioBall, inset 8): the Level word
+   and slider start clear of it, or it read "evel" (cold walk, 13 Dec) */
+.levelWrap { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 72px; padding-left: 26px; box-sizing: content-box; }
 .levelWrap .eyebrow { font-size: 9.5px; }
 .range {
     -webkit-appearance: none;

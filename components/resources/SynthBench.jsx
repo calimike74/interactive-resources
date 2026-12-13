@@ -1375,8 +1375,8 @@ export default function SynthBench({ back }) {
                 const lanesDef = [
                     { id: 'gate', name: 'Gate', h: gateH, note: 'the key: down, then up' },
                     { id: 'env', name: 'Envelope', h: LH, note: 'asks: A, D, S, R', colour: col.purple },
-                    { id: 'amp', name: 'Amplifier', h: LH, note: s0.vca === 'gate' ? 'obeys the gate: on, then off' : s0.lfoTarget === 'amp' && lfoOn(s0) ? 'obeys; the LFO is tremolo' : 'obeys: the note\'s shape', colour: col.green },
-                    { id: 'cutoff', name: 'Cutoff', h: LH, note: s0.envAmt > 0 ? (s0.lfoTarget === 'cutoff' && lfoOn(s0) ? 'obeys env; wobble = LFO' : 'obeys the envelope') : (s0.lfoTarget === 'cutoff' && lfoOn(s0) ? 'the wobble is the LFO' : 'not routed: stays put'), colour: col.goldBright },
+                    { id: 'amp', name: 'Amplifier', h: LH, note: s0.vca === 'gate' ? 'follows the gate: on, then off' : s0.lfoTarget === 'amp' && lfoOn(s0) ? 'follows; the LFO is tremolo' : 'follows: the note\'s shape', colour: col.green },
+                    { id: 'cutoff', name: 'Cutoff', h: LH, note: s0.envAmt > 0 ? (s0.lfoTarget === 'cutoff' && lfoOn(s0) ? 'follows the envelope; wobble = LFO' : 'follows the envelopeelope') : (s0.lfoTarget === 'cutoff' && lfoOn(s0) ? 'the wobble is the LFO' : 'not routed: stays put'), colour: col.goldBright },
                     { id: 'lfo', name: 'LFO', h: LH, note: lfoOn(s0) ? `to ${LFO_TARGETS[s0.lfoTarget].label.toLowerCase()} ${Math.round(lfoSwing(s0) * (s0.lfoTarget === 'amp' ? 100 : 1))}${s0.lfoTarget === 'amp' ? ' %' : ' ct'}${pwmOn(s0) ? ' + PW' : ''}; never heard` : pwmOn(s0) ? `→ pulse width ${s0.width} to ${100 - s0.width} %; never heard` : 'depth 0: nothing moves', colour: col.purple },
                 ];
                 lanes = [];
@@ -1446,7 +1446,7 @@ export default function SynthBench({ back }) {
             const segs = [PARTS[s0.part].label.toLowerCase(), `${sourcesShort(s0)}${s0.osc2 === 'pair' ? ' × 2' : s0.osc2 === 'fifth' ? ' + 5th' : ''}`, `${FILTERS[s0.filter].label} ${fmtHz(s0.cutoff)}`];
             if (s0.vca === 'gate') segs.push('VCA gate');
             if (lfoOn(s0)) segs.push(`LFO to ${LFO_TARGETS[s0.lfoTarget].label.toLowerCase()}${pwmOn(s0) ? ' + PW' : ''}`); else if (pwmOn(s0)) segs.push('LFO → PW');
-            segs.push(heldRef.current ? 'raw' : s0.presetId ? PRESETS.find((p) => p.id === s0.presetId)?.name.toLowerCase() : 'your patch');
+            segs.push(heldRef.current ? 'oscillators only' : s0.presetId ? PRESETS.find((p) => p.id === s0.presetId)?.name.toLowerCase() : 'your patch');
             if (d !== 'core' && vdd.ok != null) segs.push(vdd.ok ? 'as directed' : 'not as directed');
             g2.fillStyle = col.goldBright; g2.font = mono; g2.textAlign = 'left';
             if (frameRef.current % 20 === 0 && legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
@@ -1503,6 +1503,7 @@ export default function SynthBench({ back }) {
             e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
             dragRef.current = { kind: 'dot' };
+            setHover(null); // the tip would sit over the picture being changed
             touch('stage');
             return;
         }
@@ -1510,6 +1511,7 @@ export default function SynthBench({ back }) {
             e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
             dragRef.current = { kind: 'cut' };
+            setHover(null); // the tip would sit over the filter screen being changed
             touch('filter');
             if (!nearCutHandle(px, py)) cutTo(px);
             return;
@@ -1739,9 +1741,9 @@ export default function SynthBench({ back }) {
                 level={state.volume}
                 onLevel={(v2) => setState((s) => setVolume(s, v2))}
                 teach={teach}
-                holdLabel="hold: raw"
+                holdLabel="hold: oscillators"
                 holdTitle="Hold to hear the sources alone: the filter open, the envelope a switch, no LFO"
-                holdWhy="plays the source mixer raw while you hold it, with the filter open, the envelope a switch and the LFO off, so you hear what the rest of the panel takes away"
+                holdWhy="plays the oscillators alone while you hold it, with the filter open, the envelope a switch and the LFO off, so you hear what the rest of the panel takes away"
                 playWhy="runs the part round two bars at 100 bpm in A minor"
             />
 
@@ -1821,8 +1823,8 @@ export default function SynthBench({ back }) {
                 <div className={styles.chipStack}>
                     <Chips label="VCA" options={vcaOptions} value={state.vca} onChange={edit(setVca, 'vca')} />
                 </div>
-                <div className={styles.meaning}>{state.vca === 'gate' ? 'obeys the key' : 'obeys the env'}</div>
-                <Why>The amplifier. On Env it obeys the envelope, so the note has its shape. On Gate it obeys the key alone: full while the key is down, nothing after, the envelope disabled. It is not a noise gate, which cuts out background noise.</Why>
+                <div className={styles.meaning}>{state.vca === 'gate' ? 'follows the key' : 'follows the envelope'}</div>
+                <Why>The amplifier. On Env it follows the envelope, so the note has its shape. On Gate it follows the key alone: full while the key is down, nothing after, the envelope disabled. It is not a noise gate, which cuts out background noise.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secSynth} ${styles.secEnv}`} data-teach={teach || undefined}>
@@ -1854,7 +1856,7 @@ export default function SynthBench({ back }) {
                     <div><b>{rd.envelope}</b><span>the envelope</span></div>
                     {maths
                         ? <div><b>{verdictWord}</b><span>the paper&apos;s check{ext ? <span className={styles.ext}>extension</span> : null}</span></div>
-                        : <div><b>{held ? 'raw' : rd.lfoShort}</b><span>{held ? 'what is playing' : 'the LFO'}</span></div>}
+                        : <div><b>{held ? 'oscillators only' : rd.lfoShort}</b><span>{held ? 'what is playing' : 'the LFO'}</span></div>}
                 </div>
                 <Legal />
                 <Why>Every word here comes from the panel: the home note from the part and the range, the sources from the mixer, the brightness from the filter and its cutoff, the shape from the envelope or the gate, and whether the patch matches the question the preset set.</Why>
@@ -1865,10 +1867,10 @@ export default function SynthBench({ back }) {
     const bar = (
         <>
             <div className={styles.barWrap}>
-                <span className={styles.presetLabel}>Part</span>
-                <div role="group" aria-label="Part">
+                <span className={styles.presetLabel}>Part to play</span>
+                <div role="group" aria-label="Part to play: changes the notes and what the judge listens for, not your sound">
                     {PART_IDS.map((id) => (
-                        <button key={id} type="button" className={styles.chip} aria-pressed={state.part === id} onClick={() => choosePart(id)} title={`${PARTS[id].said}: ${PARTS[id].job}, at ${BPM} bpm in A minor`}>{PARTS[id].label}</button>
+                        <button key={id} type="button" className={styles.chip} aria-pressed={state.part === id} onClick={() => choosePart(id)} title={`Plays ${PARTS[id].said}'s notes at ${BPM} bpm and judges it as ${PARTS[id].job}. Your sound stays as you set it: a preset loads a sound.`}>{PARTS[id].label}</button>
                     ))}
                 </div>
                 <span className={styles.presetLabel}>Presets</span>
@@ -1969,7 +1971,7 @@ export default function SynthBench({ back }) {
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
                             Play the bench
-                            <small>A synthesiser as the paper draws it, with sound. Headphones help.</small>
+                            <small>It starts playing straight away; the space bar stops and starts it. Headphones help.</small>
                         </span>
                     </button>
                 </div>
