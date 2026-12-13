@@ -201,7 +201,10 @@ a.code:hover, a.code:focus-visible { text-decoration: underline; text-underline-
    sits in a slot reserved at its widest (--read, in ch of the mono face),
    so its digits never move the prose beside it (law 24, 30 Aug 2026). */
 .stageNote b span { display: inline-block; min-width: var(--read, 0); }
-.stageNote span {
+/* the caption only: a bare `.stageNote span` also caught the live readout
+   inside <b>, set it at 13.5px with overflow hidden and lifted it off the
+   line, so "Bass, 100 bpm" and "A1, 55.0 Hz" collided (cold walk, 13 Dec) */
+.stageNote > span {
     font-size: 13.5px;
     color: var(--stage-ink);
     white-space: nowrap;
@@ -1064,7 +1067,11 @@ a.code:hover, a.code:focus-visible { text-decoration: underline; text-underline-
     .presets, .presets[data-wrap='true'] { flex-wrap: wrap; max-width: 100%; }
     .say { flex-basis: 100%; padding-left: 0; border-left: 0; }
     .stageNote { flex-wrap: wrap; row-gap: 2px; }
-    .stageNote span { white-space: normal; flex-basis: 100%; font-size: 12.5px; }
+    .stageNote > span { white-space: normal; flex-basis: 100%; font-size: 12.5px; }
+    /* a hover "why" is 230px at least, so on a narrow dial near the right edge
+       it ran past the screen and the whole page scrolled sideways (cold walk,
+       13 Dec). Clip, not hidden: no scroll box, so sticky parts still stick. */
+    .scope { overflow-x: clip; }
     .stageLegend.adcLegend { top: auto; bottom: 8px; left: 18px; right: 18px; flex-wrap: wrap; row-gap: 2px; }
     /* the top legend ran over the wrapped caption on a phone (13 Dec 2026); the drawing's own labels carry the key */
     .legendTop:not(.adcLegend) { display: none; }
@@ -1210,7 +1217,8 @@ a.code:hover, a.code:focus-visible { text-decoration: underline; text-underline-
 .secHear[data-synth='true'] .stats b[data-wrap='true'] { white-space: normal; }
 /* Part and the presets share one wrapping block so the bench's line keeps its width (a nine-line
    line at 400 px squashed the stage, 2 Sep): two rows at 1280, the part's chips small, the presets pills. */
-.barWrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; row-gap: 6px; max-width: 504px; flex: none; }
+/* never wider than the screen: flex: none let the preset row run to 519 px on a 390 px phone (cold walk, 13 Dec) */
+.barWrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; row-gap: 6px; max-width: min(504px, 100%); flex: 0 1 auto; min-width: 0; }
 .barWrap [role='group'] { display: contents; }
 .barWrap .presetLabel { margin-right: 2px; }
 .barWrap .presetLabel + .presetLabel { margin-left: 6px; }
