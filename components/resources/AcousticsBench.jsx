@@ -439,8 +439,8 @@ export default function AcousticsBench({ back }) {
                         if (lastEv) sinceHit = Math.max(0, ctxA.currentTime - lastEv.time);
                     }
                     const aBox = w < 640
-                        ? { x0: 12, y0: 74, x1: w - 12, y1: h - 12 }
-                        : { x0: 24, y0: 56, x1: w - 22, y1: h - 14 };
+                        ? { x0: 12, y0: 98, x1: w - 12, y1: h - 12 }
+                        : { x0: 24, y0: h < 300 ? 52 : 56, x1: w - 22, y1: h - (h < 300 ? 10 : 14) };
                     const pickedId = pickedRef.current && pickedRef.current.last === lastRef.current ? pickedRef.current.id : null;
                     const hit = drawPaper(g, s, aBox, col, mono, monoSmall, monoFace, bandCol, gradesRef.current, vddRef.current, nodesRef, playingRef, {
                         smoothLvl: smoothRoomLvl,
@@ -1460,14 +1460,17 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
         const since = live.sinceHit;
         const hitFlash = playingRef.current && since < 0.8 ? Math.exp(-since * 7.5) : 0;
         const reflAmp = reflectGain(s);
-        const wallFlash = playingRef.current && since < 0.8 ? Math.exp(-Math.abs(since - 0.09) * 18) * reflAmp : 0;
+        const twoMics = s.task === 'comb2021';
+        const wallFlash = !twoMics && playingRef.current && since < 0.8 ? Math.exp(-Math.abs(since - 0.09) * 18) * reflAmp : 0;
         const tailGlow = playingRef.current ? Math.min(1, roomFill * (0.28 + 0.72 * (s.room / 100))) : 0;
         const rd = readings(s);
+        const compact = !narrow && H < 225;
+        const roomName = s.absorb === 'bare' ? 'Live room' : s.absorb === 'panels' ? 'Part-treated room' : 'Treated room';
 
         // Layout: Desktop = left 64% floor plan, right 34% comb + tail; Phone = top plan, bottom comb + tail
-        const gap = narrow ? 10 : 18;
+        const gap = narrow ? 10 : compact ? 12 : 18;
         const plan = narrow
-            ? { x: box.x0, y: box.y0, w: W, h: Math.round(H * 0.52) }
+            ? { x: box.x0, y: box.y0, w: W, h: Math.round(H * 0.51) }
             : { x: box.x0, y: box.y0, w: Math.round(W * 0.64), h: H };
         const graphs = narrow
             ? { x: box.x0, y: plan.y + plan.h + gap, w: W, h: H - plan.h - gap }
@@ -1482,7 +1485,7 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
         g.fill();
         g.stroke();
 
-        const pad = narrow ? 8 : 12;
+        const pad = narrow || compact ? 8 : 12;
         const innerX0 = plan.x + pad;
         const innerY0 = plan.y + pad;
         const innerW = plan.w - pad * 2;
@@ -1524,11 +1527,21 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
             g.beginPath(); g.moveTo(rx0 + 6, gy); g.lineTo(rx1 - 6, gy); g.stroke();
         }
 
-        // Source and mic positions: shorter delay sits closer to the top reflective wall
+        // Source and mic positions clamped safely between top wall labels and bottom room label
+        const srcR = narrow ? 13 : Math.max(13, Math.min(20, Math.round(rh * 0.085)));
         const tDelay = (s.delay - DELAY_MIN) / (DELAY_MAX - DELAY_MIN);
-        const pathY = ry0 + (narrow ? 56 : 70) + tDelay * (rh * (narrow ? 0.34 : 0.36));
-        const srcX = rx0 + Math.round(rw * 0.21);
+        const minPathY = ry0 + (narrow ? 60 : compact ? 48 : 66);
+        const maxPathY = ry1 - 24 - srcR - 14;
+        const safeMax = Math.max(minPathY, maxPathY);
+        const basePathY = minPathY + tDelay * (safeMax - minPathY);
+        const pathY = twoMics
+            ? Math.min(safeMax, Math.max(minPathY + (compact ? 14 : 18), Math.round(ry0 + rh * 0.58)))
+            : basePathY;
+        const srcX = rx0 + Math.round(rw * 0.2);
         const micX = rx0 + Math.round(rw * 0.76);
+        const sideX = twoMics ? srcX + Math.round((micX - srcX) * 0.48) : micX;
+        const ohX = micX;
+        const ohY = Math.max(ry0 + (compact ? 36 : 42), pathY - (narrow ? 40 : compact ? 38 : 64));
         const bounceX = Math.round((srcX + micX) / 2);
         const bounceY = ry0 + 7;
 
@@ -1578,7 +1591,7 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
             g.fillRect(rx0 + 3, ry0 + (rh - sideH) / 2, 6, sideH);
         }
         if (s.absorb === 'treated') {
-            const tr = narrow ? 18 : 24;
+            const tr = narrow || compact ? 16 : 24;
             g.fillStyle = col.one;
             g.globalAlpha = 0.85;
             const corners = [
@@ -1598,7 +1611,7 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
             g.globalAlpha = 1;
         }
 
-        // Reflection flash right along the 6 px top wall at the bounce point
+        // Reflection flash right along the 6 px top wall at the bounce point (single-mic mode only)
         if (wallFlash > 0.04) {
             g.strokeStyle = col.gold;
             g.globalAlpha = Math.min(1, wallFlash * 1.1);
@@ -1656,6 +1669,9 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
         const leakY = pathY;
         if (!s.proof) {
             const leakPhase = playingRef.current ? (performance.now() * 0.0022) % 1 : 0.35;
+            g.save();
+            // keep the bleed waves inside next door: on a short stage they ran up through the caption
+            g.beginPath(); g.rect(nx0, ry0 + 1, nw, rh - 2); g.clip();
             for (let k = 0; k < 3; k += 1) {
                 const rad = 14 + ((leakPhase + k / 3) % 1) * Math.min(nw * 0.72, 85);
                 g.strokeStyle = col.gold;
@@ -1665,9 +1681,9 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
                 g.arc(nx0 - 2, leakY, rad, -Math.PI * 0.36, Math.PI * 0.36);
                 g.stroke();
             }
+            g.restore();
             g.globalAlpha = 1;
         } else {
-            // Stopped at wall: tiny muted tick marks on live room side
             g.strokeStyle = col.two;
             g.globalAlpha = 0.65;
             g.lineWidth = 1.4;
@@ -1677,76 +1693,106 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
             g.globalAlpha = 1;
         }
 
-        // Direct path (Source -> Mic)
-        const srcR = narrow ? 15 : 21;
+        // Direct path (Source -> Mic or Side mic)
+        const reflSel = isSelected('mic', 'reflection') || isSelected('overhead', 'reflection') || isSelected('source', 'reflection');
         g.strokeStyle = col.gold;
         g.lineWidth = 1.6 + hitFlash * 1.4;
         g.beginPath();
         g.moveTo(srcX + srcR + 2, pathY);
-        g.lineTo(micX - 18, pathY);
+        g.lineTo(sideX - 16, pathY);
         g.stroke();
-        arrow(g, micX - 16, pathY, col.gold);
-        // Moving direct wavefront dot
+        arrow(g, sideX - 14, pathY, col.gold);
         if (playingRef.current && since < 0.14) {
             const u = since / 0.14;
-            const dx = srcX + srcR + 2 + u * (micX - 18 - (srcX + srcR + 2));
+            const dx = srcX + srcR + 2 + u * (sideX - 16 - (srcX + srcR + 2));
             g.fillStyle = col.hit;
             g.beginPath();
-            g.arc(dx, pathY, 3.8, 0, Math.PI * 2);
+            g.arc(dx, pathY, 3.6, 0, Math.PI * 2);
             g.fill();
         }
 
-        // Early reflection bounce ray (Source -> Top Wall -> Mic)
-        const reflSel = isSelected('mic', 'reflection');
-        g.strokeStyle = reflSel || gRefl === 'poor' ? col.gold : col.ink;
-        g.globalAlpha = Math.max(0.32, Math.min(1, 0.3 + reflAmp * 0.7 + wallFlash * 0.4));
-        g.lineWidth = reflSel || gRefl === 'poor' ? 1.8 : 1.3;
-        g.setLineDash([5, 4]);
-        g.beginPath();
-        g.moveTo(srcX + 6, pathY - srcR + 2);
-        g.lineTo(bounceX, bounceY);
-        g.lineTo(micX - 4, pathY - 12);
-        g.stroke();
-        g.setLineDash([]);
-        g.globalAlpha = 1;
-        arrow(g, micX - 4, pathY - 12, reflSel || gRefl === 'poor' ? col.gold : col.ink, 'down');
-        // Moving reflection wavefront dot
-        if (playingRef.current && since >= 0 && since < 0.24) {
-            let rxDot; let ryDot;
-            if (since < 0.11) {
-                const u = since / 0.11;
-                rxDot = srcX + 6 + u * (bounceX - (srcX + 6));
-                ryDot = pathY - srcR + 2 + u * (bounceY - (pathY - srcR + 2));
-            } else {
-                const u = (since - 0.11) / 0.13;
-                rxDot = bounceX + u * (micX - 4 - bounceX);
-                ryDot = bounceY + u * (pathY - 12 - bounceY);
-            }
-            g.fillStyle = col.gold;
+        // Second path: direct to Overhead mic (comb2021) OR top-wall bounce ray (normal room)
+        if (twoMics) {
+            const sx0 = srcX + Math.round(srcR * 0.75);
+            const sy0 = pathY - Math.round(srcR * 0.65);
+            const tx1 = ohX - 14;
+            const ty1 = ohY + 3;
+            g.strokeStyle = reflSel || gRefl === 'poor' ? col.gold : col.ink;
+            g.globalAlpha = Math.max(0.45, Math.min(1, 0.4 + reflAmp * 0.6));
+            g.lineWidth = reflSel || gRefl === 'poor' ? 1.8 : 1.4;
+            g.setLineDash([5, 4]);
             g.beginPath();
-            g.arc(rxDot, ryDot, 3.4, 0, Math.PI * 2);
+            g.moveTo(sx0, sy0);
+            g.lineTo(tx1, ty1);
+            g.stroke();
+            g.setLineDash([]);
+            g.globalAlpha = 1;
+            // arrowhead angled along line to Overhead
+            const ang = Math.atan2(ty1 - sy0, tx1 - sx0);
+            g.fillStyle = reflSel || gRefl === 'poor' ? col.gold : col.ink;
+            g.beginPath();
+            g.moveTo(tx1, ty1);
+            g.lineTo(tx1 - 7 * Math.cos(ang - 0.42), ty1 - 7 * Math.sin(ang - 0.42));
+            g.lineTo(tx1 - 7 * Math.cos(ang + 0.42), ty1 - 7 * Math.sin(ang + 0.42));
+            g.closePath();
             g.fill();
+            // Delayed wavefront dot travelling to Overhead mic
+            if (playingRef.current && since >= 0 && since < 0.24) {
+                const u = since / 0.24;
+                g.fillStyle = col.gold;
+                g.beginPath();
+                g.arc(sx0 + u * (tx1 - sx0), sy0 + u * (ty1 - sy0), 3.4, 0, Math.PI * 2);
+                g.fill();
+            }
+        } else {
+            g.strokeStyle = reflSel || gRefl === 'poor' ? col.gold : col.ink;
+            g.globalAlpha = Math.max(0.32, Math.min(1, 0.3 + reflAmp * 0.7 + wallFlash * 0.4));
+            g.lineWidth = reflSel || gRefl === 'poor' ? 1.8 : 1.3;
+            g.setLineDash([5, 4]);
+            g.beginPath();
+            g.moveTo(srcX + 6, pathY - srcR + 2);
+            g.lineTo(bounceX, bounceY);
+            g.lineTo(micX - 4, pathY - 12);
+            g.stroke();
+            g.setLineDash([]);
+            g.globalAlpha = 1;
+            arrow(g, micX - 4, pathY - 12, reflSel || gRefl === 'poor' ? col.gold : col.ink, 'down');
+            if (playingRef.current && since >= 0 && since < 0.24) {
+                let rxDot; let ryDot;
+                if (since < 0.11) {
+                    const u = since / 0.11;
+                    rxDot = srcX + 6 + u * (bounceX - (srcX + 6));
+                    ryDot = pathY - srcR + 2 + u * (bounceY - (pathY - srcR + 2));
+                } else {
+                    const u = (since - 0.11) / 0.13;
+                    rxDot = bounceX + u * (micX - 4 - bounceX);
+                    ryDot = bounceY + u * (pathY - 12 - bounceY);
+                }
+                g.fillStyle = col.gold;
+                g.beginPath();
+                g.arc(rxDot, ryDot, 3.4, 0, Math.PI * 2);
+                g.fill();
+            }
         }
 
-        // Source icon (Snare top-down drum or Vocal ring)
+        // Source icon (Snare top-down drum or Vocal ring; clickable for reflection verdict)
         if (hitFlash > 0.05) {
             g.strokeStyle = col.hit;
             g.globalAlpha = hitFlash * 0.7;
             g.lineWidth = 1.6;
             g.beginPath();
-            g.arc(srcX, pathY, srcR + (1 - hitFlash) * 18, 0, Math.PI * 2);
+            g.arc(srcX, pathY, srcR + (1 - hitFlash) * 16, 0, Math.PI * 2);
             g.stroke();
             g.globalAlpha = 1;
         }
-        g.fillStyle = 'rgba(246, 243, 236, 0.12)';
-        g.strokeStyle = col.hit;
+        g.fillStyle = live.pickedId === 'source' ? 'rgba(240, 212, 138, 0.2)' : 'rgba(246, 243, 236, 0.12)';
+        g.strokeStyle = live.pickedId === 'source' ? col.gold : col.hit;
         g.lineWidth = 2;
         g.beginPath();
         g.arc(srcX, pathY, srcR, 0, Math.PI * 2);
         g.fill();
         g.stroke();
         if (s.source === 'snare') {
-            // Snare lugs and faint snare wires
             g.strokeStyle = col.faint;
             g.lineWidth = 1;
             for (let k = -1; k <= 1; k += 1) {
@@ -1759,91 +1805,113 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
             for (let a = 0; a < 8; a += 1) {
                 const ang = (a / 8) * Math.PI * 2;
                 g.beginPath();
-                g.arc(srcX + Math.cos(ang) * (srcR + 1.5), pathY + Math.sin(ang) * (srcR + 1.5), 1.6, 0, Math.PI * 2);
+                g.arc(srcX + Math.cos(ang) * (srcR + 1.5), pathY + Math.sin(ang) * (srcR + 1.5), 1.5, 0, Math.PI * 2);
                 g.fill();
             }
         } else {
-            // Vocal pop-shield arc in front
             g.strokeStyle = col.gold;
             g.lineWidth = 1.5;
             g.beginPath();
-            g.arc(srcX + 6, pathY, srcR - 4, -Math.PI * 0.35, Math.PI * 0.35);
+            g.arc(srcX + 5, pathY, srcR - 4, -Math.PI * 0.35, Math.PI * 0.35);
             g.stroke();
         }
         g.fillStyle = col.white;
         g.font = boldFont;
         g.textAlign = 'center';
-        g.fillText(SOURCES[s.source].label, srcX, pathY + srcR + 14);
+        g.fillText(SOURCES[s.source].label, srcX, pathY + srcR + 13);
 
-        // Microphone icon (top-down capsule + cardioid pickup arc)
-        g.strokeStyle = col.gold;
-        g.globalAlpha = 0.32;
-        g.lineWidth = 1.2;
-        g.beginPath();
-        g.arc(micX - 10, pathY, narrow ? 14 : 18, Math.PI * 0.65, Math.PI * 1.35);
-        g.stroke();
-        g.globalAlpha = 1;
-        g.fillStyle = reflSel ? 'rgba(240, 212, 138, 0.25)' : 'rgba(255, 255, 255, 0.14)';
-        g.strokeStyle = reflSel ? col.gold : gRefl === 'poor' ? col.white : col.hit;
-        g.lineWidth = reflSel || gRefl === 'poor' ? 2 : 1.5;
-        g.beginPath();
-        g.roundRect(micX - 10, pathY - 7, 20, 14, 7);
-        g.fill();
-        g.stroke();
-        // Boom stand stem behind mic
-        g.strokeStyle = col.faint;
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(micX + 10, pathY);
-        g.lineTo(micX + 22, pathY + 8);
-        g.stroke();
-        g.lineWidth = 1;
-        g.fillStyle = col.white;
-        g.font = boldFont;
-        g.textAlign = 'center';
-        g.fillText('Mic', micX, pathY + 21);
-        drawLamp(micX + 18, pathY - 12, gRefl);
+        // Helper to draw a top-down microphone icon
+        const drawMic = (mx, my, label, showLamp) => {
+            g.strokeStyle = col.gold;
+            g.globalAlpha = 0.32;
+            g.lineWidth = 1.2;
+            g.beginPath();
+            g.arc(mx - 9, my, narrow ? 12 : 16, Math.PI * 0.65, Math.PI * 1.35);
+            g.stroke();
+            g.globalAlpha = 1;
+            g.fillStyle = reflSel ? 'rgba(240, 212, 138, 0.25)' : 'rgba(255, 255, 255, 0.14)';
+            g.strokeStyle = reflSel ? col.gold : gRefl === 'poor' ? col.white : col.hit;
+            g.lineWidth = reflSel || gRefl === 'poor' ? 2 : 1.5;
+            g.beginPath();
+            g.roundRect(mx - 9, my - 6.5, 18, 13, 6.5);
+            g.fill();
+            g.stroke();
+            g.strokeStyle = col.faint;
+            g.lineWidth = 2;
+            g.beginPath();
+            g.moveTo(mx + 9, my);
+            g.lineTo(mx + 20, my + 7);
+            g.stroke();
+            g.lineWidth = 1;
+            g.fillStyle = col.white;
+            g.font = boldFont;
+            g.textAlign = 'center';
+            g.fillText(label, mx, my + 20);
+            if (showLamp) drawLamp(mx + 17, my - 11, gRefl);
+        };
 
-        // Clean room labels inside the floor plan
+        if (twoMics) {
+            drawMic(sideX, pathY, 'Side mic', false);
+            drawMic(ohX, ohY, 'Overhead', true);
+        } else {
+            drawMic(micX, pathY, 'Mic', true);
+        }
+
+        // Clean room labels inside the floor plan (guaranteed clear of Walls label on phone)
         g.font = monoSmall;
-        g.fillStyle = col.gold;
-        g.textAlign = 'center';
-        g.fillText('direct', (srcX + micX) / 2, pathY - 7);
+        if (!twoMics || sideX - srcX > 76) {
+            g.fillStyle = col.gold;
+            g.textAlign = 'center';
+            g.fillText('direct', (srcX + sideX) / 2, pathY - 7);
+        }
         g.fillStyle = col.ink;
-        g.fillText(`${fmtMs(s.delay)}, ${fmtDb(s.reflect)}`, bounceX, bounceY + 15);
+        g.textAlign = 'center';
+        if (twoMics) {
+            const lx = Math.round((srcX + ohX) * 0.52);
+            const ly = Math.round((pathY - srcR + ohY) * 0.5) - 6;
+            g.fillText(`${fmtMs(s.delay)}, ${fmtDb(s.reflect)}`, lx, Math.max(ry0 + 32, ly));
+        } else {
+            const reflLabelY = narrow ? bounceY + 26 : compact ? bounceY + 15 : bounceY + 17;
+            g.fillText(`${fmtMs(s.delay)}, ${fmtDb(s.reflect)}`, bounceX, reflLabelY);
+        }
 
         // Wall treatment tag at top-left of live room
         g.fillStyle = wallSel ? col.gold : col.ink;
         g.font = boldFont;
         g.textAlign = 'left';
-        g.fillText(`Walls: ${ABSORB[s.absorb].label}`, rx0 + 14, ry0 + 22);
-        drawLamp(rx1 - 14, ry0 + 18, gWalls);
+        g.fillText(`Walls: ${ABSORB[s.absorb].label}`, rx0 + 12, ry0 + (narrow || compact ? 19 : 22));
+        drawLamp(rx1 - 14, ry0 + (narrow || compact ? 15 : 18), gWalls);
 
-        // Live room floor tag at bottom-left
+        // Room floor tag at bottom-left (name changes with wall treatment)
         g.fillStyle = roomSel ? col.gold : col.one;
         g.font = boldFont;
         g.textAlign = 'left';
-        g.fillText(`Live room · RT60 ${fmtSec(s.rt60)} · ${s.room} %`, rx0 + 14, ry1 - 14);
-        drawLamp(rx1 - 14, ry1 - 18, gTail);
+        g.fillText(fit(g, `${roomName} · RT60 ${fmtSec(s.rt60)} · ${s.room} %`, rw - 38), rx0 + 12, ry1 - (compact ? 11 : 13));
+        drawLamp(rx1 - 14, ry1 - (compact ? 15 : 17), gTail);
 
         // Next Door labels
         g.fillStyle = col.white;
         g.font = boldFont;
         g.textAlign = 'center';
-        g.fillText('Next door', nx0 + nw / 2, ry0 + 22);
+        g.fillText('Next door', nx0 + nw / 2, ry0 + (narrow || compact ? 19 : 22));
         g.fillStyle = s.proof ? col.two : col.ink;
         g.font = monoSmall;
-        g.fillText(fit(g, s.proof ? 'isolated' : 'bleed', nw - 10), nx0 + nw / 2, ry0 + 36);
-        g.fillStyle = col.faint;
-        g.fillText(fit(g, s.proof ? 'double wall' : 'single wall', nw - 10), nx0 + nw / 2, ry1 - 14);
+        g.fillText(fit(g, s.proof ? 'isolated' : 'bleed', nw - 10), nx0 + nw / 2, ry0 + (narrow || compact ? 32 : 36));
+        if (!compact) {
+            g.fillStyle = col.faint;
+            g.fillText(fit(g, s.proof ? 'double wall' : 'single wall', nw - 10), nx0 + nw / 2, ry1 - 13);
+        }
         drawLamp(nx1 - 11, ry0 + 12, s.proof ? gWalls : null);
 
         // ---- 2. Right (or bottom on phone): Comb Filter + Room Tail live graphs ----
-        const gGap = 10;
+        const gGap = compact ? 8 : 10;
         const combH = Math.floor((graphs.h - gGap) / 2);
         const tailH = graphs.h - combH - gGap;
         const combCard = { x: graphs.x, y: graphs.y, w: graphs.w, h: combH };
         const tailCard = { x: graphs.x, y: graphs.y + combH + gGap, w: graphs.w, h: tailH };
+        const cardHeadY = compact ? 15 : 18;
+        const plotTopOff = compact ? 21 : 26;
+        const plotBotOff = compact ? 14 : 18;
 
         // Comb card
         const combSel = isSelected('comb', 'reflection') || reflSel;
@@ -1858,14 +1926,14 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
         g.fillStyle = col.white;
         g.font = headFont;
         g.textAlign = 'left';
-        g.fillText('Comb filter', combCard.x + 10, combCard.y + 18);
+        g.fillText('Comb filter', combCard.x + 10, combCard.y + cardHeadY);
         g.fillStyle = col.gold;
         g.font = monoSmall;
         g.textAlign = 'right';
-        g.fillText(`1st notch ${rd.notchText} · ${rd.depthText}`, combCard.x + combCard.w - 22, combCard.y + 17.5);
-        drawLamp(combCard.x + combCard.w - 11, combCard.y + 14, gRefl);
+        g.fillText(`1st notch ${rd.notchText} · ${rd.depthText}`, combCard.x + combCard.w - 22, combCard.y + cardHeadY - 0.5);
+        drawLamp(combCard.x + combCard.w - 11, combCard.y + cardHeadY - 4, gRefl);
 
-        const cPlot = { x0: combCard.x + 12, y0: combCard.y + 26, x1: combCard.x + combCard.w - 12, y1: combCard.y + combCard.h - 18 };
+        const cPlot = { x0: combCard.x + 12, y0: combCard.y + plotTopOff, x1: combCard.x + combCard.w - 12, y1: combCard.y + combCard.h - plotBotOff };
         const cSh = combShape(s, cPlot);
         g.strokeStyle = col.grid;
         g.beginPath();
@@ -1891,7 +1959,7 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
         g.fillStyle = col.faint;
         g.font = monoSmall;
         g.textAlign = 'center';
-        for (const hz of [100, 1000, 10000]) g.fillText(fmtHz(hz), cSh.xOf(hz), combCard.y + combCard.h - 5);
+        for (const hz of [100, 1000, 10000]) g.fillText(fmtHz(hz), cSh.xOf(hz), combCard.y + combCard.h - 4);
 
         // Room tail card
         const tailSel = isSelected('tail', 'tail') || roomSel;
@@ -1906,17 +1974,17 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
         g.fillStyle = col.white;
         g.font = headFont;
         g.textAlign = 'left';
-        g.fillText('Room tail', tailCard.x + 10, tailCard.y + 18);
+        g.fillText('Room tail', tailCard.x + 10, tailCard.y + cardHeadY);
         g.fillStyle = col.ink;
         g.font = monoSmall;
         g.textAlign = 'right';
-        g.fillText(`low ${fmtSec(rd.times.low)} · high ${fmtSec(rd.times.high)}`, tailCard.x + tailCard.w - 22, tailCard.y + 17.5);
-        drawLamp(tailCard.x + tailCard.w - 11, tailCard.y + 14, gTail);
+        g.fillText(`low ${fmtSec(rd.times.low)} · high ${fmtSec(rd.times.high)}`, tailCard.x + tailCard.w - 22, tailCard.y + cardHeadY - 0.5);
+        drawLamp(tailCard.x + tailCard.w - 11, tailCard.y + cardHeadY - 4, gTail);
 
         // Live tail level strip on left edge of tail plot
         const tBarX = tailCard.x + 10;
-        const tBarY = tailCard.y + 28;
-        const tBarH = Math.max(24, tailCard.h - 46);
+        const tBarY = tailCard.y + plotTopOff + 2;
+        const tBarH = Math.max(18, tailCard.h - plotTopOff - plotBotOff - 2);
         g.fillStyle = 'rgba(0, 0, 0, 0.35)';
         g.fillRect(tBarX, tBarY, 6, tBarH);
         const tfh = Math.round(tBarH * roomFill);
@@ -1925,7 +1993,7 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
             g.fillRect(tBarX, tBarY + tBarH - tfh, 6, tfh);
         }
 
-        const tPlot = { x0: tailCard.x + 24, y0: tailCard.y + 28, x1: tailCard.x + tailCard.w - 12, y1: tailCard.y + tailCard.h - 18 };
+        const tPlot = { x0: tailCard.x + 24, y0: tailCard.y + plotTopOff + 2, x1: tailCard.x + tailCard.w - 12, y1: tailCard.y + tailCard.h - plotBotOff };
         const tSh = decayShape(s, tPlot);
         g.strokeStyle = col.gridStrong;
         g.setLineDash([3, 3]);
@@ -1948,24 +2016,25 @@ function drawPaper(g, s, box, col, mono, monoSmall, monoFace, bandCol, grades, v
         g.textAlign = 'left';
         g.fillText('-60 dB', tPlot.x0 + 2, tSh.floorY - 3);
         g.textAlign = 'right';
-        g.fillText(fmtSec(tSh.tMax), tPlot.x1, tailCard.y + tailCard.h - 5);
+        g.fillText(fmtSec(tSh.tMax), tPlot.x1, tailCard.y + tailCard.h - 4);
 
         if (vdd.ok != null) {
             g.fillStyle = vdd.ok ? col.one : col.gold;
             g.font = mono;
             g.textAlign = 'right';
-            g.fillText(vdd.ok ? 'as directed' : 'not yet', box.x1, box.y1 + 10);
+            g.fillText(vdd.ok ? 'as directed' : 'not yet', box.x1, box.y1 + (compact ? 8 : 10));
         }
 
-        // Hit boxes ordered most-specific first so every part clicks cleanly
+        // Hit boxes ordered most-specific first; every clickable part maps to a graded section
         const boxes = [
-            { id: 'source', section: null, label: SOURCES[s.source].label, x: srcX - srcR - 8, y: pathY - srcR - 8, w: (srcR + 8) * 2, h: (srcR + 12) * 2 },
-            { id: 'mic', section: 'reflection', label: 'Mic & reflection', x: micX - 28, y: pathY - 26, w: 58, h: 54 },
-            { id: 'walls', section: 'walls', label: 'Walls', x: rx0, y: ry0 - 4, w: rw, h: 36 },
+            { id: 'source', section: 'reflection', label: SOURCES[s.source].label, x: srcX - srcR - 8, y: pathY - srcR - 8, w: (srcR + 8) * 2, h: (srcR + 14) * 2 },
+            { id: 'mic', section: 'reflection', label: twoMics ? 'Side mic' : 'Mic & reflection', x: sideX - 28, y: pathY - 24, w: 58, h: 50 },
+            ...(twoMics ? [{ id: 'overhead', section: 'reflection', label: 'Overhead', x: ohX - 28, y: ohY - 24, w: 58, h: 50 }] : []),
+            { id: 'walls', section: 'walls', label: 'Walls', x: rx0, y: ry0 - 4, w: rw, h: 32 },
             { id: 'outside', section: 'walls', label: 'Next door', x: divX - 4, y: ry0, w: nx1 - divX + 6, h: rh },
             { id: 'comb', section: 'reflection', label: 'Comb filter', x: combCard.x, y: combCard.y, w: combCard.w, h: combCard.h },
             { id: 'tail', section: 'tail', label: 'Room tail', x: tailCard.x, y: tailCard.y, w: tailCard.w, h: tailCard.h },
-            { id: 'room', section: 'tail', label: 'Live room', x: rx0, y: ry0 + 32, w: rw, h: rh - 32 },
+            { id: 'room', section: 'tail', label: roomName, x: rx0, y: ry0 + 28, w: rw, h: rh - 28 },
         ];
         return { boxes };
     }

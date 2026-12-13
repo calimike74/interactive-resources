@@ -777,7 +777,7 @@ export default function ReverbBench({ back }) {
                     g.strokeStyle = col.grid;
                     g.lineWidth = 1;
                     g.stroke();
-                    const pad = { x0: scr.x + 10, y0: scr.y + 12, x1: scr.x + scr.w - 10, y1: scr.y + scr.h - 14 };
+                    const pad = { x0: scr.x + 10, y0: scr.y + 10, x1: scr.x + scr.w - 10, y1: scr.y + scr.h - 12 };
                     const t = tailShape(s, pad, im);
                     // live wet glow wash behind the bars
                     const glow = meterOf(smoothWet);
@@ -845,7 +845,7 @@ export default function ReverbBench({ back }) {
                     }
                     // pre-delay gap bracket
                     if (t.gapX1 - t.gapX0 > 3) {
-                        const by = pad.y0 + 8;
+                        const by = pad.y0 + 7;
                         g.strokeStyle = col.purple;
                         g.lineWidth = 1.2;
                         g.beginPath();
@@ -873,6 +873,18 @@ export default function ReverbBench({ back }) {
                     g.font = monoSmall;
                     g.textAlign = 'right';
                     g.fillText('-60 dB', pad.x1, t.floorY - 3);
+                    // draggable tail-end handle (same control as Core)
+                    if (s.type !== 'gated') {
+                        g.fillStyle = col.tail;
+                        g.strokeStyle = col.white;
+                        g.lineWidth = 1.5;
+                        g.beginPath();
+                        g.arc(t.handle.x, t.handle.y, 6, 0, Math.PI * 2);
+                        g.fill();
+                        g.stroke();
+                        g.lineWidth = 1;
+                    }
+                    return t;
                 };
                 const drawSendKnob = (cx, cy, r, pct, dim) => {
                     r = Math.max(6, r); // a short stage (1280x700) once gave a negative radius and stopped the draw loop
@@ -882,66 +894,73 @@ export default function ReverbBench({ back }) {
                     g.save();
                     g.globalAlpha = dim ? 0.35 : 1;
                     g.strokeStyle = col.gridStrong;
-                    g.lineWidth = 3;
+                    g.lineWidth = r < 10 ? 2 : 3;
                     g.beginPath();
                     g.arc(cx, cy, r, a0, a0 + sweep);
                     g.stroke();
                     if (pct > 0) {
                         g.strokeStyle = col.tail;
-                        g.lineWidth = 3;
+                        g.lineWidth = r < 10 ? 2 : 3;
                         g.beginPath();
                         g.arc(cx, cy, r, a0, aVal);
                         g.stroke();
                     }
+                    const innerR = Math.max(2.5, r - 3.5);
                     g.fillStyle = 'rgba(255, 255, 255, 0.08)';
                     g.beginPath();
-                    g.arc(cx, cy, r - 4, 0, Math.PI * 2);
+                    g.arc(cx, cy, innerR, 0, Math.PI * 2);
                     g.fill();
                     g.strokeStyle = col.white;
-                    g.lineWidth = 1.8;
+                    g.lineWidth = r < 10 ? 1.4 : 1.8;
                     g.beginPath();
                     g.moveTo(cx, cy);
-                    g.lineTo(cx + Math.cos(aVal) * (r - 5), cy + Math.sin(aVal) * (r - 5));
+                    g.lineTo(cx + Math.cos(aVal) * Math.max(2, r - 4), cy + Math.sin(aVal) * Math.max(2, r - 4));
                     g.stroke();
                     g.restore();
                 };
-                const drawPanBar = (x, y, bw, panVal) => {
+                const drawPanBar = (x, y, bw, panVal, showTicks = true, barH = 10) => {
+                    const rad = barH / 2;
                     g.fillStyle = 'rgba(0, 0, 0, 0.35)';
                     g.beginPath();
-                    g.roundRect(x, y, bw, 10, 5);
+                    g.roundRect(x, y, bw, barH, rad);
                     g.fill();
                     const cx = x + bw / 2;
                     g.strokeStyle = col.gridStrong;
                     g.lineWidth = 1;
                     g.beginPath();
                     g.moveTo(cx, y - 2);
-                    g.lineTo(cx, y + 12);
+                    g.lineTo(cx, y + barH + 2);
                     g.stroke();
-                    const px = cx + (panVal / 100) * (bw / 2 - 5);
+                    const thumbR = Math.max(3.5, Math.min(5, rad + 0.5));
+                    const px = cx + (panVal / 100) * (bw / 2 - thumbR);
                     g.fillStyle = panVal === 0 ? col.dry : col.gold;
                     g.beginPath();
-                    g.arc(px, y + 5, 5, 0, Math.PI * 2);
+                    g.arc(px, y + rad, thumbR, 0, Math.PI * 2);
                     g.fill();
-                    g.fillStyle = col.faint;
-                    g.font = monoSmall;
-                    g.textAlign = 'left';
-                    g.fillText('L', x, y + 22);
-                    g.textAlign = 'center';
-                    g.fillText('C', cx, y + 22);
-                    g.textAlign = 'right';
-                    g.fillText('R', x + bw, y + 22);
+                    if (showTicks) {
+                        g.fillStyle = col.faint;
+                        g.font = monoSmall;
+                        g.textAlign = 'left';
+                        g.fillText('L', x, y + barH + 11);
+                        g.textAlign = 'center';
+                        g.fillText('C', cx, y + barH + 11);
+                        g.textAlign = 'right';
+                        g.fillText('R', x + bw, y + barH + 11);
+                    }
                 };
 
                 const hitBoxes = [];
+                let retTail = null;
 
                 if (!narrow) {
-                    // ---- Desktop (1216 x 370): 3 mixer blocks side by side ----
+                    // ---- Desktop (h = 220..420): 3 mixer blocks side by side ----
                     const ax0 = 24;
                     const ax1 = w - 24;
-                    const ay0 = 62;
-                    const ay1 = h - 18;
+                    const ay0 = h < 300 ? 56 : 62;
+                    const ay1 = h - (h < 300 ? 14 : 18);
                     const aw = ax1 - ax0;
                     const ah = ay1 - ay0;
+                    const compact = ah < 225;
                     const gap1 = Math.max(24, Math.round(aw * 0.03));
                     const gap2 = Math.max(20, Math.round(aw * 0.025));
                     const chW = Math.round(aw * 0.34);
@@ -960,18 +979,22 @@ export default function ReverbBench({ back }) {
                     g.fill();
                     g.stroke();
 
-                    // 1. Source Channel modules
-                    const pad = 8;
+                    // 1. Source Channel modules (proportional heights so nothing overlaps at h = 220..420)
+                    const pad = compact ? 5 : 8;
+                    const rGap = compact ? 4 : 6;
                     const iw = chW - pad * 2;
-                    const headRect = { x: chX + pad, y: ay0 + pad, w: iw, h: 28 };
-                    const insRect = { x: chX + pad, y: headRect.y + headRect.h + 6, w: iw, h: 42 };
-                    const midY = insRect.y + insRect.h + 6;
-                    const midH = Math.min(76, Math.round((ah - 104) * 0.42));
+                    const innerH = ah - pad * 2;
+                    const headH = compact ? Math.max(20, Math.min(26, Math.round(innerH * 0.15))) : 28;
+                    const insH = compact ? Math.max(24, Math.min(36, Math.round(innerH * 0.21))) : 42;
+                    const midH = compact ? Math.max(32, Math.min(54, Math.round(innerH * 0.29))) : Math.min(76, Math.round((ah - 104) * 0.42));
+                    const headRect = { x: chX + pad, y: ay0 + pad, w: iw, h: headH };
+                    const insRect = { x: chX + pad, y: headRect.y + headRect.h + rGap, w: iw, h: insH };
+                    const midY = insRect.y + insRect.h + rGap;
                     const halfW = Math.floor((iw - 6) / 2);
                     const sendRect = { x: chX + pad, y: midY, w: halfW, h: midH };
                     const panRect = { x: chX + pad + halfW + 6, y: midY, w: iw - halfW - 6, h: midH };
-                    const fadY = midY + midH + 6;
-                    const fadRect = { x: chX + pad, y: fadY, w: iw, h: ay0 + ah - pad - fadY };
+                    const fadY = midY + midH + rGap;
+                    const fadRect = { x: chX + pad, y: fadY, w: iw, h: Math.max(28, ay0 + ah - pad - fadY) };
 
                     // Track header
                     hitBoxes.push(drawModule(headRect, 'channel', { fill: 'rgba(246, 243, 236, 0.08)', noLamp: true }));
@@ -982,101 +1005,181 @@ export default function ReverbBench({ back }) {
                     g.fillStyle = col.white;
                     g.font = headFont;
                     g.textAlign = 'left';
-                    g.fillText(SOURCES[s.source].label, headRect.x + 22, headRect.y + 18);
-                    g.fillStyle = col.faint;
-                    g.font = monoSmall;
-                    g.textAlign = 'right';
-                    g.fillText('Track', headRect.x + headRect.w - 10, headRect.y + 17.5);
+                    g.fillText(SOURCES[s.source].label, headRect.x + 22, headRect.y + headRect.h / 2 + 4);
+                    if (!compact) {
+                        g.fillStyle = col.faint;
+                        g.font = monoSmall;
+                        g.textAlign = 'right';
+                        g.fillText('Track', headRect.x + headRect.w - 10, headRect.y + headRect.h / 2 + 3.5);
+                    }
 
                     // Insert slot
                     hitBoxes.push(drawModule(insRect, 'insert', {
                         fill: sendMode ? 'rgba(0, 0, 0, 0.25)' : 'rgba(127, 179, 155, 0.14)',
                     }));
-                    g.fillStyle = col.ink;
-                    g.font = monoSmall;
-                    g.textAlign = 'left';
-                    g.fillText('Insert slot', insRect.x + 10, insRect.y + 14);
-                    g.fillStyle = sendMode ? col.faint : col.white;
-                    g.font = boldFont;
-                    g.fillText(fit(g, sendMode ? 'empty (reverb on Return A)' : `${TYPES[s.type].label}, ${fmtSec(sig3(s.time))} · on insert`, insRect.w - 28), insRect.x + 10, insRect.y + 31);
+                    const insText = sendMode ? 'empty (reverb on Return A)' : `${TYPES[s.type].label}, ${fmtSec(sig3(s.time))} · on insert`;
+                    if (insRect.h >= 36) {
+                        g.fillStyle = col.ink;
+                        g.font = monoSmall;
+                        g.textAlign = 'left';
+                        g.fillText('Insert slot', insRect.x + 10, insRect.y + 13);
+                        g.fillStyle = sendMode ? col.faint : col.white;
+                        g.font = boldFont;
+                        g.fillText(fit(g, insText, insRect.w - 28), insRect.x + 10, insRect.y + 30);
+                    } else {
+                        const iy = insRect.y + insRect.h / 2 + 4;
+                        g.fillStyle = col.ink;
+                        g.font = monoSmall;
+                        g.textAlign = 'left';
+                        g.fillText('Insert', insRect.x + 10, iy);
+                        const lw = g.measureText('Insert').width;
+                        g.fillStyle = sendMode ? col.faint : col.white;
+                        g.font = boldFont;
+                        g.fillText(fit(g, sendMode ? 'empty' : `${TYPES[s.type].label}, ${fmtSec(sig3(s.time))}`, insRect.w - lw - 32), insRect.x + 18 + lw, iy);
+                    }
 
                     // Send A knob
                     hitBoxes.push(drawModule(sendRect, 'send', { dim: !sendMode }));
-                    g.fillStyle = col.ink;
-                    g.font = monoSmall;
-                    g.textAlign = 'left';
-                    g.fillText('Send A', sendRect.x + 10, sendRect.y + 14);
-                    const kr = Math.min(18, Math.floor((sendRect.h - 24) / 2));
-                    const kcx = sendRect.x + 12 + kr;
-                    const kcy = sendRect.y + 18 + Math.floor((sendRect.h - 20) / 2);
-                    drawSendKnob(kcx, kcy, kr, sendMode ? s.wet : 0, !sendMode);
-                    g.fillStyle = sendMode ? col.white : col.faint;
-                    g.font = boldFont;
-                    g.fillText(sendMode ? `${s.wet} %` : 'off', kcx + kr + 12, kcy + 2);
-                    g.fillStyle = col.faint;
-                    g.font = monoSmall;
-                    g.fillText(sendMode ? 'to Return A' : 'bypassed', kcx + kr + 12, kcy + 15);
+                    if (sendRect.h >= 56) {
+                        g.fillStyle = col.ink;
+                        g.font = monoSmall;
+                        g.textAlign = 'left';
+                        g.fillText('Send A', sendRect.x + 10, sendRect.y + 14);
+                        const kr = Math.min(18, Math.floor((sendRect.h - 24) / 2));
+                        const kcx = sendRect.x + 12 + kr;
+                        const kcy = sendRect.y + 18 + Math.floor((sendRect.h - 20) / 2);
+                        drawSendKnob(kcx, kcy, kr, sendMode ? s.wet : 0, !sendMode);
+                        g.fillStyle = sendMode ? col.white : col.faint;
+                        g.font = boldFont;
+                        g.fillText(sendMode ? `${s.wet} %` : 'off', kcx + kr + 12, kcy + 2);
+                        if (!compact) {
+                            g.fillStyle = col.faint;
+                            g.font = monoSmall;
+                            g.fillText(sendMode ? 'to Return A' : 'bypassed', kcx + kr + 12, kcy + 15);
+                        }
+                    } else {
+                        const kr = Math.max(7, Math.min(13, Math.floor((sendRect.h - 10) / 2)));
+                        const kcx = sendRect.x + 10 + kr;
+                        const kcy = sendRect.y + sendRect.h / 2;
+                        drawSendKnob(kcx, kcy, kr, sendMode ? s.wet : 0, !sendMode);
+                        const tx = kcx + kr + 10;
+                        g.textAlign = 'left';
+                        if (sendRect.h >= 40) {
+                            g.fillStyle = col.ink;
+                            g.font = monoSmall;
+                            g.fillText('Send A', tx, kcy - 2);
+                            g.fillStyle = sendMode ? col.white : col.faint;
+                            g.font = boldFont;
+                            g.fillText(sendMode ? `${s.wet} %` : 'off', tx, kcy + 11);
+                        } else {
+                            g.fillStyle = sendMode ? col.white : col.faint;
+                            g.font = boldFont;
+                            g.fillText(sendMode ? `Send ${s.wet} %` : 'Send off', tx, kcy + 4);
+                        }
+                    }
 
                     // Pan control
                     hitBoxes.push(drawModule(panRect, 'pan'));
+                    const panHeadY = panRect.y + (panRect.h < 44 ? 12 : 14);
                     g.fillStyle = col.ink;
                     g.font = monoSmall;
                     g.textAlign = 'left';
-                    g.fillText('Pan', panRect.x + 10, panRect.y + 14);
+                    g.fillText('Pan', panRect.x + 10, panHeadY);
                     g.fillStyle = col.white;
                     g.font = boldFont;
                     g.textAlign = 'right';
-                    g.fillText(s.pan === 0 ? 'centre' : `${Math.abs(s.pan)} ${s.pan < 0 ? 'L' : 'R'}`, panRect.x + panRect.w - 20, panRect.y + 14.5);
-                    drawPanBar(panRect.x + 12, panRect.y + Math.round(panRect.h * 0.44), panRect.w - 24, s.pan);
+                    g.fillText(s.pan === 0 ? 'centre' : `${Math.abs(s.pan)} ${s.pan < 0 ? 'L' : 'R'}`, panRect.x + panRect.w - 20, panHeadY + 0.5);
+                    const pBarH = panRect.h < 48 ? 7 : 10;
+                    const pBarY = panRect.h < 48 ? panRect.y + Math.round(panRect.h * 0.58) : panRect.y + Math.round(panRect.h * 0.44);
+                    const showPanTicks = pBarY + pBarH + 12 <= panRect.y + panRect.h - 2;
+                    drawPanBar(panRect.x + 12, pBarY, panRect.w - 24, s.pan, showPanTicks, pBarH);
 
                     // Fader + Live Dry Meters
                     hitBoxes.push(drawModule(fadRect, 'fader'));
-                    g.fillStyle = col.ink;
-                    g.font = monoSmall;
-                    g.textAlign = 'left';
-                    g.fillText('Channel fader', fadRect.x + 10, fadRect.y + 15);
-                    g.fillStyle = col.white;
-                    g.font = boldFont;
-                    g.fillText(`Dry ${s.dry} %`, fadRect.x + 10, fadRect.y + 33);
-                    g.fillStyle = col.faint;
-                    g.font = monoSmall;
-                    g.fillText(s.dry === 0 ? 'dry muted' : 'post-fader', fadRect.x + 10, fadRect.y + 48);
-                    // vertical fader slot
-                    const slotX = fadRect.x + Math.round(fadRect.w * 0.48);
-                    const slotY0 = fadRect.y + 14;
-                    const slotH = Math.max(44, fadRect.h - 26);
-                    g.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-                    g.lineWidth = 4;
-                    g.lineCap = 'round';
-                    g.beginPath();
-                    g.moveTo(slotX, slotY0);
-                    g.lineTo(slotX, slotY0 + slotH);
-                    g.stroke();
-                    g.lineCap = 'butt';
-                    g.lineWidth = 1;
-                    // fader cap
-                    const capY = slotY0 + (1 - s.dry / 100) * slotH;
-                    g.fillStyle = col.dry;
-                    g.beginPath();
-                    g.roundRect(slotX - 13, capY - 5.5, 26, 11, 2.5);
-                    g.fill();
-                    g.strokeStyle = '#17172b';
-                    g.lineWidth = 1.2;
-                    g.beginPath();
-                    g.moveTo(slotX - 9, capY);
-                    g.lineTo(slotX + 9, capY);
-                    g.stroke();
-                    // live dry L/R meters
-                    const dmX = fadRect.x + fadRect.w - 46;
-                    const dmY = fadRect.y + 18;
-                    const dmH = Math.max(38, fadRect.h - 32);
-                    drawVBar(dmX, dmY, 12, dmH, meterOf(dryL), col.dry);
-                    drawVBar(dmX + 16, dmY, 12, dmH, meterOf(dryR), col.dry);
-                    g.fillStyle = col.faint;
-                    g.font = monoSmall;
-                    g.textAlign = 'center';
-                    g.fillText('L', dmX + 6, dmY + dmH + 10);
-                    g.fillText('R', dmX + 22, dmY + dmH + 10);
+                    if (fadRect.h >= 70) {
+                        g.fillStyle = col.ink;
+                        g.font = monoSmall;
+                        g.textAlign = 'left';
+                        g.fillText('Channel fader', fadRect.x + 10, fadRect.y + 15);
+                        g.fillStyle = col.white;
+                        g.font = boldFont;
+                        g.fillText(`Dry ${s.dry} %`, fadRect.x + 10, fadRect.y + 33);
+                        if (!compact) {
+                            g.fillStyle = col.faint;
+                            g.font = monoSmall;
+                            g.fillText(s.dry === 0 ? 'dry muted' : 'post-fader', fadRect.x + 10, fadRect.y + 48);
+                        }
+                        // vertical fader slot (placed right of text so cap never covers Dry %)
+                        const slotX = fadRect.x + Math.round(fadRect.w * 0.52);
+                        const slotY0 = fadRect.y + 14;
+                        const slotH = Math.max(32, fadRect.h - 26);
+                        g.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+                        g.lineWidth = 4;
+                        g.lineCap = 'round';
+                        g.beginPath();
+                        g.moveTo(slotX, slotY0);
+                        g.lineTo(slotX, slotY0 + slotH);
+                        g.stroke();
+                        g.lineCap = 'butt';
+                        g.lineWidth = 1;
+                        // fader cap
+                        const capY = slotY0 + (1 - s.dry / 100) * slotH;
+                        g.fillStyle = col.dry;
+                        g.beginPath();
+                        g.roundRect(slotX - 13, capY - 5.5, 26, 11, 2.5);
+                        g.fill();
+                        g.strokeStyle = '#17172b';
+                        g.lineWidth = 1.2;
+                        g.beginPath();
+                        g.moveTo(slotX - 9, capY);
+                        g.lineTo(slotX + 9, capY);
+                        g.stroke();
+                        // live dry L/R meters
+                        const dmX = fadRect.x + fadRect.w - 46;
+                        const dmY = fadRect.y + 16;
+                        const dmH = Math.max(28, fadRect.h - 30);
+                        drawVBar(dmX, dmY, 12, dmH, meterOf(dryL), col.dry);
+                        drawVBar(dmX + 16, dmY, 12, dmH, meterOf(dryR), col.dry);
+                        g.fillStyle = col.faint;
+                        g.font = monoSmall;
+                        g.textAlign = 'center';
+                        g.fillText('L', dmX + 6, dmY + dmH + 10);
+                        g.fillText('R', dmX + 22, dmY + dmH + 10);
+                    } else {
+                        // Compact short stage: horizontal fader + twin horizontal L/R dry meters
+                        const fcy = fadRect.y + fadRect.h / 2;
+                        g.fillStyle = col.white;
+                        g.font = boldFont;
+                        g.textAlign = 'left';
+                        g.fillText(`Dry ${s.dry} %`, fadRect.x + 10, fcy + 4);
+                        const hfX0 = fadRect.x + Math.round(fadRect.w * 0.28);
+                        const hfW = Math.round(fadRect.w * 0.32);
+                        g.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+                        g.lineWidth = 4;
+                        g.lineCap = 'round';
+                        g.beginPath();
+                        g.moveTo(hfX0, fcy);
+                        g.lineTo(hfX0 + hfW, fcy);
+                        g.stroke();
+                        g.lineCap = 'butt';
+                        g.lineWidth = 1;
+                        const capX = hfX0 + (s.dry / 100) * hfW;
+                        const capH = Math.min(18, fadRect.h - 10);
+                        g.fillStyle = col.dry;
+                        g.beginPath();
+                        g.roundRect(capX - 5, fcy - capH / 2, 10, capH, 2.5);
+                        g.fill();
+                        g.strokeStyle = '#17172b';
+                        g.lineWidth = 1.2;
+                        g.beginPath();
+                        g.moveTo(capX, fcy - capH / 2 + 3);
+                        g.lineTo(capX, fcy + capH / 2 - 3);
+                        g.stroke();
+                        const hmX = hfX0 + hfW + 14;
+                        const hmW = Math.max(40, fadRect.x + fadRect.w - hmX - 20);
+                        drawHBar(hmX, fcy - 7, hmW, 5.5, meterOf(dryL), col.dry);
+                        drawHBar(hmX, fcy + 1.5, hmW, 5.5, meterOf(dryR), col.dry);
+                    }
 
                     // 2. Return A Reverb Track
                     const retRect = { x: retX, y: ay0, w: retW, h: ah };
@@ -1085,20 +1188,24 @@ export default function ReverbBench({ back }) {
                         fill: sendMode ? 'rgba(255, 255, 255, 0.035)' : 'rgba(255, 255, 255, 0.018)',
                         dim: !sendMode,
                     }));
+                    const rHeadH = compact ? 24 : 30;
+                    const rFootH = compact ? 34 : 62;
                     g.fillStyle = sendMode ? col.tail : col.faint;
                     g.font = headFont;
                     g.textAlign = 'left';
-                    g.fillText(`Return A · ${TYPES[s.type].label}`, retX + 12, ay0 + 21);
-                    g.fillStyle = col.ink;
-                    g.font = monoSmall;
-                    g.textAlign = 'right';
-                    g.fillText(sendMode ? (s.stereo === 'stereo' ? 'Stereo return' : 'Mono return') : 'unused (reverb on Insert)', retX + retW - 22, ay0 + 20.5);
+                    g.fillText(`Return A · ${TYPES[s.type].label}`, retX + 12, ay0 + (compact ? 17 : 21));
+                    if (!compact) {
+                        g.fillStyle = col.ink;
+                        g.font = monoSmall;
+                        g.textAlign = 'right';
+                        g.fillText(sendMode ? (s.stereo === 'stereo' ? 'Stereo return' : 'Mono return') : 'unused (reverb on Insert)', retX + retW - 22, ay0 + 20.5);
+                    }
 
-                    const scrRect = { x: retX + 12, y: ay0 + 32, w: retW - 24, h: Math.max(100, ah - 96) };
-                    drawReverbScreen(scrRect);
+                    const scrRect = { x: retX + 12, y: ay0 + rHeadH, w: retW - 24, h: Math.max(52, ah - rHeadH - rFootH - 6) };
+                    retTail = drawReverbScreen(scrRect);
 
                     // Return footer: settings + live wet meter
-                    const rfY = scrRect.y + scrRect.h + 15;
+                    const rfY = scrRect.y + scrRect.h + (compact ? 12 : 15);
                     g.fillStyle = col.ink;
                     g.font = monoSmall;
                     g.textAlign = 'left';
@@ -1110,17 +1217,20 @@ export default function ReverbBench({ back }) {
 
                     const wmX = retX + 34;
                     const wmW = retW - 46;
-                    const wmY = rfY + 10;
+                    const wmY = rfY + (compact ? 5 : 10);
                     g.fillStyle = col.faint;
                     g.textAlign = 'left';
                     if (s.stereo === 'stereo') {
-                        g.fillText('L', retX + 14, wmY + 7);
-                        g.fillText('R', retX + 14, wmY + 19);
-                        drawHBar(wmX, wmY, wmW, 7, meterOf(wetL), col.tail);
-                        drawHBar(wmX, wmY + 11, wmW, 7, meterOf(wetR), col.tail);
+                        const bh = compact ? 5 : 7;
+                        const bg = compact ? 3 : 4;
+                        g.fillText('L', retX + 14, wmY + bh);
+                        g.fillText('R', retX + 14, wmY + bh * 2 + bg);
+                        drawHBar(wmX, wmY, wmW, bh, meterOf(wetL), col.tail);
+                        drawHBar(wmX, wmY + bh + bg, wmW, bh, meterOf(wetR), col.tail);
                     } else {
-                        g.fillText('M', retX + 14, wmY + 12);
-                        drawHBar(wmX, wmY + 3, wmW, 12, meterOf(smoothWet), col.tail);
+                        const bh = compact ? 9 : 12;
+                        g.fillText('M', retX + 14, wmY + bh);
+                        drawHBar(wmX, wmY + 2, wmW, bh, meterOf(smoothWet), col.tail);
                     }
 
                     // 3. Master Mix Strip
@@ -1129,11 +1239,12 @@ export default function ReverbBench({ back }) {
                     g.fillStyle = col.white;
                     g.font = headFont;
                     g.textAlign = 'left';
-                    g.fillText('Master', masX + 12, ay0 + 21);
+                    g.fillText('Master', masX + 12, ay0 + (compact ? 17 : 21));
 
-                    // Tall stereo L/R meters
-                    const mmY = ay0 + 36;
-                    const mmH = Math.max(100, ah - 110);
+                    // Tall stereo L/R meters with guaranteed clearance above Stereo/Mono
+                    const mmY = ay0 + (compact ? 26 : 36);
+                    const masFoot = compact ? 34 : 68;
+                    const mmH = Math.max(44, ay1 - masFoot - mmY);
                     const barW = Math.min(22, Math.max(12, Math.floor((masW - 56) / 2)));
                     const mmX = masX + Math.round((masW - barW * 2 - 8) / 2) + 8;
                     drawVBar(mmX, mmY, barW, mmH, meterOf(totL), col.tail, meterOf(dryL), col.dry);
@@ -1142,33 +1253,41 @@ export default function ReverbBench({ back }) {
                     g.fillStyle = col.faint;
                     g.font = monoSmall;
                     g.textAlign = 'right';
-                    for (const [label, frac] of [['0', 0], ['-18', 0.33], ['-36', 0.67]]) {
+                    const ticks = mmH < 72 ? [['0', 0], ['-36', 0.67]] : [['0', 0], ['-18', 0.33], ['-36', 0.67]];
+                    for (const [label, frac] of ticks) {
                         g.fillText(label, mmX - 5, mmY + mmH * frac + 4);
                     }
                     g.textAlign = 'center';
-                    g.fillText('L', mmX + barW / 2, mmY + mmH + 12);
-                    g.fillText('R', mmX + barW + 8 + barW / 2, mmY + mmH + 12);
+                    g.fillText('L', mmX + barW / 2, mmY + mmH + 11);
+                    g.fillText('R', mmX + barW + 8 + barW / 2, mmY + mmH + 11);
 
-                    // Stereo width arc at bottom of Master
+                    // Stereo width arc (full height) or clean Stereo/Mono label (compact)
                     const arcCx = masX + masW / 2;
-                    const arcCy = ay0 + ah - 22;
-                    const arcR = 24;
-                    g.strokeStyle = col.gridStrong;
-                    g.lineWidth = 2;
-                    g.beginPath();
-                    g.arc(arcCx, arcCy, arcR, Math.PI, 0);
-                    g.stroke();
-                    const panAngle = -Math.PI / 2 + (wp * 0.42 * Math.PI);
-                    const spread = s.stereo === 'stereo' && (sendMode || Math.abs(s.pan) < 90) ? 0.38 * Math.PI : 0.06 * Math.PI;
-                    g.strokeStyle = col.tail;
-                    g.lineWidth = 3;
-                    g.beginPath();
-                    g.arc(arcCx, arcCy, arcR, panAngle - spread, panAngle + spread);
-                    g.stroke();
-                    g.fillStyle = col.ink;
-                    g.font = monoSmall;
-                    g.textAlign = 'center';
-                    g.fillText(s.stereo === 'stereo' ? 'Stereo' : 'Mono', arcCx, arcCy + 12);
+                    if (!compact) {
+                        const arcCy = ay1 - 20;
+                        const arcR = 22;
+                        g.strokeStyle = col.gridStrong;
+                        g.lineWidth = 2;
+                        g.beginPath();
+                        g.arc(arcCx, arcCy, arcR, Math.PI, 0);
+                        g.stroke();
+                        const panAngle = -Math.PI / 2 + (wp * 0.42 * Math.PI);
+                        const spread = s.stereo === 'stereo' && (sendMode || Math.abs(s.pan) < 90) ? 0.38 * Math.PI : 0.06 * Math.PI;
+                        g.strokeStyle = col.tail;
+                        g.lineWidth = 3;
+                        g.beginPath();
+                        g.arc(arcCx, arcCy, arcR, panAngle - spread, panAngle + spread);
+                        g.stroke();
+                        g.fillStyle = col.ink;
+                        g.font = monoSmall;
+                        g.textAlign = 'center';
+                        g.fillText(s.stereo === 'stereo' ? 'Stereo' : 'Mono', arcCx, ay1 - 8);
+                    } else {
+                        g.fillStyle = col.ink;
+                        g.font = monoSmall;
+                        g.textAlign = 'center';
+                        g.fillText(s.stereo === 'stereo' ? 'Stereo' : 'Mono', arcCx, ay1 - 7);
+                    }
 
                     // 4. Live signal cables between Channel, Return A, and Master
                     const sendWireY = sendRect.y + sendRect.h / 2;
@@ -1209,7 +1328,7 @@ export default function ReverbBench({ back }) {
                         g.fill();
                     }
                     // Dry bus along bottom rail: Channel -> Master
-                    const busY = ay1 + 8;
+                    const busY = ay1 + (compact ? 6 : 8);
                     g.strokeStyle = sendMode ? col.dry : col.tail;
                     g.globalAlpha = playingRef.current ? 0.55 + meterOf(smoothDry) * 0.45 : 0.35;
                     g.lineWidth = 1.5;
@@ -1226,19 +1345,19 @@ export default function ReverbBench({ back }) {
                         g.fillStyle = vddRef.current.ok ? col.tail : col.gold;
                         g.font = mono;
                         g.textAlign = 'right';
-                        g.fillText(vddRef.current.ok ? 'as directed' : 'not yet', masX + masW, ay1 + 14);
+                        g.fillText(vddRef.current.ok ? 'as directed' : 'not yet', masX + masW, Math.min(h - 3, ay1 + 12));
                     }
                 } else {
                     // ---- Phone (358 x 520): three stacked full-width mixer bands ----
                     const ax0 = 12;
                     const ax1 = w - 12;
-                    const ay0 = 76;
+                    const ay0 = 80;
                     const ay1 = h - 12;
                     const aw = ax1 - ax0;
                     const ah = ay1 - ay0;
-                    const gapY = 12;
+                    const gapY = 10;
                     const band1H = Math.round(ah * 0.36);
-                    const band3H = Math.max(66, Math.round(ah * 0.17));
+                    const band3H = Math.max(64, Math.round(ah * 0.16));
                     const band2H = ah - band1H - band3H - gapY * 2;
                     const b1Y = ay0;
                     const b2Y = b1Y + band1H + gapY;
@@ -1254,9 +1373,9 @@ export default function ReverbBench({ back }) {
                     g.stroke();
                     const p1 = 6;
                     const iw = aw - p1 * 2;
-                    const headR = { x: ax0 + p1, y: b1Y + p1, w: iw, h: 24 };
+                    const headR = { x: ax0 + p1, y: b1Y + p1, w: iw, h: 22 };
                     const r1Y = headR.y + headR.h + 5;
-                    const r1H = Math.round((band1H - p1 * 2 - 24 - 10) * 0.48);
+                    const r1H = Math.round((band1H - p1 * 2 - 22 - 10) * 0.48);
                     const r2Y = r1Y + r1H + 5;
                     const r2H = b1Y + band1H - p1 - r2Y;
                     const colW = Math.floor((iw - 6) / 2);
@@ -1265,7 +1384,7 @@ export default function ReverbBench({ back }) {
                     g.fillStyle = col.white;
                     g.font = boldFont;
                     g.textAlign = 'left';
-                    g.fillText(`${SOURCES[s.source].label} · Track`, headR.x + 10, headR.y + 15.5);
+                    g.fillText(`${SOURCES[s.source].label} · Track`, headR.x + 10, headR.y + 15);
 
                     const insR = { x: ax0 + p1, y: r1Y, w: colW, h: r1H };
                     const panR = { x: ax0 + p1 + colW + 6, y: r1Y, w: iw - colW - 6, h: r1H };
@@ -1274,30 +1393,33 @@ export default function ReverbBench({ back }) {
 
                     hitBoxes.push(drawModule(insR, 'insert', { fill: sendMode ? 'rgba(0,0,0,0.22)' : 'rgba(127,179,155,0.14)' }));
                     g.fillStyle = col.ink; g.font = monoSmall; g.textAlign = 'left';
-                    g.fillText('Insert', insR.x + 8, insR.y + 13);
+                    g.fillText('Insert', insR.x + 8, insR.y + 12);
                     g.fillStyle = sendMode ? col.faint : col.white; g.font = boldFont;
-                    g.fillText(fit(g, sendMode ? 'empty' : TYPES[s.type].label, insR.w - 22), insR.x + 8, insR.y + 30);
+                    g.fillText(fit(g, sendMode ? 'empty' : TYPES[s.type].label, insR.w - 22), insR.x + 8, insR.y + Math.min(28, insR.h - 6));
 
                     hitBoxes.push(drawModule(panR, 'pan'));
                     g.fillStyle = col.ink; g.font = monoSmall; g.textAlign = 'left';
-                    g.fillText('Pan', panR.x + 8, panR.y + 13);
+                    g.fillText('Pan', panR.x + 8, panR.y + 12);
                     g.fillStyle = col.white; g.font = boldFont; g.textAlign = 'right';
-                    g.fillText(s.pan === 0 ? 'C' : `${Math.abs(s.pan)}${s.pan < 0 ? 'L' : 'R'}`, panR.x + panR.w - 20, panR.y + 13);
-                    drawPanBar(panR.x + 10, panR.y + 22, panR.w - 20, s.pan);
+                    g.fillText(s.pan === 0 ? 'C' : `${Math.abs(s.pan)}${s.pan < 0 ? 'L' : 'R'}`, panR.x + panR.w - 20, panR.y + 12);
+                    const mpBarH = 7;
+                    const mpBarY = panR.y + Math.min(21, Math.round(panR.h * 0.52));
+                    const mpShowTicks = mpBarY + mpBarH + 11 <= panR.y + panR.h - 2;
+                    drawPanBar(panR.x + 10, mpBarY, panR.w - 20, s.pan, mpShowTicks, mpBarH);
 
                     hitBoxes.push(drawModule(sndR, 'send', { dim: !sendMode }));
                     g.fillStyle = col.ink; g.font = monoSmall; g.textAlign = 'left';
-                    g.fillText('Send A', sndR.x + 8, sndR.y + 13);
-                    const mkr = Math.min(14, Math.floor((sndR.h - 20) / 2));
-                    drawSendKnob(sndR.x + 12 + mkr, sndR.y + 16 + mkr, mkr, sendMode ? s.wet : 0, !sendMode);
+                    g.fillText('Send A', sndR.x + 8, sndR.y + 12);
+                    const mkr = Math.max(6, Math.min(13, Math.floor((sndR.h - 18) / 2)));
+                    drawSendKnob(sndR.x + 12 + mkr, sndR.y + 15 + mkr, mkr, sendMode ? s.wet : 0, !sendMode);
                     g.fillStyle = sendMode ? col.white : col.faint; g.font = boldFont;
-                    g.fillText(sendMode ? `${s.wet} %` : 'off', sndR.x + 20 + mkr * 2, sndR.y + 20 + mkr);
+                    g.fillText(sendMode ? `${s.wet} %` : 'off', sndR.x + 20 + mkr * 2, sndR.y + 19 + mkr);
 
                     hitBoxes.push(drawModule(fadR, 'fader'));
                     g.fillStyle = col.ink; g.font = monoSmall; g.textAlign = 'left';
-                    g.fillText(`Dry ${s.dry} %`, fadR.x + 8, fadR.y + 13);
-                    drawHBar(fadR.x + 8, fadR.y + 22, fadR.w - 16, 7, meterOf(dryL), col.dry);
-                    drawHBar(fadR.x + 8, fadR.y + 33, fadR.w - 16, 7, meterOf(dryR), col.dry);
+                    g.fillText(`Dry ${s.dry} %`, fadR.x + 8, fadR.y + 12);
+                    drawHBar(fadR.x + 8, fadR.y + 18, fadR.w - 16, 6, meterOf(dryL), col.dry);
+                    drawHBar(fadR.x + 8, fadR.y + 28, fadR.w - 16, 6, meterOf(dryR), col.dry);
 
                     // Band 2: Return A Reverb
                     const retR = { x: ax0, y: b2Y, w: aw, h: band2H };
@@ -1306,9 +1428,9 @@ export default function ReverbBench({ back }) {
                     g.fillText(`Return A · ${TYPES[s.type].label}`, retR.x + 10, retR.y + 18);
                     g.fillStyle = col.ink; g.font = monoSmall; g.textAlign = 'right';
                     g.fillText(`${rdText(s)} · ${fmtMs(s.predelay)}`, retR.x + retR.w - 22, retR.y + 18);
-                    const mScr = { x: retR.x + 10, y: retR.y + 26, w: retR.w - 20, h: Math.max(66, band2H - 58) };
-                    drawReverbScreen(mScr);
-                    const mwy = mScr.y + mScr.h + 8;
+                    const mScr = { x: retR.x + 10, y: retR.y + 26, w: retR.w - 20, h: Math.max(60, band2H - 56) };
+                    retTail = drawReverbScreen(mScr);
+                    const mwy = mScr.y + mScr.h + 7;
                     drawHBar(retR.x + 10, mwy, retR.w - 20, 6, meterOf(wetL), col.tail);
                     drawHBar(retR.x + 10, mwy + 9, retR.w - 20, 6, meterOf(wetR), col.tail);
 
@@ -1316,20 +1438,20 @@ export default function ReverbBench({ back }) {
                     const masR = { x: ax0, y: b3Y, w: aw, h: band3H };
                     hitBoxes.push(drawModule(masR, 'mix', { r: 8 }));
                     g.fillStyle = col.white; g.font = boldFont; g.textAlign = 'left';
-                    g.fillText('Master', masR.x + 10, masR.y + 20);
+                    g.fillText('Master', masR.x + 10, masR.y + 19);
                     g.fillStyle = col.ink; g.font = monoSmall;
-                    g.fillText(s.stereo === 'stereo' ? 'Stereo' : 'Mono', masR.x + 10, masR.y + 36);
+                    g.fillText(s.stereo === 'stereo' ? 'Stereo' : 'Mono', masR.x + 10, masR.y + 34);
                     if (vddRef.current.ok != null) {
                         g.fillStyle = vddRef.current.ok ? col.tail : col.gold;
-                        g.fillText(vddRef.current.ok ? 'as directed' : 'not yet', masR.x + 10, masR.y + 52);
+                        g.fillText(vddRef.current.ok ? 'as directed' : 'not yet', masR.x + 10, masR.y + 49);
                     }
                     const mx0 = masR.x + 92;
                     const mw0 = masR.w - 114;
-                    drawHBar(mx0, masR.y + 18, mw0, 11, meterOf(totL), col.tail, meterOf(dryL), col.dry);
-                    drawHBar(mx0, masR.y + 35, mw0, 11, meterOf(totR), col.tail, meterOf(dryR), col.dry);
+                    drawHBar(mx0, masR.y + 16, mw0, 10, meterOf(totL), col.tail, meterOf(dryL), col.dry);
+                    drawHBar(mx0, masR.y + 32, mw0, 10, meterOf(totR), col.tail, meterOf(dryR), col.dry);
                     g.fillStyle = col.faint; g.font = monoSmall; g.textAlign = 'right';
-                    g.fillText('L', mx0 - 6, masR.y + 27);
-                    g.fillText('R', mx0 - 6, masR.y + 44);
+                    g.fillText('L', mx0 - 6, masR.y + 25);
+                    g.fillText('R', mx0 - 6, masR.y + 41);
 
                     // Vertical connectors
                     const midX = ax0 + aw / 2;
@@ -1341,7 +1463,8 @@ export default function ReverbBench({ back }) {
                     g.stroke();
                 }
 
-                geomRef.current = { d, p: { ...meta, boxes: hitBoxes }, box };
+                handle = s.type !== 'gated' && retTail ? retTail.handle : null;
+                geomRef.current = { d, t: retTail, p: { ...meta, boxes: hitBoxes }, box };
             } else {
                 // ---- the machine, opened: three lanes in time ----
                 const m = machineLanes(box);
