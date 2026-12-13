@@ -37,7 +37,7 @@ const TITLE = 'ADC Explorer';
 const FILES = Object.fromEntries(SOURCE_IDS.map((id) => [id, SOURCES[id].file]));
 const ORIENTS = {
     core: 'Time runs across, voltage up. Blue is the sound going in; each dot is one sample.',
-    alevel: 'Beside the samples, the paper\'s two numbers: the highest frequency kept, and the dynamic range.',
+    alevel: 'Drag the bracket between two samples for the sample rate, the ruler on the left for bit depth, or the gold wall on the spectrum.',
     extension: 'Inside the converter: filter, sample and hold, quantiser, then every sample as a binary word.',
 };
 const TRIM_MIN_DB = -9;
