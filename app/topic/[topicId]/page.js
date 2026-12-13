@@ -11,6 +11,7 @@ import { hasReviseContent } from '@/lib/questions';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
 import h from '../../explore-home.module.css';
 import s from './topic.module.css';
+import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
 
 // Explore's own practice and exam sets, checked 13 Dec 2026 against the member Revise
 // questions (gemini-jobs/explore-vs-revise-questions, reviewed): on twelve topics the member
@@ -110,8 +111,8 @@ export default async function TopicPage({ params }) {
                                 More practice on Explore:{' '}
                                 {[
                                     walkthrough && <a key="w" href={`/learn/${topic.id}`}>Walkthrough</a>,
-                                    quiz && <a key="p" href={`/revise/${topic.id}`}>Practice questions</a>,
-                                    quiz && <a key="e" href={`/exam/${topic.id}`}>Exam mode</a>,
+                                    quiz && <span key="p"><a href={`/revise/${topic.id}`}>Practice questions<MembersWord /></a><MembersTag /></span>,
+                                    quiz && <span key="e"><a href={`/exam/${topic.id}`}>Exam mode<MembersWord /></a><MembersTag /></span>,
                                 ].filter(Boolean).reduce((acc, el, i) => (i ? [...acc, ' · ', el] : [el]), [])}
                             </p>
                         ) : null}

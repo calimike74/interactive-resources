@@ -1,0 +1,32 @@
+/* The one lock screen: the main site's paper and ink, Bebas Neue for the name, Public Sans for the words. */
+.lock { max-width: 640px; margin: 0 auto; color: #2D2D2D; font: 400 17px/1.6 var(--font-public), "Public Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+.lock a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px }
+.lock a:focus-visible { outline: 2px solid #2A55C9; outline-offset: 3px; border-radius: 3px }
+.kicker { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: rgba(45, 45, 45, .56) }
+.icon { width: 13px; height: 13px; flex: none }
+.name { margin: 12px 0 18px; font-family: var(--font-bebas), "Bebas Neue", Impact, sans-serif; font-weight: 400; letter-spacing: .01em; font-size: clamp(40px, 7vw, 72px); line-height: .95; color: #2D2D2D }
+.lede { margin: 0; font-size: 19px; color: rgba(45, 45, 45, .72) }
+.price { margin: 10px 0 0; font-weight: 500 }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px }
+.btn { display: inline-flex; align-items: center; padding: 13px 20px; border-radius: 10px; text-decoration: none; font-weight: 500; font-size: 16px; border: 1px solid rgba(45, 45, 45, .1); background: #fff; color: #2D2D2D }
+.lock .btn { text-decoration: none }
+.dark, .lock .dark { background: #2D2D2D; color: #fff; border-color: #2D2D2D }
+.btn:hover { border-color: #2D2D2D }
+.more a { text-decoration: underline }
+.more { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 22px 0 0; font-size: 16px }
+.school { margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(45, 45, 45, .1); font-size: 16px; color: rgba(45, 45, 45, .72) }
+.schoolHead { margin: 0 0 4px; color: #2D2D2D; font-weight: 600 }
+.tag { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-size: 13px; font-weight: 500; color: rgba(45, 45, 45, .56); white-space: nowrap }
+.tagIcon { width: 12px; height: 12px; flex: none }
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

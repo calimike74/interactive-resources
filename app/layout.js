@@ -4,6 +4,7 @@ import "./globals.css";
 import { ContextMenuProvider } from "@/components/ContextMenu";
 import { PHProvider } from "./posthog-provider";
 import CookieBanner from "@/components/CookieBanner";
+import { ASK_SCRIPT } from "@/lib/consentWords";
 import SiteFooter from "@/components/SiteFooter";
 import StudioBall from "@/components/StudioBall";
 import StudioHomeBar from "@/components/StudioHomeBar";
@@ -78,12 +79,15 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        {/* The cookie question, before the first paint: components/CookieBanner.jsx */}
+        <script dangerouslySetInnerHTML={{ __html: ASK_SCRIPT }} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
       </head>
       <body
         className={`${geistSans.variable} ${instrumentSerif.variable} ${fraunces.variable} ${manrope.variable} ${bebas.variable} ${publicSans.variable} antialiased`}
       >
+        <CookieBanner />
         <PHProvider>
           <ContextMenuProvider>
             <StudioHomeBar />
@@ -91,7 +95,6 @@ export default function RootLayout({ children }) {
             <SiteFooter />
           </ContextMenuProvider>
         </PHProvider>
-        <CookieBanner />
         <StudioBall />
       </body>
     </html>

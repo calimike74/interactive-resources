@@ -90,11 +90,16 @@ export default function RevisePageClient({ topic }) {
     // Not authenticated — show auth gate
     if (!student) {
         return (
-            <div style={{ minHeight: '100vh', background: t.bg.secondary, fontFamily: typography.fontFamily }}>
+            <div style={{ minHeight: '100vh', background: '#FFFBF5', fontFamily: typography.fontFamily }}>
                 <QuizHeader topic={topic} t={t} />
                 <main style={{ maxWidth: '720px', margin: '0 auto', padding: spacing[8] }}>
                     <AuthGate
                         onAuthenticated={setStudent}
+                        lock={{
+                            kicker: 'QUIZ',
+                            name: `Practice questions: ${topic.name}`,
+                            lede: 'Practice questions are in the membership. Members do them in their studio.',
+                        }}
                     />
                 </main>
             </div>

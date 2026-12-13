@@ -153,10 +153,18 @@ export default function ExamModeClient({ topic }) {
 
     if (!student) {
         return (
-            <div style={{ minHeight: '100vh', background: t.bg.secondary, fontFamily: typography.fontFamily }}>
+            <div style={{ minHeight: '100vh', background: '#FFFBF5', fontFamily: typography.fontFamily }}>
                 <ExamHeader topic={topic} t={t} />
                 <main style={{ maxWidth: '720px', margin: '0 auto', padding: spacing[8] }}>
-                    <AuthGate onAuthenticated={setStudent} submitLabel="Continue to Exam" />
+                    <AuthGate
+                        onAuthenticated={setStudent}
+                        submitLabel="Continue to Exam"
+                        lock={{
+                            kicker: 'EXAM MODE',
+                            name: `Exam mode: ${topic.name}`,
+                            lede: 'Exam questions, with the marks, are in the membership.',
+                        }}
+                    />
                 </main>
             </div>
         );
