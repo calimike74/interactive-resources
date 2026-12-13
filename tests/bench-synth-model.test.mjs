@@ -438,7 +438,7 @@ test('the wave slider has a shape, saw, tri or sine; the triangle draws with its
     assert.equal(verdict(leadTri).points[0].ok, true);
     const leadSine = setShape(leadTri, 'sine');
     assert.equal(verdict(leadSine).points[0].ok, false);
-    assert.match(verdict(leadSine).points[0].said, /no harmonics to filter/);
+    assert.match(verdict(leadSine).points[0].said, /nothing above it for the filter to shape/);
     // the judge: a sine leaves the filter nothing to do, whatever the part; a triangle bass is soft
     assert.equal(judgeSection({ ...leadSine, task: null }, 'osc').grade, 'partly');
     assert.match(judgeSection({ ...leadSine, task: null }, 'osc').why, /nothing to take away/);

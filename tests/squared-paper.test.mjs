@@ -182,7 +182,7 @@ test('every octave question asks for one octave, and never for two', () => {
         assert.equal(q.timeBase, 1);
         assert.deepEqual(q.marks.map((m) => m.id), ['shape', 'period']);
         assert.equal(q.accept, 'A DC offset or a different height is fine here.');
-        assert.match(q.report, /octave lower is double the period/i);
+        assert.match(q.report, /octave lower means the period doubles/i);
     }
 });
 
@@ -215,7 +215,7 @@ test('every question prints a stem, a source and its marks, in the house style',
         if (q.report) {
             noDash(q.report);
             // Mike, 28 Sep 2026: no paper or examiner-report attribution reaches pupils.
-            assert.doesNotMatch(q.report, /examiner|report|candidates|\b(19|20)\d\d\b/i, `${q.id}: the common-error line cites its source`);
+            assert.doesNotMatch(q.report, /examiner|report|candidates|scheme|credit|\b(19|20)\d\d\b/i, `${q.id}: the common-error line cites its source`);
         }
         for (const m of q.marks) {
             noDash(m.words);

@@ -842,7 +842,7 @@ export default function AutomationLane({ back }) {
                     <h3>Exam practice</h3>
                     <ExamCallout
                         prompt="Use pan automation on a synth hook across bars 6 and 7, keeping every other bar in the centre. Place bar 6 hard left and bar 7 hard right."
-                        answer="Listen for: a step lane on the synth pan, centred until bar 6, hard left right on the bar 6 barline, hard right right on bar 7, and back to centre on bar 8. Turn snap to grid on so the jumps catch the note attacks instead of landing late."
+                        answer="Listen for: a step lane on the synth pan, centred until bar 6, hard left exactly on the bar 6 barline, hard right exactly on bar 7, and back to centre on bar 8. Turn snap to grid on so the jumps catch the note attacks instead of landing late."
                     />
                     <ExamCallout
                         prompt="Add volume automation to a sustained pad chord across bar 12. Start the chord quiet but clearly audible, build smoothly through the bar back to its original level by bar 13, and leave the rest of the track untouched."

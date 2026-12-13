@@ -580,7 +580,7 @@ export default function AcousticsBench({ back }) {
                     <p>Always tie comb filtering to what is happening in the room. If two microphones sit at different distances from the same drum, the sound reaches them at different times, so summing them causes phase cancellation and a hollow, combed tone; putting both mics the same distance away avoids this. A microphone placed too close to a hard wall picks up the direct sound plus an early reflection, causing the same cancellations. Whenever a wave meets an inverted copy of itself, the two cancel out.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Judge: soundproofing</b> and hold <b>hold: direct</b> while it plays. Nothing moves. Say in one sentence what soundproofing would have changed, and where.</li>
+                        <li>Press <b>Judge: soundproofing</b> and keep <b>hold: direct</b> pressed while it plays. Nothing moves. Say in one sentence what soundproofing would have changed, and where.</li>
                         <li>Press <b>Task: panels</b>, read the low and high numbers in the Hear panel, then press <b>Treated</b>. Name the thing that made the difference in the low end.</li>
                         <li>Press <b>Task: two mics</b> and drag Delay from 3 ms up past 25. Say where the colouration stops and a bounce starts, and why the ear changes its mind.</li>
                         <li>On <b>Masking</b>, put the masker Above the target and take its level to the top. Then move it Below at the same level. That difference is the upward spread of masking.</li>
