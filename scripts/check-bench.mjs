@@ -160,7 +160,7 @@ const BENCHES = {
         stages: { core: 'tail', alevel: 'path', extension: 'machine' },
     },
     'balance-desk': {
-        faders: { stem: 'Vocal' },
+        faders: { stem: 'Vocal', louder: 'down' },
         presets: { first: 'Drums too quiet', second: 'Synth over the vocal', judge: 'The reference' },
         judgeLands: { selector: '[aria-label="Vocal fader"]', attr: 'aria-valuenow', value: '9', says: 'lands the vocal fader at +9 dB, undoing the trim' },
         stages: { core: 'plan', alevel: 'spectrum', extension: 'ladder' },
@@ -569,13 +569,16 @@ for (const url of urls) {
             if (box && before.handle) {
                 await page.mouse.move(box.x + hx, box.y + hy);
                 await page.mouse.down();
-                await page.mouse.move(box.x + hx, box.y + hy - 15, { steps: 6 });
-                await page.mouse.move(box.x + hx, box.y + hy - 30, { steps: 6 });
+                // louder is up on a fader-like stage, but down (nearer the listener) on the
+                // Balance Desk's stereo picture seen from above (13 Dec 2026): fx.faders.louder
+                const dir = fx.faders.louder === 'down' ? 1 : -1;
+                await page.mouse.move(box.x + hx, box.y + hy + dir * 15, { steps: 6 });
+                await page.mouse.move(box.x + hx, box.y + hy + dir * 30, { steps: 6 });
                 await page.mouse.up();
                 await page.waitForTimeout(200);
                 const after = await readF();
                 const stripAfter = await stripF();
-                if (!(Number(after.fader) > Number(before.fader))) fail(url, size, `dragging the block up did not raise the fader (${before.fader} -> ${after.fader})`);
+                if (!(Number(after.fader) > Number(before.fader))) fail(url, size, `dragging the ${fx.faders.louder === 'down' ? 'dot nearer the listener' : 'block up'} did not raise the fader (${before.fader} -> ${after.fader})`);
                 else if (Math.abs(Number(stripAfter) - Number(after.fader)) > 0.01) fail(url, size, `the strip did not follow the block (${stripAfter} vs ${after.fader})`);
                 else ok(`dragging the block raises the fader and the strip follows (${before.fader} dB -> ${after.fader} dB)`);
             } else fail(url, size, 'the stage does not expose the block handle for the drag test');
