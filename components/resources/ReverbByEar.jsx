@@ -10,7 +10,7 @@ import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import { buildReverbGraph, SOURCE_TRIM } from '@/components/resources/ReverbBench';
 import {
     impulse, SOURCES, BPM, BEATS_PER_BAR, MODEL_RATE, DB_FLOOR, DB_RT60,
-    tailShape, fmtSec, sig3,
+    tailShape, fmtSec, sig3, dbOfAmp,
 } from '@/lib/bench/reverb-model';
 import {
     drawSet, normaliseCode, randomCode, soundState, markRound, leanOf, leanSentences,
@@ -19,9 +19,10 @@ import {
 } from '@/lib/bench/reverb-by-ear';
 import { topicLabel } from '@/lib/naming';
 
-// Reverb by ear (1.12): calibration ladders, then five blind rounds on the
-// Reverb bench's own vocal, marked the way the exam's reverb table is marked,
-// then the pupil's lean. Built 29 Sep 2026 for the Upper Sixth.
+// Reverb by ear (1.12): five blind rounds on the Reverb bench's own vocal,
+// heard through a reverb device drawn in Live's style (Live's own Reverb has no type switch, so this is not a copy of it) and marked the way the exam's
+// reverb table is marked, with calibration ladders underneath and the
+// student's lean at the end.
 //
 // Its own page rather than a stage of the bench: the bench prints its
 // settings in six places (the dials, the stage note, the stats, the canvas's
@@ -31,15 +32,47 @@ import { topicLabel } from '@/lib/naming';
 // the loudness trims are the bench's measured ones.
 //
 // The hidden settings live in JS state only. Nothing about a round reaches
-// the DOM, the canvas or the URL until Reveal is pressed.
+// the DOM, the canvas, its aria-label, its data attributes or the URL until
+// Reveal is pressed.
 
 const FILES = { vocal: '/bench-audio/reverb/vocal.mp3' };
 const LEVEL = 0.8;
+const STAGE_TIME_MAX = 4;
 
 const blankAnswers = () => Array.from({ length: ROUNDS_PER_SET }, () => ({ ...EMPTY_ANSWER }));
 const blankFlags = () => Array.from({ length: ROUNDS_PER_SET }, () => false);
 const pct = (n) => `${Math.round(n)}%`;
 const secs = (t) => fmtSec(sig3(t));
+
+// Wrap the Reverb bench's audio graph with stereo L/R analysers on the dry
+// input bus only, so the Live device's input meter moves with the vocal while
+// never touching ReverbBench.jsx or reading anything from the hidden reverb.
+function buildEarGraph(ctx, input, master) {
+    const graph = buildReverbGraph(ctx, input, master);
+    const splitter = ctx.createChannelSplitter(2);
+    const analyserL = ctx.createAnalyser();
+    const analyserR = ctx.createAnalyser();
+    analyserL.fftSize = 512;
+    analyserR.fftSize = 512;
+    analyserL.smoothingTimeConstant = 0.4;
+    analyserR.smoothingTimeConstant = 0.4;
+    input.connect(splitter);
+    splitter.connect(analyserL, 0);
+    splitter.connect(analyserR, 1);
+
+    const bufL = new Float32Array(analyserL.fftSize);
+    const bufR = new Float32Array(analyserR.fftSize);
+    function rms(analyser, buf) {
+        analyser.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
+        return Math.sqrt(sum / buf.length);
+    }
+    function inputLevels() {
+        return [rms(analyserL, bufL), rms(analyserR, bufR)];
+    }
+    return { ...graph, inputLevels };
+}
 
 export default function ReverbByEar({ back }) {
     // ---- the set ----
@@ -72,12 +105,12 @@ export default function ReverbByEar({ back }) {
         if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, '', next);
     }, [code, setNo]);
 
-    // ---- sound: the bench's own graph ----
+    // ---- sound: the bench's own graph, plus dry L/R input analysers ----
     const onSchedule = useCallback(({ bar, barStart, playBuffer }) => {
         if (bar % SOURCES.vocal.bars !== 0) return;
         playBuffer('vocal', barStart, { gain: SOURCE_TRIM.vocal });
     }, []);
-    const audio = useBenchAudio({ files: FILES, bpm: BPM, beatsPerBar: BEATS_PER_BAR, onSchedule, buildGraph: buildReverbGraph });
+    const audio = useBenchAudio({ files: FILES, bpm: BPM, beatsPerBar: BEATS_PER_BAR, onSchedule, buildGraph: buildEarGraph });
     const { nodesRef, playing, begin, start, stop, restart } = audio;
     const [nowId, setNowId] = useState(null);
     const [dryOn, setDryOn] = useState(false);
@@ -167,6 +200,7 @@ export default function ReverbByEar({ back }) {
     const timeValue = answer.time ?? Math.round(((ANSWER_TIME.min + ANSWER_TIME.max) / 2) * 10) / 10;
     const wetValue = answer.wet ?? 50;
     const fill = (v, r) => `${((v - r.min) / (r.max - r.min)) * 100}%`;
+    const shareHref = code ? `/reverb-by-ear?set=${code}${setNo > 1 ? `&n=${setNo}` : ''}` : '/reverb-by-ear';
 
     return (
         <div className={`${bench.scope} ${benchSans.variable} ${benchSerif.variable} ${styles.scope}`}>
@@ -178,26 +212,200 @@ export default function ReverbByEar({ back }) {
                     <Link className={styles.benchLink} href="/reverb-bench">Open the bench</Link>
                 </header>
 
-                <div className={styles.setBar}>
-                    <span className={styles.codeChip} data-set-code={code || undefined}>
-                        <span className={bench.eyebrow}>Class code</span>
-                        <b>{code || '....'}</b>
-                        {setNo > 1 ? <span className={styles.setNo}>set {setNo}</span> : null}
-                    </span>
-                    <span className={styles.setHint}>
-                        Everyone who opens <code>/reverb-by-ear?set={code || '....'}{setNo > 1 ? `&n=${setNo}` : ''}</code> hears the same five rounds.
-                    </span>
+                <div className={styles.intro}>
+                    <p className={styles.lede}>
+                        A listening question: a pop vocal, with its reverb set out in a table: Type, Reverb time (s), Wet level %. Do five blind rounds, and I will show you which way you lean. Tune your ear on the ladders below whenever you want a reference.
+                    </p>
+                    <p className={styles.setLine} data-set-code={code || undefined}>
+                        Class code <b>{code || '....'}</b>{setNo > 1 ? ` (set ${setNo})` : ''}: everyone who opens{' '}
+                        <a href={shareHref}>this link</a> hears the same five rounds.
+                    </p>
                 </div>
 
-                <p className={styles.lede}>
-                    A past question: a pop vocal, with its reverb set out in a table: Type, Reverb time (s), Wet level %. Tune your ear on the ladders first. Then do five blind rounds, and I will show you which way you lean.
-                </p>
+                {/* ---- the blind round: reverb device stage + answer rows ---- */}
+                {rounds && !finished ? (
+                    <section className={styles.roundSection} aria-labelledby="round-h">
+                        <div className={styles.roundHead}>
+                            <h2 id="round-h" className={styles.h2}>Blind round {idx + 1} of {ROUNDS_PER_SET}</h2>
+                            <ol className={styles.dots} aria-label="Rounds">
+                                {rounds.map((r, i) => (
+                                    <li key={r.n} data-state={i === idx ? 'now' : revealed[i] ? 'done' : 'todo'} aria-current={i === idx ? 'step' : undefined}>
+                                        <span className={styles.srOnly}>Round {i + 1}{revealed[i] ? ', revealed' : ''}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
 
-                <div className={styles.grid}>
-                    {/* ---- 1. the ladders ---- */}
-                    <section className={styles.card} aria-labelledby="ladders-h">
-                        <h2 id="ladders-h" className={styles.h2}><span className={styles.num}>1</span>Tune your ear</h2>
-                        <p className={styles.note}>The same vocal every time. Listen for the size of the space, then for how long the tail hangs after each phrase, then for how loud it sits behind the voice.</p>
+                        <div className={styles.stage}>
+                            <ReverbDeviceStage
+                                truth={isRevealed ? round : null}
+                                answer={isRevealed ? answer : EMPTY_ANSWER}
+                                marks={isRevealed ? marks : null}
+                                roundPlaying={roundPlaying}
+                                dryOn={dryOn}
+                                nodesRef={nodesRef}
+                            />
+                            <div className={styles.stageTransport}>
+                                <button
+                                    type="button"
+                                    className={`${bench.play} ${styles.stagePlay}`}
+                                    aria-pressed={roundPlaying}
+                                    aria-label={roundPlaying ? 'Stop the round' : 'Play the round'}
+                                    onClick={toggleRound}
+                                >
+                                    {roundPlaying ? (
+                                        <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="1.5" fill="currentColor" /></svg>
+                                    ) : (
+                                        <svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`${bench.hold} ${styles.stageHold}`}
+                                    data-held={roundPlaying && dryOn}
+                                    aria-pressed={roundPlaying && dryOn}
+                                    onClick={toggleDry}
+                                >
+                                    {roundPlaying && dryOn ? 'Dry: on' : 'Dry: off'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <p className={styles.note}>Play it as often as you like. Dry takes the reverb off, so you can hear what it adds.</p>
+
+                        <div className={styles.table} role="table" aria-label="Your answer">
+                            <div className={styles.tr} role="row" data-head>
+                                <span role="columnheader" />
+                                <span role="columnheader" className={bench.eyebrow}>Your answer</span>
+                                {isRevealed ? <span role="columnheader" className={bench.eyebrow}>The answer</span> : null}
+                                {isRevealed ? <span role="columnheader" className={bench.eyebrow}>Mark</span> : null}
+                            </div>
+
+                            <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
+                                <span role="rowheader" className={styles.th}>Type</span>
+                                <span role="cell" className={styles.td}>
+                                    <span className={styles.typeBtns} role="group" aria-label="Type">
+                                        {ROUND_TYPES.map((t) => (
+                                            <button key={t} type="button" className={`${bench.chip} ${styles.typeBtn}`} aria-pressed={answer.type === t} disabled={isRevealed} onClick={() => setAnswer({ type: t })}>
+                                                {TYPE_LABEL[t]}
+                                            </button>
+                                        ))}
+                                    </span>
+                                </span>
+                                {isRevealed ? <Truth text={TYPE_LABEL[round.type]} /> : null}
+                                {isRevealed ? <Mark ok={marks.type} why={answer.type == null ? 'not set' : marks.type ? 'matches' : 'a different type'} /> : null}
+                            </div>
+
+                            <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
+                                <span role="rowheader" className={styles.th}>Reverb time (s)</span>
+                                <span role="cell" className={styles.td}>
+                                    <span className={styles.slider}>
+                                        <input
+                                            type="range"
+                                            className={bench.range}
+                                            min={ANSWER_TIME.min}
+                                            max={ANSWER_TIME.max}
+                                            step={ANSWER_TIME.step}
+                                            value={timeValue}
+                                            data-unset={answer.time == null || undefined}
+                                            disabled={isRevealed}
+                                            style={{ '--fill': answer.time == null ? '0%' : fill(timeValue, ANSWER_TIME) }}
+                                            onChange={(e) => setAnswer({ time: Math.round(Number(e.target.value) * 10) / 10 })}
+                                            onPointerUp={(e) => { if (answer.time == null) setAnswer({ time: Math.round(Number(e.currentTarget.value) * 10) / 10 }); }}
+                                            onKeyUp={(e) => { if (answer.time == null) setAnswer({ time: Math.round(Number(e.currentTarget.value) * 10) / 10 }); }}
+                                            aria-label="Reverb time in seconds"
+                                            aria-valuetext={answer.time == null ? 'not set' : `${answer.time.toFixed(1)} seconds`}
+                                        />
+                                        <span className={bench.value} data-unset={answer.time == null || undefined}>{answer.time == null ? 'not set' : <>{answer.time.toFixed(1)}<small>s</small></>}</span>
+                                    </span>
+                                </span>
+                                {isRevealed ? <Truth text={`${round.time.toFixed(1)} s`} /> : null}
+                                {isRevealed ? <Mark ok={marks.time} why={answer.time == null ? 'not set' : marks.time ? `within ${TIME_TOL} s` : `out by ${Math.abs(answer.time - round.time).toFixed(1)} s`} /> : null}
+                            </div>
+
+                            <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
+                                <span role="rowheader" className={styles.th}>Wet level %</span>
+                                <span role="cell" className={styles.td}>
+                                    <span className={styles.slider}>
+                                        <input
+                                            type="range"
+                                            className={bench.range}
+                                            min={ANSWER_WET.min}
+                                            max={ANSWER_WET.max}
+                                            step={ANSWER_WET.step}
+                                            value={wetValue}
+                                            data-unset={answer.wet == null || undefined}
+                                            disabled={isRevealed}
+                                            style={{ '--fill': answer.wet == null ? '0%' : fill(wetValue, ANSWER_WET) }}
+                                            onChange={(e) => setAnswer({ wet: Math.round(Number(e.target.value)) })}
+                                            onPointerUp={(e) => { if (answer.wet == null) setAnswer({ wet: Math.round(Number(e.currentTarget.value)) }); }}
+                                            onKeyUp={(e) => { if (answer.wet == null) setAnswer({ wet: Math.round(Number(e.currentTarget.value)) }); }}
+                                            aria-label="Wet level in per cent"
+                                            aria-valuetext={answer.wet == null ? 'not set' : `${answer.wet} per cent`}
+                                        />
+                                        <span className={bench.value} data-unset={answer.wet == null || undefined}>{answer.wet == null ? 'not set' : <>{answer.wet}<small>%</small></>}</span>
+                                    </span>
+                                </span>
+                                {isRevealed ? <Truth text={pct(round.wet)} /> : null}
+                                {isRevealed ? <Mark ok={marks.wet} why={answer.wet == null ? 'not set' : marks.wet ? `within ${WET_TOL} points` : `out by ${Math.abs(answer.wet - round.wet)} points`} /> : null}
+                            </div>
+                        </div>
+
+                        <div className={styles.actions}>
+                            {!isRevealed ? (
+                                <button type="button" className={styles.primary} onClick={reveal}>Reveal</button>
+                            ) : (
+                                <>
+                                    <span className={styles.roundScore}><b>{marks.total}</b> of 3 this round</span>
+                                    <button type="button" className={styles.primary} onClick={nextRound}>
+                                        {idx < ROUNDS_PER_SET - 1 ? 'Next round' : 'See my lean'}
+                                    </button>
+                                </>
+                            )}
+                            <span className={styles.running}>{revealedCount ? `${scoreSoFar} of ${revealedCount * 3} so far` : 'Type must match. Time counts within 0.5 s. Wet counts within 10 points.'}</span>
+                        </div>
+                    </section>
+                ) : null}
+
+                {/* ---- the lean, after five rounds ---- */}
+                {finished && lean ? (
+                    <section className={styles.leanSection} aria-labelledby="lean-h" data-lean>
+                        <h2 id="lean-h" className={styles.h2}>Which way you lean</h2>
+                        <p className={styles.score}><b>{lean.score}</b> out of {lean.outOf}</p>
+                        <div className={styles.leanLines}>
+                            {leanSentences(lean).map((l) => <p key={l}>{l}</p>)}
+                        </div>
+                        <p className={styles.thumb}><span className={bench.eyebrow}>Rule of thumb</span>{RULE_OF_THUMB}</p>
+                        <table className={styles.recap}>
+                            <thead>
+                                <tr><th>Round</th><th>The answer</th><th>Yours</th><th>Marks</th></tr>
+                            </thead>
+                            <tbody>
+                                {rounds.map((r, i) => {
+                                    const a = answers[i];
+                                    return (
+                                        <tr key={r.n}>
+                                            <td>{r.n}</td>
+                                            <td>{TYPE_LABEL[r.type]}, {r.time.toFixed(1)} s, {pct(r.wet)}</td>
+                                            <td>{a.type ? TYPE_LABEL[a.type] : '-'}, {a.time == null ? '-' : `${a.time.toFixed(1)} s`}, {a.wet == null ? '-' : pct(a.wet)}</td>
+                                            <td>{markRound(a, r).total} of 3</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                        <div className={styles.actions}>
+                            <button type="button" className={styles.primary} onClick={nextSet}>Next set</button>
+                            <span className={styles.running}>The next set is the same for everyone on code {code}.</span>
+                        </div>
+                    </section>
+                ) : null}
+
+                {/* ---- tune your ear: plain section below the round ---- */}
+                <section className={styles.laddersSection} aria-labelledby="ladders-h">
+                    <h2 id="ladders-h" className={styles.h2}>Tune your ear</h2>
+                    <p className={styles.note}>The same vocal every time. Listen for the size of the space, then for how long the tail hangs after each phrase, then for how loud it sits behind the voice.</p>
+                    <div className={styles.ladderGrid}>
                         <Ladder
                             label="Reverb type"
                             sub="each at its usual length, 20% wet"
@@ -230,182 +438,9 @@ export default function ReverbByEar({ back }) {
                             nowId={playing ? nowId : null}
                             onPress={toggleRung}
                         />
-                        <p className={styles.note}>Press a lit button again to stop it.</p>
-                    </section>
-
-                    {/* ---- 2. the round ---- */}
-                    {rounds && !finished ? (
-                        <section className={styles.card} aria-labelledby="round-h">
-                            <div className={styles.roundHead}>
-                                <h2 id="round-h" className={styles.h2}><span className={styles.num}>2</span>Blind round {idx + 1} of {ROUNDS_PER_SET}</h2>
-                                <ol className={styles.dots} aria-label="Rounds">
-                                    {rounds.map((r, i) => (
-                                        <li key={r.n} data-state={i === idx ? 'now' : revealed[i] ? 'done' : 'todo'} aria-current={i === idx ? 'step' : undefined}>
-                                            <span className={styles.srOnly}>Round {i + 1}{revealed[i] ? ', revealed' : ''}</span>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </div>
-                            <div className={styles.transport}>
-                                <button type="button" className={bench.play} aria-pressed={roundPlaying} aria-label={roundPlaying ? 'Stop the round' : 'Play the round'} onClick={toggleRound}>
-                                    {roundPlaying ? (
-                                        <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="1.5" fill="currentColor" /></svg>
-                                    ) : (
-                                        <svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
-                                    )}
-                                </button>
-                                <button type="button" className={bench.hold} data-held={roundPlaying && dryOn} aria-pressed={roundPlaying && dryOn} onClick={toggleDry}>
-                                    {roundPlaying && dryOn ? 'Dry: on' : 'Dry: off'}
-                                </button>
-                                <span className={styles.note}>Play it as often as you like. Dry takes the reverb off, so you can hear what it adds.</span>
-                            </div>
-
-                            <div className={styles.table} role="table" aria-label="Your answer">
-                                <div className={styles.tr} role="row" data-head>
-                                    <span role="columnheader" />
-                                    <span role="columnheader" className={bench.eyebrow}>Your answer</span>
-                                    {isRevealed ? <span role="columnheader" className={bench.eyebrow}>The answer</span> : null}
-                                    {isRevealed ? <span role="columnheader" className={bench.eyebrow}>Mark</span> : null}
-                                </div>
-
-                                <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
-                                    <span role="rowheader" className={styles.th}>Type</span>
-                                    <span role="cell" className={styles.td}>
-                                        <span className={styles.typeBtns} role="group" aria-label="Type">
-                                            {ROUND_TYPES.map((t) => (
-                                                <button key={t} type="button" className={`${bench.chip} ${styles.typeBtn}`} aria-pressed={answer.type === t} disabled={isRevealed} onClick={() => setAnswer({ type: t })}>
-                                                    {TYPE_LABEL[t]}
-                                                </button>
-                                            ))}
-                                        </span>
-                                    </span>
-                                    {isRevealed ? <Truth text={TYPE_LABEL[round.type]} /> : null}
-                                    {isRevealed ? <Mark ok={marks.type} why={answer.type == null ? 'not set' : marks.type ? 'matches' : 'a different type'} /> : null}
-                                </div>
-
-                                <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
-                                    <span role="rowheader" className={styles.th}>Reverb time (s)</span>
-                                    <span role="cell" className={styles.td}>
-                                        <span className={styles.slider}>
-                                            <input
-                                                type="range"
-                                                className={bench.range}
-                                                min={ANSWER_TIME.min}
-                                                max={ANSWER_TIME.max}
-                                                step={ANSWER_TIME.step}
-                                                value={timeValue}
-                                                data-unset={answer.time == null || undefined}
-                                                disabled={isRevealed}
-                                                style={{ '--fill': answer.time == null ? '0%' : fill(timeValue, ANSWER_TIME) }}
-                                                onChange={(e) => setAnswer({ time: Math.round(Number(e.target.value) * 10) / 10 })}
-                                                onPointerUp={(e) => { if (answer.time == null) setAnswer({ time: Math.round(Number(e.currentTarget.value) * 10) / 10 }); }}
-                                                onKeyUp={(e) => { if (answer.time == null) setAnswer({ time: Math.round(Number(e.currentTarget.value) * 10) / 10 }); }}
-                                                aria-label="Reverb time in seconds"
-                                                aria-valuetext={answer.time == null ? 'not set' : `${answer.time.toFixed(1)} seconds`}
-                                            />
-                                            <span className={bench.value} data-unset={answer.time == null || undefined}>{answer.time == null ? 'not set' : <>{answer.time.toFixed(1)}<small>s</small></>}</span>
-                                        </span>
-                                    </span>
-                                    {isRevealed ? <Truth text={`${round.time.toFixed(1)} s`} /> : null}
-                                    {isRevealed ? <Mark ok={marks.time} why={answer.time == null ? 'not set' : marks.time ? `within ${TIME_TOL} s` : `out by ${Math.abs(answer.time - round.time).toFixed(1)} s`} /> : null}
-                                </div>
-
-                                <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
-                                    <span role="rowheader" className={styles.th}>Wet level %</span>
-                                    <span role="cell" className={styles.td}>
-                                        <span className={styles.slider}>
-                                            <input
-                                                type="range"
-                                                className={bench.range}
-                                                min={ANSWER_WET.min}
-                                                max={ANSWER_WET.max}
-                                                step={ANSWER_WET.step}
-                                                value={wetValue}
-                                                data-unset={answer.wet == null || undefined}
-                                                disabled={isRevealed}
-                                                style={{ '--fill': answer.wet == null ? '0%' : fill(wetValue, ANSWER_WET) }}
-                                                onChange={(e) => setAnswer({ wet: Math.round(Number(e.target.value)) })}
-                                                onPointerUp={(e) => { if (answer.wet == null) setAnswer({ wet: Math.round(Number(e.currentTarget.value)) }); }}
-                                                onKeyUp={(e) => { if (answer.wet == null) setAnswer({ wet: Math.round(Number(e.currentTarget.value)) }); }}
-                                                aria-label="Wet level in per cent"
-                                                aria-valuetext={answer.wet == null ? 'not set' : `${answer.wet} per cent`}
-                                            />
-                                            <span className={bench.value} data-unset={answer.wet == null || undefined}>{answer.wet == null ? 'not set' : <>{answer.wet}<small>%</small></>}</span>
-                                        </span>
-                                    </span>
-                                    {isRevealed ? <Truth text={pct(round.wet)} /> : null}
-                                    {isRevealed ? <Mark ok={marks.wet} why={answer.wet == null ? 'not set' : marks.wet ? `within ${WET_TOL} points` : `out by ${Math.abs(answer.wet - round.wet)} points`} /> : null}
-                                </div>
-                            </div>
-
-                            <div className={styles.actions}>
-                                {!isRevealed ? (
-                                    <button type="button" className={styles.primary} onClick={reveal}>Reveal</button>
-                                ) : (
-                                    <>
-                                        <span className={styles.roundScore}><b>{marks.total}</b> of 3 this round</span>
-                                        <button type="button" className={styles.primary} onClick={nextRound}>
-                                            {idx < ROUNDS_PER_SET - 1 ? 'Next round' : 'See my lean'}
-                                        </button>
-                                    </>
-                                )}
-                                <span className={styles.running}>{revealedCount ? `${scoreSoFar} of ${revealedCount * 3} so far` : 'Type must match. Time counts within 0.5 s. Wet counts within 10 points.'}</span>
-                            </div>
-                        </section>
-                    ) : null}
-
-                    {/* ---- 3. the lean ---- */}
-                    {finished && lean ? (
-                        <section className={styles.card} aria-labelledby="lean-h" data-lean>
-                            <h2 id="lean-h" className={styles.h2}><span className={styles.num}>3</span>Which way you lean</h2>
-                            <p className={styles.score}><b>{lean.score}</b> out of {lean.outOf}</p>
-                            <div className={styles.leanLines}>
-                                {leanSentences(lean).map((l) => <p key={l}>{l}</p>)}
-                            </div>
-                            <p className={styles.thumb}><span className={bench.eyebrow}>Rule of thumb</span>{RULE_OF_THUMB}</p>
-                            <table className={styles.recap}>
-                                <thead>
-                                    <tr><th>Round</th><th>The answer</th><th>Yours</th><th>Marks</th></tr>
-                                </thead>
-                                <tbody>
-                                    {rounds.map((r, i) => {
-                                        const a = answers[i];
-                                        return (
-                                            <tr key={r.n}>
-                                                <td>{r.n}</td>
-                                                <td>{TYPE_LABEL[r.type]}, {r.time.toFixed(1)} s, {pct(r.wet)}</td>
-                                                <td>{a.type ? TYPE_LABEL[a.type] : '-'}, {a.time == null ? '-' : `${a.time.toFixed(1)} s`}, {a.wet == null ? '-' : pct(a.wet)}</td>
-                                                <td>{markRound(a, r).total} of 3</td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                            <div className={styles.actions}>
-                                <button type="button" className={styles.primary} onClick={nextSet}>Next set</button>
-                                <span className={styles.running}>The next set is the same for everyone on code {code}.</span>
-                            </div>
-                        </section>
-                    ) : null}
-                </div>
-
-                {/* ---- the tail, after Reveal only ---- */}
-                {rounds && !finished ? (
-                    <section className={styles.stage} aria-label="The reverb tail">
-                        {isRevealed ? (
-                            <>
-                                <TailPicture truth={round} answer={answer} />
-                                <div className={styles.legend} aria-hidden="true">
-                                    <span><i style={{ background: 'var(--hit)' }} />dry</span>
-                                    <span><i style={{ background: 'var(--gen-1)' }} />the answer&apos;s tail</span>
-                                    {answer.type && answer.time != null && answer.wet != null ? <span><i data-dash style={{ borderColor: 'var(--gold-bright)' }} />yours</span> : null}
-                                </div>
-                            </>
-                        ) : (
-                            <p className={styles.stageWait}>The tail is drawn here after Reveal.</p>
-                        )}
-                    </section>
-                ) : null}
+                    </div>
+                    <p className={styles.note}>Press a lit button again to stop it.</p>
+                </section>
 
                 <footer className={styles.foot}><Legal /></footer>
             </div>
@@ -442,20 +477,84 @@ const Mark = ({ ok, why }) => (
     </span>
 );
 
-// ---- the tail: the bench's own tailShape() for the true settings, with the
-// pupil's answer drawn over it as a dashed envelope. Static: redrawn on a
-// resize or a new round, never per frame.
-function TailPicture({ truth, answer }) {
+function fitText(g, text, maxW) {
+    if (g.measureText(text).width <= maxW) return text;
+    let out = text;
+    while (out.length > 1 && g.measureText(`${out}...`).width > maxW) out = out.slice(0, -1);
+    return `${out}...`;
+}
+
+function drawVBar(g, x, y, bw, bh, fill, colour, peakColour) {
+    g.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    g.beginPath();
+    g.roundRect(x, y, bw, bh, 2);
+    g.fill();
+    const fh = Math.round(bh * fill);
+    if (fh > 0) {
+        g.fillStyle = colour;
+        g.fillRect(x, y + bh - fh, bw, fh);
+        if (fill > 0.82) {
+            const topH = Math.round(bh * (fill - 0.82));
+            g.fillStyle = peakColour;
+            g.fillRect(x, y + bh - fh, bw, topH);
+        }
+    }
+    // Live-style meter segments
+    g.strokeStyle = 'rgba(23, 23, 43, 0.6)';
+    g.lineWidth = 1;
+    for (let sy = y + 6; sy < y + bh; sy += 6) {
+        g.beginPath();
+        g.moveTo(x, sy + 0.5);
+        g.lineTo(x + bw, sy + 0.5);
+        g.stroke();
+    }
+}
+
+function drawMarkIcon(g, cx, cy, ok, col) {
+    g.save();
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.lineWidth = 1.8;
+    if (ok) {
+        g.strokeStyle = col.tail;
+        g.beginPath();
+        g.moveTo(cx - 4.2, cy + 0.4);
+        g.lineTo(cx - 1.2, cy + 3.4);
+        g.lineTo(cx + 4.8, cy - 3.2);
+        g.stroke();
+    } else {
+        g.strokeStyle = col.gold;
+        g.beginPath();
+        g.moveTo(cx - 3.4, cy - 3.4);
+        g.lineTo(cx + 3.4, cy + 3.4);
+        g.moveTo(cx + 3.4, cy - 3.4);
+        g.lineTo(cx - 3.4, cy + 3.4);
+        g.stroke();
+    }
+    g.restore();
+}
+
+// ---- the stage: a reverb device in Live's style ----
+// Blind rule: `truth` and `marks` are null until Reveal is pressed, so nothing
+// about the round's settings enters this component, its canvas or its aria-label
+// before Reveal.
+function ReverbDeviceStage({ truth, answer, marks, roundPlaying, dryOn, nodesRef }) {
     const canvasRef = useRef(null);
-    const truthState = useMemo(() => soundState(truth), [truth]);
+    const playingRef = useRef(roundPlaying);
+    const dryOnRef = useRef(dryOn);
+    useEffect(() => { playingRef.current = roundPlaying; dryOnRef.current = dryOn; }, [roundPlaying, dryOn]);
+    const smoothRef = useRef({ l: 0, r: 0 });
+
+    const truthState = useMemo(() => (truth ? soundState(truth) : null), [truth]);
     const imp = useMemo(
-        () => impulse({ type: truthState.type, time: truthState.time, damping: truthState.damping, stereo: 'stereo' }, MODEL_RATE),
+        () => (truthState ? impulse({ type: truthState.type, time: truthState.time, damping: truthState.damping, stereo: 'stereo' }, MODEL_RATE) : null),
         [truthState],
     );
-    const mine = answer.type && answer.time != null && answer.wet != null
+    const mine = truth && answer.type && answer.time != null && answer.wet != null
         ? soundState({ type: answer.type, time: Math.max(0.2, answer.time), wet: answer.wet })
         : null;
     const mineKey = mine ? `${mine.type}|${mine.time}|${mine.wet}` : '';
+    const marksKey = marks ? `${marks.type}|${marks.time}|${marks.wet}` : '';
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -466,141 +565,490 @@ function TailPicture({ truth, answer }) {
             dry: v('--hit', '#f6f3ec'),
             tail: v('--gen-1', '#7fb39b'),
             gold: v('--gold-bright', '#f0d48a'),
-            mine: v('--gold-bright', '#f0d48a'),
-            ink: 'rgba(255, 255, 255, 0.62)',
-            faint: 'rgba(255, 255, 255, 0.38)',
+            ink: 'rgba(255, 255, 255, 0.72)',
+            faint: 'rgba(255, 255, 255, 0.42)',
             grid: 'rgba(255, 255, 255, 0.08)',
-            gridStrong: 'rgba(255, 255, 255, 0.2)',
+            gridStrong: 'rgba(255, 255, 255, 0.22)',
+            border: 'rgba(255, 255, 255, 0.14)',
+            white: '#ffffff',
         };
-        const monoFace = v('--sans', 'sans-serif');
+        const face = v('--sans', 'sans-serif');
+        const meterOf = (amp) => (amp < 1e-4 ? 0 : Math.max(0, Math.min(1, (dbOfAmp(amp) + 54) / 54)));
 
-        function draw() {
-            const g = canvas.getContext('2d');
-            const dpr = window.devicePixelRatio || 1;
-            const w = canvas.clientWidth;
-            const h = canvas.clientHeight;
-            if (!w || !h) return;
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(h * dpr);
-            g.setTransform(dpr, 0, 0, dpr, 0, 0);
-            g.clearRect(0, 0, w, h);
-            const narrow = w < 520;
-            const padL = narrow ? 44 : 46;
-            const padR = narrow ? 14 : 24;
-            const top = 40;
-            const bottom = h - 30;
-            const box = { x0: padL, y0: top, x1: w - padR, y1: bottom };
-            const span = (s) => (s.predelay / 1000) + (s.type === 'reversed' ? s.time : 1.2 * s.time);
-            const tWin = Math.max(0.6, Math.max(span(truthState), mine ? span(mine) : 0) * 1.06);
-            const t = tailShape(truthState, box, imp, tWin);
-            const small = `${narrow ? 9.5 : 10}px ${monoFace}`;
-            const mono = `${narrow ? 10.5 : 11.5}px ${monoFace}`;
+        let raf = 0;
+        let alive = true;
 
-            // dB grid, the -60 dB line named
-            g.font = small;
+        function drawDecayScreen(g, scr, compact, narrow) {
+            g.fillStyle = 'rgba(10, 11, 22, 0.78)';
+            g.beginPath();
+            g.roundRect(scr.x, scr.y, scr.w, scr.h, 6);
+            g.fill();
+            g.strokeStyle = col.border;
+            g.lineWidth = 1;
+            g.stroke();
+
+            const padL = narrow ? 36 : 44;
+            const padR = narrow ? 12 : 16;
+            const padT = compact ? 14 : 20;
+            const padB = compact ? 20 : 24;
+            const box = { x0: scr.x + padL, y0: scr.y + padT, x1: scr.x + scr.w - padR, y1: scr.y + scr.h - padB };
+            if (box.x1 - box.x0 < 40 || box.y1 - box.y0 < 36) return;
+
+            const xOf = (ts) => box.x0 + (Math.max(0, Math.min(STAGE_TIME_MAX, ts)) / STAGE_TIME_MAX) * (box.x1 - box.x0);
+            const yOf = (db) => box.y1 - ((Math.max(DB_FLOOR, Math.min(0, db)) - DB_FLOOR) / (0 - DB_FLOOR)) * (box.y1 - box.y0);
+            const smallFont = `${narrow ? 9.5 : 10}px ${face}`;
+
+            // Faint vertical time grid + labels to 4 s
+            g.font = smallFont;
+            g.textAlign = 'center';
+            for (let ts = 0; ts <= STAGE_TIME_MAX; ts += 1) {
+                const x = Math.round(xOf(ts)) + 0.5;
+                if (ts > 0 && ts < STAGE_TIME_MAX) {
+                    g.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                    g.lineWidth = 1;
+                    g.beginPath();
+                    g.moveTo(x, box.y0);
+                    g.lineTo(x, box.y1);
+                    g.stroke();
+                }
+                g.fillStyle = col.faint;
+                g.fillText(ts === 0 ? '0' : `${ts} s`, x, box.y1 + (compact ? 13 : 15));
+            }
+
+            // Faint dB grid: 0, -24, -60 dB
             g.textAlign = 'right';
-            for (let db = 0; db >= DB_FLOOR; db -= 12) {
-                const y = Math.round(t.yOf(db)) + 0.5;
+            for (const db of [0, -24, DB_RT60]) {
+                const y = Math.round(yOf(db)) + 0.5;
                 const named = db === DB_RT60;
                 g.strokeStyle = named ? col.gridStrong : col.grid;
+                g.lineWidth = 1;
                 g.setLineDash(named ? [4, 4] : []);
                 g.beginPath();
-                g.moveTo(padL, y);
-                g.lineTo(w - padR, y);
+                g.moveTo(box.x0, y);
+                g.lineTo(box.x1, y);
                 g.stroke();
                 g.setLineDash([]);
                 g.fillStyle = named ? col.ink : col.faint;
-                g.fillText(named ? (narrow ? '-60' : '-60 dB') : `${db}`, padL - 6, y + 3.5);
-            }
-            // time axis
-            const step = tWin > 2.5 ? 0.5 : tWin > 1 ? 0.2 : 0.1;
-            g.textAlign = 'center';
-            g.fillStyle = col.faint;
-            let lastX = -99;
-            for (let ts = 0; ts <= tWin + 1e-6; ts += step) {
-                const x = Math.round(t.xOf(ts)) + 0.5;
-                if (x - lastX < (narrow ? 40 : 34)) continue;
-                lastX = x;
-                g.fillText(ts === 0 ? '0' : ts >= 1 ? `${Number(ts.toFixed(1))} s` : `${Math.round(ts * 1000)} ms`, x, bottom + 16);
+                g.fillText(named ? (narrow ? '-60' : '-60 dB') : `${db}`, box.x0 - 6, y + 3.5);
             }
 
-            // the tail as its reflections, the envelope dotted over it
+            // Blind: grid and a quiet centred '?' only
+            if (!truth || !truthState || !imp) {
+                g.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                g.font = `600 ${compact ? 20 : 24}px ${face}`;
+                g.textAlign = 'center';
+                g.fillText('?', (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2 + 7);
+                return;
+            }
+
+            // Revealed: true tail solid in reverb colour + student's guess dashed in ink colour
+            const t = tailShape(truthState, box, imp, STAGE_TIME_MAX);
+            g.save();
+            g.beginPath();
+            g.rect(box.x0 - 4, box.y0 - 4, box.x1 - box.x0 + 6, box.y1 - box.y0 + 5);
+            g.clip();
+
+            // Reflection bars
             g.strokeStyle = col.tail;
             g.lineWidth = 1;
-            g.globalAlpha = 0.85;
+            g.globalAlpha = 0.55;
             g.beginPath();
             for (const [bx, by] of t.bars) {
+                if (bx >= box.x1 - 0.5) continue;
                 const x = Math.round(bx) + 0.5;
                 g.moveTo(x, t.baseY);
                 g.lineTo(x, by);
             }
             g.stroke();
             g.globalAlpha = 1;
-            g.lineWidth = 1.4;
-            g.setLineDash([2, 5]);
+
+            // Real tail envelope, solid
+            g.strokeStyle = col.tail;
+            g.lineWidth = 2;
             g.beginPath();
-            t.points.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+            let started = false;
+            for (let i = 0; i < t.points.length; i += 1) {
+                const [px, py] = t.points[i];
+                if (px > box.x1) break;
+                if (!started) { g.moveTo(px, py); started = true; } else g.lineTo(px, py);
+                if (px >= box.x1 - 0.01) break;
+            }
             g.stroke();
-            g.setLineDash([]);
-            // first reflections
+
+            // First reflections
             g.strokeStyle = col.gold;
-            g.lineWidth = 1.6;
+            g.lineWidth = 1.4;
             for (const tap of t.taps) {
+                if (tap.x >= box.x1 - 0.5) continue;
+                const tx = Math.round(tap.x) + 0.5;
                 g.beginPath();
-                g.moveTo(Math.round(tap.x) + 0.5, t.baseY);
-                g.lineTo(Math.round(tap.x) + 0.5, tap.y);
+                g.moveTo(tx, t.baseY);
+                g.lineTo(tx, tap.y);
                 g.stroke();
             }
-            // the dry event
+
+            // Dry impulse at 0 s
             g.fillStyle = col.dry;
-            g.fillRect(t.dryX - 3, t.dryY, 6, t.baseY - t.dryY);
+            g.fillRect(t.dryX - 2, t.dryY, 4, t.baseY - t.dryY);
 
-            // the reverb time, bracketed at the -60 dB crossing
-            const cx = t.handle.x;
-            g.strokeStyle = col.tail;
-            g.lineWidth = 1;
-            g.beginPath();
-            g.moveTo(t.gapX1, t.floorY + 12); g.lineTo(cx, t.floorY + 12);
-            g.moveTo(t.gapX1, t.floorY + 7); g.lineTo(t.gapX1, t.floorY + 17);
-            g.moveTo(cx, t.floorY + 7); g.lineTo(cx, t.floorY + 17);
-            g.stroke();
-            {
-                const label = `${TYPE_LABEL[truth.type].toLowerCase()} · ${secs(truth.time)} · ${truth.wet}% wet`;
-                g.font = mono;
-                g.textAlign = 'center';
-                const lx = Math.max(padL + 70, Math.min(w - padR - 70, (t.gapX1 + cx) / 2));
-                const lw = g.measureText(label).width;
-                g.fillStyle = 'rgba(23, 23, 43, 0.88)';
-                g.fillRect(lx - lw / 2 - 5, t.floorY + 17, lw + 10, 15);
-                g.fillStyle = col.tail;
-                g.fillText(label, lx, t.floorY + 28);
-            }
-
-            // the pupil's answer, dashed, on the same axes
+            // Student's guess, dashed in the ink colour
             if (mine) {
-                const m = tailShape(mine, box, null, tWin);
-                g.strokeStyle = col.mine;
-                g.lineWidth = 1.6;
-                g.setLineDash([7, 5]);
+                const m = tailShape(mine, box, null, STAGE_TIME_MAX);
+                g.strokeStyle = col.dry;
+                g.lineWidth = 1.8;
+                g.globalAlpha = 0.92;
+                g.setLineDash([6, 4]);
                 g.beginPath();
-                m.points.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+                let mStarted = false;
+                for (let i = 0; i < m.points.length; i += 1) {
+                    const [px, py] = m.points[i];
+                    if (px > box.x1) break;
+                    if (!mStarted) { g.moveTo(px, py); mStarted = true; } else g.lineTo(px, py);
+                    if (px >= box.x1 - 0.01) break;
+                }
                 g.stroke();
                 g.setLineDash([]);
-                const peak = m.points.reduce((a, p) => (p[1] < a[1] ? p : a), m.points[0]);
-                g.font = mono;
+                g.globalAlpha = 1;
+            }
+            g.restore();
+
+            // Quiet legend top-right inside screen (revealed only)
+            const legY = box.y0 + 8;
+            let lx = box.x1 - 4;
+            g.font = smallFont;
+            g.textAlign = 'right';
+            if (mine) {
+                g.fillStyle = col.ink;
+                g.fillText('yours', lx, legY + 3);
+                const yw = g.measureText('yours').width;
+                lx -= yw + 5;
+                g.strokeStyle = col.dry;
+                g.lineWidth = 1.6;
+                g.setLineDash([4, 3]);
+                g.beginPath();
+                g.moveTo(lx - 14, legY);
+                g.lineTo(lx, legY);
+                g.stroke();
+                g.setLineDash([]);
+                lx -= 24;
+            }
+            g.fillStyle = col.ink;
+            g.fillText('answer', lx, legY + 3);
+            const aw = g.measureText('answer').width;
+            lx -= aw + 5;
+            g.strokeStyle = col.tail;
+            g.lineWidth = 2;
+            g.beginPath();
+            g.moveTo(lx - 14, legY);
+            g.lineTo(lx, legY);
+            g.stroke();
+        }
+
+        function drawReadoutCell(g, rect, item, compact, narrow) {
+            g.fillStyle = 'rgba(10, 11, 22, 0.56)';
+            g.beginPath();
+            g.roundRect(rect.x, rect.y, rect.w, rect.h, 5);
+            g.fill();
+            g.strokeStyle = col.border;
+            g.lineWidth = 1;
+            g.stroke();
+
+            const px = narrow ? 8 : 11;
+            g.font = `500 ${narrow ? 10 : 10.5}px ${face}`;
+            g.fillStyle = col.faint;
+            g.textAlign = 'left';
+            g.fillText(item.label, rect.x + px, rect.y + (compact ? 14 : 16));
+
+            if (!truth || !marks) {
+                g.fillStyle = 'rgba(255, 255, 255, 0.42)';
+                g.font = `600 ${compact ? 16 : narrow ? 17 : 20}px ${face}`;
                 g.textAlign = 'left';
-                g.fillStyle = col.mine;
-                const yours = `yours: ${TYPE_LABEL[mine.type].toLowerCase()} · ${secs(mine.time)} · ${mine.wet}% wet`;
-                const yw = g.measureText(yours).width;
-                const yx = Math.min(w - padR - yw, Math.max(padL + 12, peak[0] + 10));
-                g.fillText(yours, yx, Math.max(top - 8, peak[1] - 8));
+                g.fillText('?', rect.x + px, rect.y + (compact ? 37 : 43));
+                return;
+            }
+
+            drawMarkIcon(g, rect.x + rect.w - px - 5, rect.y + (compact ? 12 : 14), item.ok, col);
+
+            if (compact && !narrow) {
+                // Short desktop stage (~49 px cell): value left, student guess right on row 2
+                g.fillStyle = col.white;
+                g.font = `600 16px ${face}`;
+                g.textAlign = 'left';
+                g.fillText(item.value, rect.x + px, rect.y + 37);
+                const valW = g.measureText(item.value).width;
+                const maxYouW = Math.max(24, rect.w - px * 2 - valW - 10);
+                g.fillStyle = item.ok ? col.tail : col.ink;
+                g.font = `500 11px ${face}`;
+                g.textAlign = 'right';
+                g.fillText(fitText(g, item.you, maxYouW), rect.x + rect.w - px, rect.y + 36);
+                return;
+            }
+
+            g.fillStyle = col.white;
+            g.font = `600 ${narrow ? 16 : 19}px ${face}`;
+            g.textAlign = 'left';
+            g.fillText(item.value, rect.x + px, rect.y + (narrow ? 39 : 41));
+
+            g.fillStyle = item.ok ? col.tail : col.ink;
+            g.font = `500 ${narrow ? 10.5 : 11.5}px ${face}`;
+            g.textAlign = 'left';
+            g.fillText(fitText(g, item.you, rect.w - px * 2), rect.x + px, rect.y + (narrow ? 58 : 60));
+        }
+
+        function drawFrame() {
+            const g = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            if (!w || !h) return;
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+            }
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            g.clearRect(0, 0, w, h);
+
+            // Read live dry L/R levels from the input analysers while the blind round plays
+            const graph = nodesRef.current?.graph;
+            const [rawL, rawR] = playingRef.current && graph?.inputLevels ? graph.inputLevels() : [0, 0];
+            const sm = smoothRef.current;
+            if (playingRef.current) {
+                sm.l = rawL > sm.l ? sm.l + (rawL - sm.l) * 0.65 : sm.l * 0.86;
+                sm.r = rawR > sm.r ? sm.r + (rawR - sm.r) * 0.65 : sm.r * 0.86;
+            } else {
+                sm.l *= 0.8;
+                sm.r *= 0.8;
+                if (sm.l < 1e-4) sm.l = 0;
+                if (sm.r < 1e-4) sm.r = 0;
+            }
+            const smoothL = sm.l;
+            const smoothR = sm.r;
+
+            const narrow = h >= 320 || w < 580;
+            const compact = !narrow && h < 245;
+            const pad = narrow || compact ? 8 : 10;
+            const dx = narrow || compact ? 8 : 12;
+            const dy = pad;
+            const dw = w - dx * 2;
+            const dh = h - dy * 2;
+            const th = narrow || compact ? 28 : 32;
+
+            // Live device housing
+            g.fillStyle = 'rgba(255, 255, 255, 0.032)';
+            g.beginPath();
+            g.roundRect(dx, dy, dw, dh, 8);
+            g.fill();
+            g.strokeStyle = col.border;
+            g.lineWidth = 1;
+            g.stroke();
+
+            // Live device title bar
+            g.fillStyle = 'rgba(255, 255, 255, 0.055)';
+            g.beginPath();
+            g.roundRect(dx, dy, dw, th, [8, 8, 0, 0]);
+            g.fill();
+            g.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            g.beginPath();
+            g.moveTo(dx, dy + th + 0.5);
+            g.lineTo(dx + dw, dy + th + 0.5);
+            g.stroke();
+
+            // Live's small round on/off activator light
+            const ledX = dx + 17;
+            const ledY = dy + th / 2;
+            const bypassed = playingRef.current && dryOnRef.current;
+            g.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            g.beginPath();
+            g.arc(ledX, ledY, 7, 0, Math.PI * 2);
+            g.fill();
+            g.fillStyle = bypassed ? 'rgba(255, 255, 255, 0.2)' : col.gold;
+            g.globalAlpha = bypassed ? 1 : playingRef.current ? 1 : 0.85;
+            g.beginPath();
+            g.arc(ledX, ledY, 4.6, 0, Math.PI * 2);
+            g.fill();
+            g.globalAlpha = 1;
+
+            // Device title: Reverb
+            g.fillStyle = col.white;
+            g.font = `600 ${compact || narrow ? 12 : 13}px ${face}`;
+            g.textAlign = 'left';
+            g.fillText('Reverb', dx + 30, dy + th / 2 + 4.5);
+
+            // Quiet status right side of title bar
+            const statusText = bypassed ? 'Dry only' : playingRef.current ? 'Playing' : truth ? 'Revealed' : 'Blind';
+            g.fillStyle = bypassed ? col.gold : playingRef.current ? col.tail : truth ? col.ink : col.faint;
+            g.font = `500 11px ${face}`;
+            g.textAlign = 'right';
+            g.fillText(statusText, dx + dw - 12, dy + th / 2 + 4);
+
+            const readoutItems = [
+                {
+                    label: 'Type',
+                    value: truth ? TYPE_LABEL[truth.type] : '?',
+                    you: answer.type ? `you: ${TYPE_LABEL[answer.type]}` : 'you: not set',
+                    ok: Boolean(marks?.type),
+                },
+                {
+                    label: 'Decay',
+                    value: truth ? `${truth.time.toFixed(1)} s` : '?',
+                    you: answer.time == null ? 'you: not set' : `you: ${answer.time.toFixed(1)} s`,
+                    ok: Boolean(marks?.time),
+                },
+                {
+                    label: 'Dry/Wet',
+                    value: truth ? pct(truth.wet) : '?',
+                    you: answer.wet == null ? 'you: not set' : `you: ${pct(answer.wet)}`,
+                    ok: Boolean(marks?.wet),
+                },
+            ];
+
+            const innerPad = narrow || compact ? 8 : 10;
+            const bx = dx + innerPad;
+            const by = dy + th + innerPad;
+            const bw = dw - innerPad * 2;
+            const bh = dy + dh - innerPad - by;
+
+            if (!narrow) {
+                // Desktop / short-screen layout: [Transport slot] [In L/R] [Decay display] [3 Readouts]
+                const gap = compact ? 8 : 10;
+                const transW = compact ? 92 : 96;
+                const meterW = 48;
+                const rightW = Math.min(260, Math.max(168, Math.round(bw * 0.24)));
+                const screenX = bx + transW + gap + meterW + gap;
+                const rightX = bx + bw - rightW;
+                const screenW = rightX - gap - screenX;
+
+                // Recessed slot under the DOM Play + Dry buttons
+                g.fillStyle = 'rgba(0, 0, 0, 0.18)';
+                g.beginPath();
+                g.roundRect(bx, by, transW, bh, 6);
+                g.fill();
+                g.strokeStyle = col.grid;
+                g.stroke();
+
+                // Input meter strip (two thin vertical bars, L and R)
+                const mx = bx + transW + gap;
+                g.fillStyle = 'rgba(0, 0, 0, 0.18)';
+                g.beginPath();
+                g.roundRect(mx, by, meterW, bh, 6);
+                g.fill();
+                g.strokeStyle = col.grid;
+                g.stroke();
+
+                g.fillStyle = col.faint;
+                g.font = `500 10px ${face}`;
+                g.textAlign = 'center';
+                g.fillText('In', mx + meterW / 2, by + (compact ? 13 : 15));
+
+                const barW = 9;
+                const barGap = 4;
+                const barX = mx + Math.round((meterW - barW * 2 - barGap) / 2);
+                const barY = by + (compact ? 19 : 22);
+                const barH = Math.max(28, bh - (compact ? 35 : 40));
+                drawVBar(g, barX, barY, barW, barH, meterOf(smoothL), col.dry, col.gold);
+                drawVBar(g, barX + barW + barGap, barY, barW, barH, meterOf(smoothR), col.dry, col.gold);
+                g.fillStyle = col.faint;
+                g.font = `500 9.5px ${face}`;
+                g.fillText('L', barX + barW / 2, barY + barH + 12);
+                g.fillText('R', barX + barW + barGap + barW / 2, barY + barH + 12);
+
+                // Centre decay display
+                drawDecayScreen(g, { x: screenX, y: by, w: screenW, h: bh }, compact, false);
+
+                // Right: three Live-style readouts stacked
+                const cGap = compact ? 6 : 8;
+                const cellH = (bh - cGap * 2) / 3;
+                readoutItems.forEach((item, i) => {
+                    drawReadoutCell(g, { x: rightX, y: by + i * (cellH + cGap), w: rightW, h: cellH }, item, compact, false);
+                });
+            } else {
+                // Phone (390 px) stacked layout:
+                // Row 1: Transport slot (DOM Play + Dry)
+                // Row 2: Vertical L/R input meter (left) + Decay display (right)
+                // Row 3: Three readouts side by side
+                const rGap = 8;
+                const row1H = 58;
+                const row3H = 72;
+                const row2H = Math.max(100, bh - row1H - row3H - rGap * 2);
+                const r1Y = by;
+                const r2Y = r1Y + row1H + rGap;
+                const r3Y = r2Y + row2H + rGap;
+
+                // Row 1 recessed slot behind Play + Dry buttons
+                g.fillStyle = 'rgba(0, 0, 0, 0.18)';
+                g.beginPath();
+                g.roundRect(bx, r1Y, bw, row1H, 6);
+                g.fill();
+                g.strokeStyle = col.grid;
+                g.stroke();
+
+                // Row 2 left: vertical L/R input meter
+                const meterW = 38;
+                g.fillStyle = 'rgba(0, 0, 0, 0.18)';
+                g.beginPath();
+                g.roundRect(bx, r2Y, meterW, row2H, 6);
+                g.fill();
+                g.strokeStyle = col.grid;
+                g.stroke();
+
+                g.fillStyle = col.faint;
+                g.font = `500 9.5px ${face}`;
+                g.textAlign = 'center';
+                g.fillText('In', bx + meterW / 2, r2Y + 13);
+
+                const barW = 7;
+                const barGap = 4;
+                const barX = bx + Math.round((meterW - barW * 2 - barGap) / 2);
+                const barY = r2Y + 19;
+                const barH = Math.max(24, row2H - 35);
+                drawVBar(g, barX, barY, barW, barH, meterOf(smoothL), col.dry, col.gold);
+                drawVBar(g, barX + barW + barGap, barY, barW, barH, meterOf(smoothR), col.dry, col.gold);
+                g.fillStyle = col.faint;
+                g.font = `500 9px ${face}`;
+                g.fillText('L', barX + barW / 2, barY + barH + 11);
+                g.fillText('R', barX + barW + barGap + barW / 2, barY + barH + 11);
+
+                // Row 2 right: Decay display
+                const scrX = bx + meterW + 8;
+                drawDecayScreen(g, { x: scrX, y: r2Y, w: bw - meterW - 8, h: row2H }, true, true);
+
+                // Row 3: three readouts side by side
+                const cGap = 6;
+                const cellW = (bw - cGap * 2) / 3;
+                readoutItems.forEach((item, i) => {
+                    drawReadoutCell(g, { x: bx + i * (cellW + cGap), y: r3Y, w: cellW, h: row3H }, item, false, true);
+                });
             }
         }
-        draw();
-        const ro = new ResizeObserver(draw);
-        ro.observe(canvas);
-        return () => ro.disconnect();
-    }, [imp, truthState, truth, mineKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    return <canvas ref={canvasRef} role="img" aria-label={`The reverb tail in decibels against time: ${TYPE_LABEL[truth.type]}, ${secs(truth.time)}, ${truth.wet}% wet${mine ? `, with your answer dashed over it` : ''}`} />;
+        function tick() {
+            if (!alive) return;
+            drawFrame();
+            if (playingRef.current || smoothRef.current.l > 0 || smoothRef.current.r > 0) {
+                raf = requestAnimationFrame(tick);
+            } else {
+                raf = 0;
+            }
+        }
+
+        function kick() {
+            if (!alive) return;
+            if (!raf) raf = requestAnimationFrame(tick);
+        }
+
+        kick();
+        const ro = new ResizeObserver(kick);
+        ro.observe(canvas);
+        return () => {
+            alive = false;
+            if (raf) cancelAnimationFrame(raf);
+            ro.disconnect();
+        };
+    }, [imp, truthState, truth, mineKey, marksKey, roundPlaying, dryOn, nodesRef]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const ariaLabel = truth
+        ? `Reverb device revealed: ${TYPE_LABEL[truth.type]}, ${secs(truth.time)}, ${pct(truth.wet)} wet${mine ? ', with your answer dashed over it' : ''}`
+        : 'A reverb device: the settings stay hidden until you press Reveal';
+
+    return <canvas ref={canvasRef} role="img" aria-label={ariaLabel} />;
 }
