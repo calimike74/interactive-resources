@@ -17,7 +17,7 @@ window.EFFECTS = {
   tape:       { name: 'Tape delay',           category: 'time',       params: '⅛ note · 35% fb · HPF',  what: 'Delay with wow, flutter, and frequency loss on each repeat: models analogue tape recirculation.', use: 'Adds character to vocals and guitars. The "ageing" of each repeat means feedback can be pushed higher without becoming harsh.', spec: '1.12 Delay' },
   plate:      { name: 'Plate reverb',         category: 'time',       params: 'RT60 1.8 s · pre 25 ms', what: 'Reverb modelled on a vibrating metal plate (bright, dense, no early reflections). Sits forward in the mix.', use: 'The classic vocal reverb. Adds size without pushing the vocal far back, because there are no obvious room reflections.', spec: '1.12 (reverb)' },
   room:       { name: 'Room reverb',          category: 'time',       params: 'RT60 0.8 s · early ref.',what: 'Reverb with clear early reflections that suggest a small-to-medium physical space.', use: 'On drums for natural space. On full mixes to glue elements into one acoustic environment.', spec: '1.12 (reverb)' },
-  chamber:    { name: 'Chamber reverb',       category: 'time',       params: 'RT60 1.2 s · dense',     what: 'Reverb modelled on a small reverberant room (the original 1950s–60s technique used a literal echo chamber). Dense, warm, mid-decayed, less bright than plate, more intimate than hall.', use: 'Period-appropriate vocal reverb for 1950s–60s mixes (Sinatra, early Beatles). Edexcel 2025 C3 Q3(d) names chamber and plate as period-distinguishing reverb choices.', spec: '1.12 (reverb)' },
+  chamber:    { name: 'Chamber reverb',       category: 'time',       params: 'RT60 1.2 s · dense',     what: 'Reverb modelled on a small reverberant room (the original 1950s–60s technique used a literal echo chamber). Dense, warm, mid-decayed, less bright than plate, more intimate than hall.', use: 'Period-appropriate vocal reverb for 1950s–60s mixes (Sinatra, early Beatles). Chamber and plate are the reverbs that place a mix in its era, so name them when you date a track.', spec: '1.12 (reverb)' },
   hall:       { name: 'Hall reverb',          category: 'time',       params: 'RT60 3 s · aux send',    what: 'Reverb modelled on a large reverberant space (long RT60, slow build-up, slow decay). Furthest-sounding of the reverb types.', use: 'Orchestral, classical, choral. Used as an aux send so multiple sections share one believable acoustic; rarely as an insert on a single channel.', spec: '1.12 (reverb)' },
   flanger:    { name: 'Flanger',              category: 'modulation', params: '0.2 Hz · 60% fb',        what: 'A short delayed copy (1–5 ms) modulated by an LFO is mixed with the dry signal. The variable comb-filter notches create the swept-jet aesthetic.', use: 'Classic on electric guitars and pad synths for movement. Subtle settings (low depth, slow rate) add chorus-like width to acoustic guitar; aggressive settings give the rotary jet sound of late-sixties psychedelia.', spec: '1.12 (modulation cousin)' },
   phaser:     { name: 'Phaser',               category: 'modulation', params: '4-stage · 0.3 Hz',       what: 'A network of all-pass filters whose centre frequencies are modulated by an LFO. The result is a series of moving notches in the spectrum. Unlike a flanger\'s evenly-spaced comb, these notches are non-harmonic.', use: 'Synth leads, Rhodes electric piano, funk guitar. The 4-stage analogue phaser is the warm classic; modern digital phasers offer many more stages for more pronounced sweep.', spec: '1.12 (modulation cousin)' },
@@ -34,9 +34,9 @@ window.PRESETS = {
     whyHere: {
       hpf:     'First. Removes mic-stand rumble and proximity boom before any dynamics processor sees it: otherwise the compressor wastes work pumping on inaudible low end. Cutoff 80–120 Hz, 12 or 24 dB/oct slope.',
       deesser: 'Before the compressor. Compression tightens dynamics, which makes any remaining sibilance more obvious. De-essing first means later compression doesn\'t amplify "S" sounds. Target the 5–10 kHz sibilance band with a threshold set so it only clamps the harshest consonants.',
-      comp:    'Middle of the chain. Levels the dynamic range so the EQ that follows is shaping a consistent signal, not a moving target. Ratio 3:1 to 4:1, threshold to taste for 3–6 dB of gain reduction, attack 5–10 ms to let the consonant through, release 60–100 ms, make-up gain to restore level. 2025 C3 PEF flagged candidates who named the compressor without quoting these.',
+      comp:    'Middle of the chain. Levels the dynamic range so the EQ that follows is shaping a consistent signal, not a moving target. Ratio 3:1 to 4:1, threshold to taste for 3–6 dB of gain reduction, attack 5–10 ms to let the consonant through, release 60–100 ms, make-up gain to restore level. Naming the compressor without these settings loses marks.',
       peq:     'After the compressor. Now that levels are even, you can hear what actually needs lifting: usually a small presence boost around 3 kHz (wide Q ~1) and a high-shelf at 10 kHz for air, with any 200–400 Hz mud cut on a narrow Q 4–6.',
-      plate:   'Last. Reverb on the already-shaped voice. Putting reverb before compression would compress the reverb tail too, sucking the space out of the sound. RT60 around 1.5–2.5 s, pre-delay 20–40 ms, wet 15–25% (2023 Q5(f) distinguishes reverb time from wet/dry balance).',
+      plate:   'Last. Reverb on the already-shaped voice. Putting reverb before compression would compress the reverb tail too, sucking the space out of the sound. RT60 around 1.5–2.5 s, pre-delay 20–40 ms, wet 15–25% (reverb time and wet/dry balance are two different settings: quote both).',
     },
   },
   bass: {
@@ -71,7 +71,7 @@ window.PRESETS = {
       mbcomp:           'Multiband, not full-band. Orchestral dynamics live in the differences between sections (brass roar vs string sotto voce). Crossovers around 200 Hz and 2 kHz, with each band on a mild ratio (~2:1) and only 1–2 dB of reduction: a full-band compressor crushes the contrast; multiband reins in a problematic frequency band without flattening the whole.',
       transient_shaper: 'Independent of input level. Percussion within the orchestra (timpani, snare, marimba) needs attack to cut through bowed strings, and a compressor at this stage would react to whatever\'s loudest, not whatever needs sharpening. A small positive attack (+2 to +4) and neutral or slightly negative sustain acts on envelope shape regardless of level.',
       peq:              'After dynamics. Now that levels are even, you can hear what actually needs lifting: usually a subtle high-shelf around 12 kHz (≤3 dB) for air and a narrow cut (Q 4–6) around 250 Hz for mud.',
-      hall:             'On an aux send, NOT an insert. The 2020 C4 examiner report specifically criticises candidates who placed reverb as an insert when the convention is an aux. Sections feed this hall reverb at varying send levels so they share one acoustic environment: RT60 around 2.5–4 s, pre-delay 30–50 ms, wet level 20–30%.',
+      hall:             'On an aux send, NOT an insert. Reverb as an insert is a common slip: the convention is an aux. Sections feed this hall reverb at varying send levels so they share one acoustic environment: RT60 around 2.5–4 s, pre-delay 30–50 ms, wet level 20–30%.',
     },
   },
   electronic: {
@@ -95,7 +95,7 @@ window.PRESETS = {
     whyHere: {
       hpf:              'First. Removes proximity bass build-up from a rapper holding the mic close: a bigger problem on rap vocals than sung vocals because rappers articulate hard against the diaphragm. Cutoff 100–120 Hz, 24 dB/oct slope.',
       deesser:          'Before compression. The percussive delivery of rap means consonant transients dominate the spectrum; uncontrolled, they sound spitty when the rest of the chain emphasises them. Target the 6–9 kHz band with a threshold set so it engages only on the harshest "ts" and "ch" sounds.',
-      comp:             'Middle. Levels the delivery: a rapper\'s dynamic range across a verse can be 15 dB; the chain after this expects something closer to 6 dB. Ratio 4:1, attack 5–10 ms, release 60–100 ms, threshold for 6–8 dB gain reduction, make-up gain to restore level. 2025 C3 PEF specifically flagged candidates who omitted these.',
+      comp:             'Middle. Levels the delivery: a rapper\'s dynamic range across a verse can be 15 dB; the chain after this expects something closer to 6 dB. Ratio 4:1, attack 5–10 ms, release 60–100 ms, threshold for 6–8 dB gain reduction, make-up gain to restore level. Leave these settings out and you lose the marks.',
       transient_shaper: 'After the compressor. The compressor flattened the dynamics; the transient shaper now re-sharpens the consonants without un-doing the level control: attack +3 to +5, sustain neutral or slightly negative. This is the trick that gives commercial rap vocals their forward-sitting clarity.',
       peq:              'After dynamics shaping. Carves the vocal: high-shelf around 8 kHz (≤4 dB) for air, narrow Q 4–6 cut around 300 Hz if the rap is muddy, subtle wide Q ~1 boost at 2.5 kHz for presence.',
       phaser:           'Creative, not surgical. Often used on a doubled vocal hard-panned opposite the dry: rate ~0.3 Hz, depth high, 4-stage analogue character. The phaser sweep gives the double a separate sonic identity so it reads as a counter-voice, not a duplicate.',
@@ -131,7 +131,7 @@ window.DIAGNOSTICS = {
           if (compIdx === -1) return false;
           return reverbs.some(function (r) { const ri = c.indexOf(r); return ri !== -1 && ri < compIdx; });
         },
-        examinerLanguage: 'Squashed amplitude envelope, loss of transient punch. The reverb sits on an insert before the compressor: the compressor flattens both the reverb tail and the dry signal together, removing the percussive attack the vocal needs. In examiner vocabulary (2019 Q5d, 2020 Q6), the reverb belongs on an aux send so the compressor acts on the dry signal only.',
+        examinerLanguage: 'Squashed amplitude envelope, loss of transient punch. The reverb sits on an insert before the compressor: the compressor flattens both the reverb tail and the dry signal together, removing the percussive attack the vocal needs. The reverb belongs on an aux send so the compressor acts on the dry signal only.',
         hint: 'Move the reverb to after the compressor and the EQ. Reverb sits on the fully-shaped dry signal.' },
     ],
     cleanMessage: 'Chain is clean. The reverb now sits on the fully-shaped dry signal: exactly the position an examiner would describe as industry standard for a polished vocal.',
@@ -162,7 +162,7 @@ window.DIAGNOSTICS = {
           const ci = c.indexOf('comp'); const li = c.indexOf('limiter');
           return ci !== -1 && li !== -1 && ci > li;
         },
-        examinerLanguage: 'Pumping and breathing: the dynamic range has been crushed. The compressor is reading peaks that have already been limited to a fixed ceiling, so what is left is uniform loudness with no natural variation. 2025 C3 PEF names this directly as "confusion between the mixing and mastering stages of production": per-channel dynamic control belongs in mixing, broad ceiling-management belongs in mastering. The two cannot be reordered.',
+        examinerLanguage: 'Pumping and breathing: the dynamic range has been crushed. The compressor is reading peaks that have already been limited to a fixed ceiling, so what is left is uniform loudness with no natural variation. This is mixing and mastering muddled together: per-channel dynamic control belongs in mixing, broad ceiling-management belongs in mastering. The two cannot be reordered.',
         hint: 'The compressor needs to act before the limiter, not after. Move the limiter to the end of the chain.' },
     ],
     cleanMessage: 'Chain is clean. Compression now shapes the dynamics before the limiter catches the residual peaks: the order an examiner would describe as a correct mastering chain.',
@@ -184,14 +184,14 @@ window.DIAGNOSTICS = {
   },
   choppy_vocal: {
     name: 'Choppy vocal',
-    brief: 'A lead vocal has been treated like a snare drum: a noise gate first, before anything else. The result chops off the start and end of words. 2019 and 2020 Edexcel PEFs both flag "gating on the dry vocal" as a direct mark-loser. Click Diagnose to see how the failure mode is documented.',
+    brief: 'A lead vocal has been treated like a snare drum: a noise gate first, before anything else. The result chops off the start and end of words. Gating the dry vocal is a classic way to lose marks. Click Diagnose to see how the failure mode is documented.',
     brokenChain: ['gate', 'hpf', 'deesser', 'peq', 'comp', 'plate'],
     faults: [
       { id: 'gate_on_vocal',
         detect: function (c) {
           return c.indexOf('gate') !== -1 && (c.indexOf('deesser') !== -1 || c.indexOf('plate') !== -1);
         },
-        examinerLanguage: 'Audible join when the gate opens and closes: the gate\'s threshold removes vocal breathing and quiet consonants (f, s, th), then re-opens during the sustained part of the syllable. 2019 Q5d and 2020 Q5e both flag "gating on the dry vocal ruining the mix balance" as a direct mark-loser. Lead vocals are almost never gated; for breath control, use volume automation instead.',
+        examinerLanguage: 'Audible join when the gate opens and closes: the gate\'s threshold removes vocal breathing and quiet consonants (f, s, th), then re-opens during the sustained part of the syllable. Gating the dry vocal spoils the balance and loses marks. Lead vocals are almost never gated; for breath control, use volume automation instead.',
         hint: 'Remove the noise gate from the chain (the × on its node). For breath control on lead vocals, ride the fader manually or use volume automation, never a gate.' },
     ],
     cleanMessage: 'Chain is clean. Without the noise gate, the vocal\'s breath and consonants survive intact: manual volume automation is the engineer\'s tool for breath control on lead vocals.',
@@ -205,7 +205,7 @@ window.DIAGNOSTICS = {
         detect: function (c) {
           return c.indexOf('chorus') !== -1 && (c.indexOf('deesser') !== -1 || c.indexOf('plate') !== -1);
         },
-        examinerLanguage: 'Audible pitch modulation on a sustained vocal note; perceived intonation drift; loss of lyric intelligibility. 2024 C3 PEF criticises "modulation applied to the lead vocal" where candidates added chorus to thicken a thin voice instead of fixing it with EQ and saturation. Chorus modulates a short delay line with an LFO: at depths beyond about 15% the pitch wobble becomes obvious and starts to argue with anything tuned in the arrangement. The conventional vocal-thickening tools are: a doubled vocal track (recorded twice, hard-panned), parallel saturation, or a high-shelf boost, not insert chorus on the lead.',
+        examinerLanguage: 'Audible pitch modulation on a sustained vocal note; perceived intonation drift; loss of lyric intelligibility. Chorus on the lead vocal is a common slip: it gets added to thicken a thin voice instead of fixing it with EQ and saturation. Chorus modulates a short delay line with an LFO: at depths beyond about 15% the pitch wobble becomes obvious and starts to argue with anything tuned in the arrangement. The conventional vocal-thickening tools are: a doubled vocal track (recorded twice, hard-panned), parallel saturation, or a high-shelf boost, not insert chorus on the lead.',
         hint: 'Remove the Chorus from the chain (the × on its node). For "thicker" lead vocal, double-track the part, add parallel saturation, or shelve-up 8–10 kHz: name the technique in your written answer.' },
     ],
     cleanMessage: 'Chain is clean. Without the chorus, the vocal stays present and tuned. In your written answer, name the alternative thickening techniques (double-tracking, parallel saturation, high-shelf air) so the examiner sees you knew why chorus was wrong here.',
@@ -220,7 +220,7 @@ window.DIAGNOSTICS = {
           var gi = c.indexOf('gate'); var hi = c.indexOf('hpf');
           return gi !== -1 && (hi === -1 || hi > gi);
         },
-        examinerLanguage: 'Audible joins when the gate cycles; chopped decay; opening on the wrong source. 2022 Q5(c) verbatim flags "threshold too low so the hi-hats were triggering the gate too" (exactly this failure family). Two corrections are needed: (1) structural: put an HPF (cutoff 60–80 Hz, slope 24 dB/oct) BEFORE the gate so the gate\'s side-chain detection circuit doesn\'t see kick rumble; (2) parameter-tuning: threshold just above bleed level, hold 5–20 ms, release 30–50 ms.',
+        examinerLanguage: 'Audible joins when the gate cycles; chopped decay; opening on the wrong source. A threshold set too low lets the hi-hats open the gate as well: exactly this kind of fault. Two corrections are needed: (1) structural: put an HPF (cutoff 60–80 Hz, slope 24 dB/oct) BEFORE the gate so the gate\'s side-chain detection circuit doesn\'t see kick rumble; (2) parameter-tuning: threshold just above bleed level, hold 5–20 ms, release 30–50 ms.',
         hint: 'Add a high-pass filter and place it before the gate. Then in your written answer, note that threshold, hold and release also need correcting for the gate to stop chattering.' },
     ],
     cleanMessage: 'Chain now has an HPF before the gate. The gate triggers only on the cleaner, mid-and-up-band signal of the snare itself, not on kick rumble. The remaining work is parameter-tuning the gate: threshold just above bleed, hold 5–20 ms, release 30–50 ms.',
