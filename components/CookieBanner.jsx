@@ -31,8 +31,8 @@ export default function CookieBanner() {
     return (
         <div role="dialog" aria-label="Cookie preferences" className="mts-cookie">
             <p>
-                One analytics cookie, no third parties. It counts which tools get used and
-                nothing about you. <Link href="/privacy">Read more</Link>.
+                One analytics cookie, set by PostHog, our analytics service. It counts which
+                tools get used, not who you are. <Link href="/privacy">Read more</Link>.
             </p>
             <div className="mts-cookie-btns">
                 <button type="button" onClick={choose('all')}>Accept</button>
