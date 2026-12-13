@@ -44,6 +44,7 @@ import {
     RELEASE_MAX,
     MAKEUP_MAX,
 } from '@/lib/bench/comp-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Dynamics bench (1.9), third bench to the Bench Standard. One set of
 // numbers makes the sound and the picture: lib/bench/comp-model.js runs the
@@ -52,7 +53,7 @@ import {
 // against the beat. Three jobs (lib/bench/comp-depth.js): Core shows,
 // A-level judges the way the paper does, Extension opens the machine.
 
-const CODE = '1.9 Dynamics';
+const CODE = topicLabel('dynamics'); // the topic's one name, lib/naming.json
 const TITLE = 'Dynamics bench';
 // What the stage is, for the depth: three levels, three pictures (28 Aug 2026).
 const ORIENTS = {

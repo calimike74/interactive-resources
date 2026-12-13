@@ -35,6 +35,7 @@ import {
     fmtDb,
     lengthWord,
 } from '@/lib/bench/edit-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Edit bench (1.6), fourth bench to the Bench Standard and the first for
 // a topic that had nothing. One take, one cut, one fade. The edit is bounced
@@ -44,7 +45,7 @@ import {
 // see. Three jobs (lib/bench/edit-depth.js): Core shows, A-level judges the
 // way the paper does, Extension opens the machine.
 
-const CODE = '1.6 Editing';
+const CODE = topicLabel('audio-editing'); // the topic's one name, lib/naming.json
 const TITLE = 'Edit bench';
 const FILES = { vocal: ALL_FILES.vocal, 'funk-openhat': ALL_FILES['funk-openhat'] };
 // What the stage is, for the depth: three levels, three pictures.

@@ -17,6 +17,7 @@ import {
     TYPE_LADDER, TIME_LADDER, WET_LADDER, DRY_RUNG, ROUND_TYPES, ROUNDS_PER_SET, TYPE_LABEL, EMPTY_ANSWER,
     ANSWER_TIME, ANSWER_WET, TIME_TOL, WET_TOL, RULE_OF_THUMB,
 } from '@/lib/bench/reverb-by-ear';
+import { topicLabel } from '@/lib/naming';
 
 // Reverb by ear (1.12): calibration ladders, then five blind rounds on the
 // Reverb bench's own vocal, marked the way the exam's reverb table is marked,
@@ -172,7 +173,7 @@ export default function ReverbByEar({ back }) {
             <div className={styles.page}>
                 <header className={styles.head}>
                     {back ? <a className={bench.back} href={back.href}>{back.label}</a> : null}
-                    <span className={bench.code}>1.12 Reverb</span>
+                    <span className={bench.code}>{topicLabel('reverb')}</span>
                     <h1 className={bench.title}>Reverb by ear</h1>
                     <Link className={styles.benchLink} href="/reverb-bench">Open the bench</Link>
                 </header>

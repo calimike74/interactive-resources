@@ -15,6 +15,7 @@ import {
     frequency, sourceHz, periodMs, fmtHz, fmtMs, fmtS, fmtMb, dbToGain, lfoHz, fileMb, bytesPerSecond, readings, verdict,
 } from '@/lib/bench/scope-model';
 import { isTextHeld } from '@/lib/bench/held-papers';
+import { topicLabel } from '@/lib/naming';
 
 // The octave task belongs to a held paper: its reading stays out until it is released.
 const octaveHeld = isTextHeld('scope', 'octave');
@@ -33,7 +34,7 @@ const octaveHeld = isTextHeld('scope', 'octave');
 // paper asks you to identify and draw them), so the bench declares
 // synthesis; the three notes are recordings.
 
-const CODE = '2.5 Numeracy';
+const CODE = topicLabel('numeracy'); // the topic's one name, lib/naming.json
 const TITLE = 'Oscilloscope';
 const FILES = Object.fromEntries(SOURCE_IDS.filter((id) => SOURCES[id].kind === 'file').map((id) => [id, SOURCES[id].file]));
 const ORIENTS = {

@@ -39,6 +39,7 @@ import {
     fmtSend,
     deltaWord,
 } from '@/lib/bench/balance-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Balance Desk (1.13), fifth bench to the Bench Standard. Five stems of
 // one song arrive the way the exam supplies them: each file trimmed to a
@@ -50,7 +51,7 @@ import {
 // spectrum, Extension opens the ladder of what the examiner did to each
 // file. The block on the plan is the fader (law 20).
 
-const CODE = '1.13 Balance';
+const CODE = topicLabel('balance-and-blend'); // the topic's one name, lib/naming.json
 const TITLE = 'Balance Desk';
 const SONG = SONGS.kites;
 const FILES = SONG.files;

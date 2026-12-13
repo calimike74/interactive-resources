@@ -20,6 +20,7 @@ import {
     midiHz, noteName, fmtHz, fmtMs, fmtRate, posToLog, logToPos, resDb, nodeQ, envOctaves, lfoSwing, lfoOn, adsrAt, octaveSaid, lfoValue, widthAt, pwmOn, isSquare, sourcesShort, harmonicsSaid, noiseLevel,
     spectrum, waveShape, timeline, filterCurve, logFreqs, posOfHz, hzOfPos, readings, verdict, judgeAll,
 } from '@/lib/bench/synth-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Synth bench (1.3), ninth bench to the Bench Standard and the 2D
 // treatment of Inside the Synthesiser (the 31 Aug 2026 estate verdict: a
@@ -41,7 +42,7 @@ import {
 // no recordings. What the stage draws is what the graph runs: the same
 // series, the same biquad, the same four straight lines on the envelope.
 
-const CODE = '1.3 Synthesis';
+const CODE = topicLabel('synthesis'); // the topic's one name, lib/naming.json
 const TITLE = 'Synth bench';
 const FILES = {};
 const ORIENTS = {

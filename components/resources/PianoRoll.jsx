@@ -19,6 +19,7 @@ import {
     placed, placedTime, selectedNote, verdict, readings, velocityTable, mapFaults, smallestValue, feelWord,
     bendAt, bendSemitones, noteName, toBinary, fmtPos, fmtBeat, velWord, bits8, hex2, noteOnBytes, bendBytes, bendUnsigned, eventList, otherMessages, barOf, snapTo,
 } from '@/lib/bench/midi-model';
+import { topicLabel } from '@/lib/naming';
 
 // The drum-map task belongs to a held paper: its reading stays out until it is released.
 const mapHeld = isTextHeld('midi', 'map');
@@ -37,7 +38,7 @@ const mapHeld = isTextHeld('midi', 'map');
 // velocity sensitive filtering"): the one place the standard admits an
 // oscillator, and the bench declares it (synthesis).
 
-const CODE = '1.5 Sequencing';
+const CODE = topicLabel('midi'); // the topic's one name, lib/naming.json
 const TITLE = 'Piano Roll';
 const AUDIO = '/bench-audio/midi';
 const FILES = Object.fromEntries(KIT_IDS.flatMap((kit) => SOUND_IDS.map((id) => [`${kit}-${id}`, `${AUDIO}/${kit}-${id}.mp3`])));

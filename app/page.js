@@ -12,7 +12,7 @@ import s from './explore-home.module.css';
 
 export const metadata = {
     title: { absolute: 'Explore: benches you play | Music Tech Studio' },
-    description: 'Benches for the Edexcel A level in Music Technology: machines drawn on screen that you play, every control making a sound.',
+    description: 'Benches for the Edexcel A level in Music Technology: machines drawn on screen that you play, every control making a sound. Every bench is free to use.',
     alternates: { canonical: '/' },
 };
 
@@ -52,7 +52,7 @@ function Topic({ topic }) {
             <div>
                 <div className={s.topicHead}>
                     <h3 className={s.topicName}><a href={`/topic/${topic.id}`}>{topic.name}</a></h3>
-                    <span className={s.spec}>{topic.specRef}</span>
+                    {topic.specRef ? <span className={s.spec}>{topic.specRef}</span> : null}
                 </div>
                 {chapter ? (
                     <p className={s.read}><a href={chapter}>Read the chapters</a> first, free.</p>
@@ -88,7 +88,7 @@ export default function ExploreHome() {
                         <p className={s.lede}>
                             {toolCount} benches on {withTools.length} topics of the Edexcel A level. A bench is the machine
                             drawn the way the paper draws it, and you play it: every control makes a sound, and the drawing
-                            moves with it.
+                            moves with it. Every bench is free to use.
                         </p>
                         <CommandPalette />
                     </div>
@@ -129,7 +129,7 @@ export default function ExploreHome() {
                                 {without.map((t) => (
                                     <li key={t.id}>
                                         <a href={chapterUrl(t.id) || `/topic/${t.id}`}>
-                                            {t.name} <span className={s.spec}>{t.specRef}</span>
+                                            {t.name}{t.specRef ? <> <span className={s.spec}>{t.specRef}</span></> : null}
                                         </a>
                                     </li>
                                 ))}
@@ -140,7 +140,7 @@ export default function ExploreHome() {
 
                 <div className={s.also}>
                     <section aria-labelledby="rooms-h">
-                        <h2 id="rooms-h" className={`${s.display} ${s.alsoHead}`}>More rooms</h2>
+                        <h2 id="rooms-h" className={`${s.display} ${s.alsoHead}`}>Reading and maps</h2>
                         <ul className={s.alsoList}>
                             {ROOMS.map((r) => (
                                 <li key={r.name}>

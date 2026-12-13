@@ -25,6 +25,7 @@ import {
     contourShape, maskShape, combShape, decayShape, delayFromComb, rt60FromDecay,
     paperBoxes, machineBoxes, stageOf,
 } from '@/lib/bench/acoustics-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Acoustics bench (2.1): the eleventh bench, built 12 Sep 2026 to
 // BENCH-STANDARD.md, replacing the 2024 page "Acoustics & Psychoacoustics"
@@ -50,7 +51,7 @@ const FILES = {
     vocal: `${AUDIO}/vocal.mp3`,
 };
 
-const CODE = '2.1 Acoustics';
+const CODE = topicLabel('acoustics'); // the topic's one name, lib/naming.json
 const TITLE = 'Acoustics bench';
 
 // Law 24: each of these must read whole at 1280 with the live readout at its

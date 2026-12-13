@@ -22,6 +22,7 @@ import {
     wetGain, dryGain, dryPan, wetPan, predelaySec, boxGrade,
     tailShape, timeFromShape, predelayFromShape, pathBoxes, machineLanes, stageOf,
 } from '@/lib/bench/reverb-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Reverb bench (1.12) : the tenth bench, built 2 Sep 2026 to
 // BENCH-STANDARD.md. lib/bench/reverb-model.js makes the impulse response;
@@ -41,7 +42,7 @@ const FILES = {
     snare: `${AUDIO}/snare.mp3`,
 };
 
-const CODE = '1.12 Reverb';
+const CODE = topicLabel('reverb'); // the topic's one name, lib/naming.json
 const TITLE = 'Reverb bench';
 const ORIENTS = {
     core: 'The dry mark at zero, the gap, the first reflections, then the tail falling to the named floor.',

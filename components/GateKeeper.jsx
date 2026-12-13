@@ -243,7 +243,7 @@ function PasscodePanel({ title, onUnlocked }) {
                             lineHeight: typography.lineHeight.relaxed,
                         }}
                     >
-                        A pupil with your own student link? Open it once on this computer, then
+                        Got your own student link? Open it once on this computer, then
                         come back to this page: it opens by itself.
                     </p>
                 </div>
