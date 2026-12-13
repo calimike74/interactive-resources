@@ -12,7 +12,7 @@ const exam = read('app/exam/[topicId]/ExamModeClient.js');
 const gate = read('app/revise/[topicId]/AuthGate.js');
 
 test('the lock carries the price and the four ways on', () => {
-    assert.match(lock, /price: '£39 a year for a student\. £199 a year for a whole school\.'/);
+    assert.match(lock, /price: '£39 a year for a student\. £199 for a whole school, for a year from the day you pay\.'/);
     assert.match(lock, /join: 'https:\/\/member\.musictechstudio\.co\.uk\/\?start'/);
     assert.match(lock, /schools: 'https:\/\/musictechstudio\.co\.uk\/for-schools'/);
     assert.match(lock, /freeLesson: 'https:\/\/musictechstudio\.co\.uk\/lessons\/gate-threshold'/);

@@ -23,6 +23,9 @@ export function generateStaticParams() {
     return getAllTopicIds().map(id => ({ topicId: id }));
 }
 
+// "Delay's home", "Acoustics' home": the first line under the title (step 5, option B).
+const possessive = (name) => (name.endsWith('s') ? `${name}'` : `${name}'s`);
+
 function toolsFor(topic) {
     return topic.resourceIds
         .filter(id => resourceExists(id))
@@ -69,8 +72,7 @@ export default async function TopicPage({ params }) {
                         <h1 className={`${h.display} ${s.title}`}>{topic.name}</h1>
                         {chapter ? (
                             <p className={s.home}>
-                                Lessons, chapters and revision for {topic.name} are on{' '}
-                                <a href={chapter}>its topic page</a>.
+                                <a href={chapter}>{possessive(topic.name)} home</a>: its lessons, chapters and revision.
                             </p>
                         ) : null}
                         <p className={s.lede}>{topic.description}</p>
