@@ -12,6 +12,12 @@ import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
 import h from '../../explore-home.module.css';
 import s from './topic.module.css';
 
+// Explore's own practice and exam sets, checked 13 Dec 2026 against the member Revise
+// questions (gemini-jobs/explore-vs-revise-questions, reviewed): on twelve topics the member
+// set covers them or Explore's set has faults, so the topic page stops linking them. These two
+// test things the member set does not yet (MIDI messages; detection, lookahead, crest factor).
+const KEEP_PRACTICE = new Set(['dynamics', 'midi']);
+
 export function generateStaticParams() {
     return getAllTopicIds().map(id => ({ topicId: id }));
 }
@@ -47,7 +53,7 @@ export default async function TopicPage({ params }) {
     const tools = toolsFor(topic);
     const chapter = chapterUrl(topic.id);
     const walkthrough = hasLearnContent(topic.id);
-    const quiz = hasReviseContent(topic.id);
+    const quiz = hasReviseContent(topic.id) && KEEP_PRACTICE.has(topic.id);
     const nearest = topic.nearestLiveTopicId ? getTopic(topic.nearestLiveTopicId) : null;
 
     return (
