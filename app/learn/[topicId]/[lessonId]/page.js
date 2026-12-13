@@ -39,7 +39,7 @@ export default async function LearnLessonPage({ params }) {
         : null;
 
     const outro = next
-        ? { nextHref: `/learn/${topicId}/${next.id}`, nextLabel: `Chapter ${next.chapterNumber ?? index + 2}: ${next.title}` }
+        ? { nextHref: `/learn/${topicId}/${next.id}`, nextLabel: `Part ${next.chapterNumber ?? index + 2}: ${next.title}` }
         : {
             exploreHref: outroResource ? `/${outroResource.id}` : `/topic/${topicId}#explore`,
             exploreLabel: outroResource ? outroResource.title : 'the interactive tools',

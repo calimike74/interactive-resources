@@ -529,7 +529,7 @@ function QuizHeader({ topic, t, studentName, onSignOut }) {
                         textTransform: 'uppercase',
                         color: ED.inkFade,
                     }}>
-                        Topic {withComponentPrefix(topic.specRef)}
+                        {topic.specRef ? `Topic ${withComponentPrefix(topic.specRef)}` : topic.name}
                     </span>
                 </div>
             </div>

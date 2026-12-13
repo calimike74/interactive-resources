@@ -17,6 +17,7 @@ import {
     setTempo, setSwing, setCutoff, setRes, setDecay, setLevel, setRecord,
     counts, cellText, stepSends, sweepCutoffAt, verdict, readings, patternTag,
 } from '@/lib/bench/seq-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Sequence bench (1.5), the eleventh bench to the Bench Standard and the
 // topic's second: the Piano Roll is the MIDI file the paper hands over; this
@@ -34,7 +35,7 @@ import {
 // the Piano Roll's precedent; `synthesis` is declared on the frame. The
 // drums are the Piano Roll's electronic kit, read from its folder.
 
-const CODE = '1.5 Sequencing';
+const CODE = topicLabel('midi'); // the topic's one name, lib/naming.json
 const TITLE = 'Sequence bench';
 const AUDIO = '/bench-audio/midi';
 const FILES = { kick: `${AUDIO}/electronic-kick.mp3`, snare: `${AUDIO}/electronic-snare.mp3`, hat: `${AUDIO}/electronic-chat.mp3` };

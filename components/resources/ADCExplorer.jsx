@@ -14,6 +14,7 @@ import {
     picture, readings, binaryWord, rateIndex, rateFromPeriod, fmtKhz, fmtHzKhz, fmtLevels,
     applyPreset, setSource, setRateIndex, setRate, setBits, setFilter, setDither, setVolume, nyquist, levels,
 } from '@/lib/bench/adc-model';
+import { topicLabel } from '@/lib/naming';
 
 // The ADC Explorer (2.4), rebuilt 28 Sep 2026 to the Bench Standard from a
 // stacked reading page (two tabs, a slider, definition cards to copy). The
@@ -31,7 +32,7 @@ import {
 // stage draws at it. Every source is a real recording, the song first
 // (Mike, 28 Sep 2026: the test tone went).
 
-const CODE = '2.4 Digital and Analogue';
+const CODE = topicLabel('digital-analogue'); // the topic's one name, lib/naming.json
 const TITLE = 'ADC Explorer';
 const FILES = Object.fromEntries(SOURCE_IDS.map((id) => [id, SOURCES[id].file]));
 const ORIENTS = {
