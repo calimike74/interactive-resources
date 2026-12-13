@@ -61,7 +61,7 @@ const LV_FAR = -28; // ear-weighted dB at the back line (quieter parts)
 const LV_NEAR = 2; // ear-weighted dB at the front line (louder parts, near the listener)
 const ORIENTS = {
     core: 'Sideways is pan, nearer you is louder, a halo is reverb. Drag any dot to mix.',
-    alevel: "Drag any dot to place it. Below, every part's live spectrum shows masking.",
+    alevel: "Drag a dot: sideways is pan, nearer you is louder as you hear it. Below, each part's spectrum: shaded is masking.",
     extension: 'Stereo picture above; below, each file, its trim, your fader and what you hear.',
 };
 const MONO_OPTIONS = [{ id: 'stereo', label: 'Stereo' }, { id: 'mono', label: 'Mono' }];
@@ -459,22 +459,13 @@ export default function BalanceDesk({ back }) {
                 const yRaw = yFar + t * depthPx;
                 return { id, idx, muted, lv, send: st.send[id], xRaw, yRaw, x: xRaw, y: yRaw };
             });
-            const order = [...dots].sort((a, b) => (b.yRaw - a.yRaw) || (a.idx - b.idx));
-            for (let i = 0; i < order.length; i += 1) {
-                const d2 = order[i];
-                if (d2.id === dragId) continue;
-                let near = 0;
-                for (let j = 0; j < i; j += 1) {
-                    if (Math.hypot(order[j].x - d2.x, order[j].y - d2.y) < 30) near += 1;
-                }
-                if (near > 0) {
-                    const sign = near % 2 === 1 ? -1 : 1;
-                    const step = Math.ceil(near / 2);
-                    d2.x = clamp(d2.x + sign * step * 28, minX, maxX);
-                }
-            }
-            const minSep = 30;
-            for (let iter = 0; iter < 32; iter += 1) {
+            // Every dot sits at its true pan and level (cold walk, 13 Dec: nudging dots
+            // sideways drew Drums left and Synth right at pan C, read as a pan fault).
+            // Only dots on top of each other are spread, by at most MAX px, less than
+            // one pan step, so all five stay visible and grabbable.
+            const MAX = 8;
+            const minSep = 2 * r + 2;
+            for (let iter = 0; iter < 24; iter += 1) {
                 let moved = false;
                 for (let i = 0; i < dots.length; i += 1) {
                     for (let j = i + 1; j < dots.length; j += 1) {
@@ -484,23 +475,18 @@ export default function BalanceDesk({ back }) {
                         let dy = b.y - a.y;
                         let dist = Math.hypot(dx, dy);
                         if (dist >= minSep) continue;
-                        moved = true;
-                        if (dist < 0.001) { dx = i % 2 ? -1 : 1; dy = 0; dist = 1; }
-                        const overlap = minSep - dist;
+                        if (dist < 0.001) { const ang = (j * 2.4) % (Math.PI * 2); dx = Math.cos(ang); dy = Math.sin(ang); dist = 1; }
+                        const push = (minSep - dist) / 2;
                         const ux = dx / dist;
                         const uy = dy / dist;
-                        // prefer horizontal nudge so front-to-back level order stays clear
-                        const hx = Math.abs(ux) < 0.6 ? (dx >= 0 ? 1 : -1) : ux;
-                        const hy = Math.abs(ux) < 0.6 ? uy * 0.25 : uy * 0.45;
-                        const norm = Math.hypot(hx, hy) || 1;
-                        const px = (hx / norm) * overlap;
-                        const py = (hy / norm) * overlap;
-                        const wa = a.id === dragId ? 0 : b.id === dragId ? 1 : 0.5;
-                        const wb = b.id === dragId ? 0 : a.id === dragId ? 1 : 0.5;
-                        a.x = clamp(a.x - px * wa, minX, maxX);
-                        a.y = clamp(a.y - py * wa, yFar, yNear);
-                        b.x = clamp(b.x + px * wb, minX, maxX);
-                        b.y = clamp(b.y + py * wb, yFar, yNear);
+                        const wa = a.id === dragId ? 0 : 1;
+                        const wb = b.id === dragId ? 0 : 1;
+                        const ax = clamp(a.x - ux * push * wa, a.xRaw - MAX, a.xRaw + MAX);
+                        const ay = clamp(a.y - uy * push * wa, a.yRaw - MAX, a.yRaw + MAX);
+                        const bx = clamp(b.x + ux * push * wb, b.xRaw - MAX, b.xRaw + MAX);
+                        const by = clamp(b.y + uy * push * wb, b.yRaw - MAX, b.yRaw + MAX);
+                        if (ax !== a.x || ay !== a.y || bx !== b.x || by !== b.y) moved = true;
+                        a.x = ax; a.y = ay; b.x = bx; b.y = by;
                     }
                 }
                 if (!moved) break;
