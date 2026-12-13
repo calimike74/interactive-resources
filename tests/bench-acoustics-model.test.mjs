@@ -9,7 +9,7 @@ import {
     ABSORB, ABSORB_IDS, BAND_IDS, TONE_IDS, STATION_IDS, PLACE_IDS,
     PRESETS, presetsFor, applyPreset, DEFAULT_STATE, baseState,
     setDelay, setReflect, setRt60, setAbsorb, setProof, setMasker, setPlace, setTone, setListen, setStation,
-    judgeSection, judgeAll, verdict, readings, sectionsOf, TASKS, REPORTS,
+    judgeSection, judgeAll, verdict, readings, sectionsOf, TASKS,
     combShape, decayShape, contourShape, maskShape, delayFromComb, rt60FromDecay,
     paperBoxes, machineBoxes, stageOf, fmtSec, fmtHz, fmtMs,
     DELAY_MIN, DELAY_MAX, RT60_MIN, RT60_MAX, REFLECT_MIN, REFLECT_MAX,
@@ -296,15 +296,15 @@ test('a control room aims for 0.2 to 0.4 s: short is the target, and only next t
 });
 
 
-test('the judge faults only what a scheme or a report faults, and keeps its evidence (never rendered) with its year', () => {
+test('the judge faults only what a scheme or a report faults, and keeps a tag for its evidence (never rendered, no quote shipped)', () => {
     const st = (over) => ({ ...DEFAULT_STATE, ...over });
     // the trap: soundproofing is the one thing that is always wrong here
     assert.equal(judgeSection(st({ proof: true }), 'walls').grade, 'poor');
-    assert.match(judgeSection(st({ proof: true }), 'walls').cite, /2022 AS report/);
+    assert.equal(judgeSection(st({ proof: true }), 'walls').cite, 'proof2022');
     // a dead room is a fault the report names, in the other direction: "completely acoustically dead", next to
     // nothing coming back, which is not a control room's short decay
     assert.equal(judgeSection(st({ rt60: 0.1, absorb: 'treated' }), 'tail').grade, 'poor');
-    assert.match(judgeSection(st({ rt60: 0.1, absorb: 'treated' }), 'tail').cite, /uncomfortable environment/);
+    assert.equal(judgeSection(st({ rt60: 0.1, absorb: 'treated' }), 'tail').cite, 'dead2022');
     // a treated room is not a fault
     assert.equal(judgeSection(st({ rt60: 0.6, absorb: 'treated', proof: false }), 'walls').grade, 'good');
     // a masker above the target is the one masking setting that cannot work
@@ -317,12 +317,9 @@ test('the judge faults only what a scheme or a report faults, and keeps its evid
             assert.ok(['good', 'partly', 'poor'].includes(g.grade));
             noDash(g.why);
             noDash(g.cite);
-            if (g.cite) assert.match(g.cite, /\b(2018|2019|2020|2021|2022|2023|2024|2025|2026)\b/, `a citation with no year: ${g.cite}`);
+            // a cite is a short tag naming the line in the vault's evidence file, never the quote itself
+            if (g.cite) assert.match(g.cite, /^[a-z][A-Za-z0-9]*$/, `a cite that is not a tag: ${g.cite}`);
         }
-    }
-    for (const r of Object.values(REPORTS)) {
-        noDash(r);
-        assert.match(r, /\b(2018|2019|2020|2021|2022|2023|2024|2025|2026)\b/, `a report line with no year: ${r}`);
     }
     // judgeAll only judges what is on screen
     assert.deepEqual(Object.keys(judgeAll(st({ station: 'loudness' }))), ['tone', 'listen']);

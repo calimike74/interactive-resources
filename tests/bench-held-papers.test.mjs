@@ -132,3 +132,18 @@ test('no preset or task string quotes a mark scheme, counts marks or names a yea
         }
     }
 });
+
+// The served code carries no dated report or scheme line either, even where
+// the page never shows it: the bundles are public (13 Dec 2026). The lines
+// live in the vault's evidence file; the code keeps a short tag.
+test('no bench file ships a dated report, scheme or paper line', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const dir = new URL('../lib/bench/', import.meta.url);
+    const RX = /\b(19|20)\d\d (AS |A |C3 |C4 )?(report|scheme|paper)\b|examiner report/i;
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) {
+        readFileSync(new URL(f, dir), 'utf8').split('\n').forEach((line, i) => {
+            if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+            assert.ok(!RX.test(line), `${f}:${i + 1}: ${line.trim().slice(0, 120)}`);
+        });
+    }
+});

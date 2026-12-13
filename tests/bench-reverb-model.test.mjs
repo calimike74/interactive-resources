@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     TYPE_IDS, TYPES, impulse, impulseEnergy, envelopeDbAt, earlyTaps, impulseLength, GATE_HOLD, GATE_CLOSE, TYPE_GAIN,
-    PRESETS, ALL_PRESETS, presetsFor, applyPreset, DEFAULT_STATE, judgeAll, judgeSection, verdict, readings, REPORTS, SECTION_IDS,
+    PRESETS, ALL_PRESETS, presetsFor, applyPreset, DEFAULT_STATE, judgeAll, judgeSection, verdict, readings, SECTION_IDS,
     setTime, setWet, setStereo, setRouting, setType, setPredelay, setDry, wetPan, dryPan, dampedTime, boxGrade, schemePoints,
 } from '../lib/bench/reverb-model.js';
 
@@ -82,7 +82,6 @@ test('Core presets are the six types, each suiting its part in every section; th
     assert.equal(DEFAULT_STATE.presetId, 'hall');
     assert.equal(DEFAULT_STATE.time, 2.6);
     for (const p of ALL_PRESETS) noDash(p.blurb);
-    for (const r of Object.values(REPORTS)) noDash(r);
 });
 
 test('each paper task lands as directed, and each scheme point breaks the way the reports describe', () => {
@@ -110,23 +109,23 @@ test('each paper task lands as directed, and each scheme point breaks the way th
 test('the Judge patches fail where the reports say, and the offered fix repairs each one', () => {
     const wet = applyPreset(DEFAULT_STATE, 'judgeWet');
     assert.equal(judgeSection(wet, 'mix').grade, 'poor');
-    assert.match(judgeSection(wet, 'mix').cite, /2018 AS report/);
+    assert.equal(judgeSection(wet, 'mix').cite, 'swamped');
     assert.equal(judgeSection(setWet(wet, 25), 'mix').grade, 'good');
     assert.equal(verdict(wet).key, 'poor-mix');
     const ins = applyPreset(DEFAULT_STATE, 'judgeInsert');
     assert.equal(judgeSection(ins, 'routing').grade, 'poor');
-    assert.match(judgeSection(ins, 'routing').cite, /2023 AS report/);
+    assert.equal(judgeSection(ins, 'routing').cite, 'insert');
     assert.equal(judgeSection(setRouting(ins, 'send'), 'routing').grade, 'good');
     assert.equal(wetPan(ins), -1);
     assert.equal(dryPan(ins), -1);
     assert.equal(wetPan(setRouting(ins, 'send')), 0);
     const mono = applyPreset(DEFAULT_STATE, 'judgeMono');
     assert.equal(judgeSection(mono, 'routing').grade, 'poor');
-    assert.match(judgeSection(mono, 'routing').cite, /award 0 if reverb is mono/);
+    assert.equal(judgeSection(mono, 'routing').cite, 'mono');
     assert.equal(judgeSection(setStereo(mono, 'stereo'), 'routing').grade, 'good');
     assert.equal(judgeSection(setDry(DEFAULT_STATE, 0), 'mix').grade, 'partly');
     assert.equal(judgeSection(applyPreset(DEFAULT_STATE, 'room'), 'time').grade, 'good');
-    assert.match(judgeSection(applyPreset(DEFAULT_STATE, 'room'), 'time').cite, /small room reverbs/);
+    assert.equal(judgeSection(applyPreset(DEFAULT_STATE, 'room'), 'time').cite, 'smallRoom');
     assert.equal(judgeSection(setTime(DEFAULT_STATE, 5), 'time').grade, 'partly');
     assert.equal(judgeSection(setTime(DEFAULT_STATE, 7), 'time').grade, 'poor');
     assert.equal(judgeSection(applyPreset(DEFAULT_STATE, 'a2020'), 'mix').grade, 'good');

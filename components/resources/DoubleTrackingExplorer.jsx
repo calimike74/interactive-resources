@@ -320,10 +320,10 @@ const MistakeSection = ({ onComplete }) => {
                             fontStyle: 'italic',
                             color: '#fca5a5'
                         }}>
-                            "Merely copying vocal to another track just adds level - doesn't sound like separate vocal."
+                            "Copy the vocal onto a second track and play both."
                         </blockquote>
                         <p style={{ margin: '0', color: '#c9cdd4', fontSize: '0.9rem', lineHeight: '1.6' }}>
-                            This is the error that <strong style={{ color: '#f8f9fa' }}>costs the most marks</strong> on double tracking.
+                            Two identical copies just make the vocal louder: nothing between them differs, so it <strong style={{ color: '#f8f9fa' }}>never sounds like two singers</strong>. This answer scores nothing.
                         </p>
                     </div>
                 </div>
@@ -1130,9 +1130,9 @@ const Quiz = () => {
             {/* Exam Technique Notes */}
             <CopyableNote title="A* Exam Answer - Double Tracking" color="#DCC892" variant="exam">
                 <strong>QUESTION: "How would you create a double-tracked vocal effect?"</strong><br/><br/>
-                <strong>ZERO-MARKS ANSWER:</strong><br/>
+                <strong>AN ANSWER THAT WON'T SCORE:</strong><br/>
                 "Copy the vocal track and layer them together."<br/><br/>
-                <strong>A* ANSWER:</strong><br/>
+                <strong>A STRONG ANSWER:</strong><br/>
                 "True double tracking involves recording a second vocal take, capturing the natural timing and pitch variations that occur between performances. Alternatively, ADT (Automatic Double Tracking) can simulate this effect by processing a single take with a short delay (10-40ms) and subtle pitch modulation (+/-5-20 cents). The small timing and pitch differences create a thickened, wider sound without obvious echo artefacts. Simply copying the track would only increase level, as identical waveforms combine constructively without creating the characteristic 'two voices' effect."
             </CopyableNote>
         </div>
