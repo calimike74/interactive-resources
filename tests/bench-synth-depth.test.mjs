@@ -38,18 +38,18 @@ test('Core names what is heard, in the mixer\'s words, and says what to try', ()
     assert.match(hearingLine(withLfo), /vibrato at 5\.0 Hz/);
 });
 
-test('A-level judges a past task in the scheme\'s own points, with no paper cited, AO3 then AO4, and says what is missing', () => {
+test('A-level judges a practice task in plain listen-for points, with no paper cited, AO3 then AO4, and says what is missing', () => {
     const s = applyPreset(DEFAULT_STATE, 'as2023');
     const segs = judge({ state: s, last: 'preset' });
     assert.equal(segs.length, 2);
     assert.equal(segs[0].ao, 3);
     assert.equal(segs[1].ao, 4);
-    assert.match(segs[1].text, /^As directed: "Square wave \(1\)/);
+    assert.match(segs[1].text, /^That fits the brief\. Listen for: two square wave oscillators/);
     assert.doesNotMatch(segs[1].text, /\b20\d\d\b|Q\d|report|candidates/);
     const up = setOctave(s, 1);
     const notYet = judge({ state: up, last: 'octave' });
     assert.match(notYet[1].text, /^Not yet: an octave too high/);
-    assert.match(notYet[1].text, /the example's octave/);
+    assert.match(notYet[1].text, /Check both the detune and the octave by ear/);
     assert.doesNotMatch(notYet[1].text, /\b20\d\d\b|Q\d|report|candidates/);
     segs.concat(notYet).forEach((sg) => noDash(sg.text));
 });

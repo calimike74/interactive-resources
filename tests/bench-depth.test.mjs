@@ -13,7 +13,7 @@ test('every level says what it does', () => {
     for (const id of ['core', 'alevel', 'extension']) assert.ok(DEPTH_LINES[id].length > 40, id);
 });
 
-test('the 2023 paper preset is the paper: a quaver at 120 BPM, feedback high, behind the dry, two sides, on the vocal', () => {
+test('the practice preset sets a quaver at 120 BPM, feedback high, behind the dry, two sides, on the vocal', () => {
     assert.equal(paper.bpm, 120);
     assert.equal(Math.round(delayTimeSec(paper) * 1000), 250);
     assert.equal(paper.feedback, 80);
@@ -21,7 +21,7 @@ test('the 2023 paper preset is the paper: a quaver at 120 BPM, feedback high, be
     assert.equal(paper.stereo, 'pingpong');
     assert.equal(paper.source, 'vocal');
     assert.ok(derive(paper).hz > 3000 && derive(paper).hz < 4000, 'high cut near 3.5 kHz');
-    assert.ok(PRESETS.some((p) => p.id === 'paper2023' && p.name === 'Past task'));
+    assert.ok(PRESETS.some((p) => p.id === 'paper2023' && p.name === 'Practice task'));
 });
 
 test('a delay time has a zone: fused, slapback, echo', () => {

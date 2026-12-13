@@ -349,7 +349,7 @@ export default function SquaredPaper({ back }) {
 
             </header>
 
-            <main className={styles.sheet} aria-label="The question paper">
+            <main className={styles.sheet} aria-label="The practice sheet">
                 <div className={styles.sheetHead}>
                     <span><b>{where}</b></span>
                 </div>

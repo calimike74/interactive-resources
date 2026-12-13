@@ -105,18 +105,18 @@ const STATUS_HUES = (rgb) => {
 const BENCHES = {
     'delay-effects': {
         shapes: true,
-        presets: { first: 'Rhythmic 1/8', second: 'Slapback', judge: 'Past task' },
+        presets: { first: 'Rhythmic 1/8', second: 'Slapback', judge: 'Practice task' },
         judgeLands: { selector: '[aria-label="Tempo"]', attr: 'aria-valuenow', value: '120', says: 'sets 120 BPM' },
     },
     'dynamics-bench': {
         threshold: true,
-        presets: { first: 'Vocal level', second: 'Limiter', judge: 'Past task: vocal' },
+        presets: { first: 'Vocal level', second: 'Limiter', judge: 'Task: vocal' },
         judgeLands: { selector: '[aria-label="Ratio"]', attr: 'aria-valuetext', value: '20:1', says: 'sets 20:1' },
         stages: { core: 'lane', alevel: 'graph', extension: 'machine' },
     },
     'edit-bench': {
         cut: true,
-        presets: { first: 'Repair fade', second: 'Linear, long', judge: 'Past task: a click' },
+        presets: { first: 'Repair fade', second: 'Linear, long', judge: 'Task: a click' },
         judgeLands: { selector: '[aria-label="Cut"]', attr: 'aria-valuenow', value: '1000', says: 'sets the cut at 1.000 s' },
         stages: { core: 'join', alevel: 'drawing', extension: 'machine' },
     },
@@ -142,20 +142,20 @@ const BENCHES = {
     },
     'synth-bench': {
         cutoffDot: true,
-        presets: { first: 'Past task: bass', second: 'Past task: keys', judge: 'Judge: a bass' },
+        presets: { first: 'Task: bass', second: 'Task: keys', judge: 'Judge: a bass' },
         judgeLands: { selector: '[aria-label="Attack"]', attr: 'aria-valuetext', value: '600 ms', says: 'loads a pad envelope on the bass: a 600 ms attack (Attack = 600 ms)' },
         stages: { core: 'scope', alevel: 'sections', extension: 'machine' },
     },
     'acoustics-bench': {
         notch: true,
         captions: { stations: ['Loudness', 'Masking', 'The Room'], two: 'The Room' },
-        presets: { first: 'Past task: two mics', second: 'Past task: panels', judge: 'Judge: soundproofing' },
+        presets: { first: 'Task: two mics', second: 'Task: panels', judge: 'Judge: soundproofing' },
         judgeLands: { selector: '[aria-label="Stage"] canvas', attr: 'data-verdict', value: 'soundproofing', says: 'loads the soundproofing trap: bare walls with soundproofing asked for (data-verdict = soundproofing)' },
         stages: { core: 'ear', alevel: 'paper', extension: 'machine' },
     },
     'reverb-bench': {
         tailHandle: { preset: 'Hall' },
-        presets: { first: 'Past task: vocal', second: 'Past task: gate', judge: 'Judge: swamped' },
+        presets: { first: 'Task: vocal', second: 'Task: gate', judge: 'Judge: swamped' },
         judgeLands: { selector: '[aria-label="Wet"]', attr: 'aria-valuetext', value: '70 %', says: 'loads the classic fault, a hall at 70 % wet (Wet = 70 %)' },
         stages: { core: 'tail', alevel: 'path', extension: 'machine' },
     },

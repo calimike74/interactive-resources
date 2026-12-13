@@ -17,20 +17,20 @@ test('every preset judges in two segments, AO3 then AO4, short enough for the ba
     }
 });
 
-test('the faulty presets say so and cite no paper; fixed, they say as directed', () => {
+test('the faulty presets say so and cite no paper; fixed, they say on target', () => {
     const wrong = applyPreset(DEFAULT_STATE, 'wrong', ALL_PRESETS);
     assert.match(judge({ state: wrong, last: 'preset' })[1].text, /^Not yet/);
     assert.doesNotMatch(judge({ state: wrong, last: 'preset' })[1].text, /\b(19|20)\d\d\b/);
     for (const p of ALL_PRESETS) for (const seg of judge({ state: applyPreset(DEFAULT_STATE, p.id, ALL_PRESETS), last: 'preset' })) assert.doesNotMatch(seg.text, /\b(19|20)\d\d\b|examiner|candidates|Q\d+\(/i, p.id);
     let fixed = wrong;
     for (const note of DRUM_NOTES) fixed = assign(fixed, note, GM_MAP[note]);
-    assert.match(judge({ state: fixed, last: 'sound' })[1].text, /^As directed/);
+    assert.match(judge({ state: fixed, last: 'sound' })[1].text, /^On target\./);
     const bend = applyPreset(DEFAULT_STATE, 'bend');
-    assert.match(judge({ state: bend, last: 'preset' })[1].text, /^Not as directed/);
+    assert.match(judge({ state: bend, last: 'preset' })[1].text, /^Not there yet\./);
     assert.match(judge({ state: bend, last: 'preset' })[0].text, /a tone/);
-    assert.match(judge({ state: setRange(bend, 12), last: 'range' })[1].text, /^As directed/);
+    assert.match(judge({ state: setRange(bend, 12), last: 'range' })[1].text, /^On target\./);
     const roll = setStrength(setGrid(applyPreset(DEFAULT_STATE, 'roll'), '16'), 100);
-    assert.match(judge({ state: roll, last: 'grid' })[1].text, /^Not as directed: the most appropriate value is 1\/32/);
+    assert.match(judge({ state: roll, last: 'grid' })[1].text, /^Off target\. Say: the best quantise value is 1\/32/);
     const trip = setGrid(applyPreset(DEFAULT_STATE, 'triplets'), '16');
     assert.match(judge({ state: trip, last: 'grid' })[0].text, /pushed onto sixteenths/);
 });
@@ -46,7 +46,7 @@ test('the drawn bar is judged as it fills', () => {
     assert.match(judge({ state: draw, last: 'preset' })[0].text, /bar 2 is empty/);
     let s = draw;
     for (const n of referenceOf(draw).notes.bass.filter((x) => x.t >= 4 && x.t < 8)) s = addNote(s, n.t, n.note).state;
-    assert.match(judge({ state: s, last: 'note' })[1].text, /^As directed/);
+    assert.match(judge({ state: s, last: 'note' })[1].text, /^On target:/);
     const partial = addNote(draw, 4, 33).state;
     assert.match(judge({ state: partial, last: 'note' })[1].text, /^Not yet/);
 });

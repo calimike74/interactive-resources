@@ -14,10 +14,10 @@ test('every preset judges in two segments, AO3 then AO4, short enough for the ba
     }
 });
 
-test('the fault presets say "Not as directed" and cite no paper', () => {
+test('the fault presets say "Off target" and cite no paper', () => {
     for (const id of ['late', 'backwards', 'slow', 'short']) {
         const segs = judge({ state: applyPreset(DEFAULT_STATE, id), last: 'preset' });
-        assert.match(segs[1].text, /^Not as directed/);
+        assert.match(segs[1].text, /^Off target:/);
     }
     for (const p of PRESETS) {
         for (const seg of judge({ state: applyPreset(DEFAULT_STATE, p.id), last: 'preset' })) assert.doesNotMatch(seg.text, /\b(19|20)\d\d\b|examiner|candidates|Q\d+\(/i, p.id);
@@ -29,9 +29,9 @@ test('an edited lane is judged from its checks, a free lane is described', () =>
     const st = movePoint(applyPreset(DEFAULT_STATE, 'pan'), 1, 4, 0.3);
     const segs = judge({ state: st, last: 'point' });
     assert.match(segs[0].text, /not hard left/);
-    assert.match(segs[1].text, /^Not as directed/);
+    assert.match(segs[1].text, /^Not quite there yet\./);
     const free = judge({ state: setTarget(st, 'send'), last: 'target' });
-    assert.match(free[1].text, /No stem set/);
+    assert.match(free[1].text, /No task active/);
 });
 
 test('the Core line names the part and the shape, and the flat lane is called out', () => {

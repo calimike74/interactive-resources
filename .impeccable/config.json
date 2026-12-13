@@ -9,8 +9,8 @@
         "files": [
           "**/TopicCard.jsx"
         ],
-        "reason": "CSS-triangle arrow tail (transparent borders), not a card stripe. Known benign; ignore not yet honoured — upstream case bug pbakaus/impeccable#296",
-        "createdAt": "2026-06-24T15:25:32.407Z"
+        "createdAt": "2026-06-24T15:25:32.407Z",
+        "reason": "CSS-triangle arrow tail (transparent borders), not a card stripe. Known benign; ignore not yet honoured — upstream case bug pbakaus/impeccable#296"
       },
       {
         "rule": "side-tab",
@@ -18,8 +18,17 @@
         "files": [
           "**/TopicCard.jsx"
         ],
-        "reason": "CSS-triangle arrow tail (transparent borders), not a card stripe. Known benign; ignore not yet honoured — upstream case bug pbakaus/impeccable#296",
-        "createdAt": "2026-06-24T15:25:32.445Z"
+        "createdAt": "2026-06-24T15:25:32.445Z",
+        "reason": "CSS-triangle arrow tail (transparent borders), not a card stripe. Known benign; ignore not yet honoured — upstream case bug pbakaus/impeccable#296"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "**/bench/bench.module.css"
+        ],
+        "createdAt": "2026-12-13T10:30:05.235Z",
+        "reason": "Claude, 13 Dec 2026: line 1185 .slideShape::after is a 4px CSS-triangle caret (transparent left/right borders) on a button with border-radius 0; not a card stripe or side bar. Same case as the TopicCard arrow ignore"
       }
     ]
   }

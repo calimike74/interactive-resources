@@ -190,7 +190,7 @@ export default function ReverbByEar({ back }) {
                 </div>
 
                 <p className={styles.lede}>
-                    A past question: a pop vocal, with its reverb set out in a table: Type, Reverb time (s), Wet level %. Tune your ear on the ladders first. Then do five blind rounds, and I will show you which way you lean.
+                    Listen to a pop vocal and fill in the reverb table: Type, Reverb time (s), Wet level %. Tune your ear on the ladders first. Then do five blind rounds, and we will see which way you lean.
                 </p>
 
                 <div className={styles.grid}>
@@ -265,7 +265,7 @@ export default function ReverbByEar({ back }) {
                                     <span role="columnheader" />
                                     <span role="columnheader" className={bench.eyebrow}>Your answer</span>
                                     {isRevealed ? <span role="columnheader" className={bench.eyebrow}>The answer</span> : null}
-                                    {isRevealed ? <span role="columnheader" className={bench.eyebrow}>Mark</span> : null}
+                                    {isRevealed ? <span role="columnheader" className={bench.eyebrow}>Score</span> : null}
                                 </div>
 
                                 <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
@@ -365,7 +365,7 @@ export default function ReverbByEar({ back }) {
                             <p className={styles.thumb}><span className={bench.eyebrow}>Rule of thumb</span>{RULE_OF_THUMB}</p>
                             <table className={styles.recap}>
                                 <thead>
-                                    <tr><th>Round</th><th>The answer</th><th>Yours</th><th>Marks</th></tr>
+                                    <tr><th>Round</th><th>The answer</th><th>Yours</th><th>Score</th></tr>
                                 </thead>
                                 <tbody>
                                     {rounds.map((r, i) => {

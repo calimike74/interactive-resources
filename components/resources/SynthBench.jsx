@@ -47,7 +47,7 @@ const TITLE = 'Synth bench';
 const FILES = {};
 const ORIENTS = {
     core: 'The wave leaving the synth and its harmonics, the filter drawn over them in gold. Drag the dot; play the keys.',
-    alevel: 'The synth as sections in signal order, the way the paper draws it, each judged for the part it plays.',
+    alevel: 'The synth as sections in signal order, each judged for the part it plays.',
     extension: 'One note in time: the envelope asks, the amplifier and the cutoff obey, the LFO drawn to scale, too slow to hear.',
 };
 const PART_GAIN = { bass: 1, pad: 0.6, lead: 0.85, keys: 0.62 }; // the sources' own gains are SOURCE_GAIN in the model, measured (scripts/measure-synth.mjs)
@@ -663,7 +663,7 @@ export default function SynthBench({ back }) {
                 const sec = sectionOfLast(lastRef.current);
                 const job = PARTS[s0.part].job;
                 g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left';
-                g2.fillText(`The paper's drawing: a synthesiser as sections, in signal order, judged for ${job}`, padL, top + 6);
+                g2.fillText(`Signal flow: a synthesiser as sections, in signal order, judged for ${job}`, padL, top + 6);
                 const areaTop = top + 18; const areaBot = bottom - 4;
                 const H = areaBot - areaTop;
                 const gapX = 46; const gapY = short ? 14 : 20;
@@ -813,7 +813,7 @@ export default function SynthBench({ back }) {
             if (s0.vca === 'gate') segs.push('VCA gate');
             if (lfoOn(s0)) segs.push(`LFO to ${LFO_TARGETS[s0.lfoTarget].label.toLowerCase()}${pwmOn(s0) ? ' + PW' : ''}`); else if (pwmOn(s0)) segs.push('LFO → PW');
             segs.push(heldRef.current ? 'raw' : s0.presetId ? PRESETS.find((p) => p.id === s0.presetId)?.name.toLowerCase() : 'your patch');
-            if (d !== 'core' && vdd.ok != null) segs.push(vdd.ok ? 'as directed' : 'not as directed');
+            if (d !== 'core' && vdd.ok != null) segs.push(vdd.ok ? 'on target' : 'not yet');
             g2.fillStyle = col.goldBright; g2.font = mono; g2.textAlign = 'left';
             if (frameRef.current % 20 === 0 && legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
             frameRef.current += 1;
@@ -908,14 +908,14 @@ export default function SynthBench({ back }) {
             render: () => (
                 <>
                     <h2>Synthesis, in the spec&apos;s words</h2>
-                    <p>The spec asks how synthesis is used to create sounds: selecting and mixing sine, triangle, pulse, square and saw waveforms; low-pass and high-pass filters with a cutoff and a resonance; envelopes with an attack, decay, sustain and release; a low frequency oscillator; envelopes and LFOs mapped to the filter cutoff and the pitch; oscillator octave and tuning; monophonic and polyphonic; portamento. This bench is that list as a panel like the ones the papers draw: a 1982-style monophonic synthesiser, cut into LFO, VCO, source mixer, VCF, VCA and ENV. Name each section for what it is, not only by its label.</p>
+                    <p>We build sounds by selecting and mixing sine, triangle, pulse, square and saw waveforms; shaping them with low-pass and high-pass filters with cutoff and resonance; controlling them with ADSR envelopes and a low frequency oscillator mapped to filter cutoff or pitch; and choosing oscillator octave, tuning, monophonic or polyphonic voicing and portamento. This bench lays those controls out on a classic 1980s-style analogue synth panel, split into LFO, VCO, source mixer, VCF, VCA and ENV. Name each section for what it is, not only by its label.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>VCO</dt><dd>The voltage-controlled oscillator, the sound source: a repeating wave at a chosen pitch. This panel&apos;s VCO gives a pulse and a second wave (saw, triangle or sine) at once, mixed below. A second VCO a few cents from the first beats against it, which is detune.</dd>
-                        <dt>Source mixer</dt><dd>What goes into the filter, each at its own level: the pulse, the second wave (its slider&apos;s name is the switch: Saw, Tri, Sine), a square sub-oscillator an octave or two down, and white noise. The spec&apos;s &quot;selecting and mixing&quot; is this row of sliders.</dd>
+                        <dt>Source mixer</dt><dd>What goes into the filter, each at its own level: the pulse, the second wave (its slider&apos;s name is the switch: Saw, Tri, Sine), a square sub-oscillator an octave or two down, and white noise. This row of sliders is where we select and mix the raw sound sources.</dd>
                         <dt>Waveform</dt><dd>Saw: every harmonic at 1/n, the brightest, the usual start for subtractive synthesis. Square: odd harmonics at 1/n, hollow. Pulse: a square whose high and low halves are unequal; as the width narrows the even harmonics come in and it thins. Triangle: odd harmonics falling fast at 1/n², soft. Sine: the fundamental alone, nothing for a filter to remove. Noise: every frequency at once, no harmonics and no pitch. The Oscilloscope bench (2.5) draws the four plain shapes against time.</dd>
                         <dt>Pulse width and PWM</dt><dd>Width is how much of each cycle the pulse is high: 50 % is a square. Pulse-width modulation is the LFO moving that width, so the harmonics shift and the sound moves, like a chorus without one. A pulse under PWM is easy to mistake for a plain square wave: watch the width move.</dd>
-                        <dt>Range</dt><dd>The VCO&apos;s octave, in organ feet: 8&apos; the part&apos;s own, 16&apos; an octave down, 4&apos; an octave up. Matching the example&apos;s octave is a mark of its own, so check it by ear.</dd>
+                        <dt>Range</dt><dd>The VCO&apos;s octave, in organ feet: 8&apos; the part&apos;s own, 16&apos; an octave down, 4&apos; an octave up. Always check the octave by ear so the part sits in the right register.</dd>
                         <dt>Filter</dt><dd>Removes harmonics. Low-pass keeps what is below the cutoff (darker); high-pass keeps what is above (thinner); band-pass keeps a band (nasal). Subtractive synthesis is the filter doing the subtracting.</dd>
                         <dt>Cutoff</dt><dd>Where the filter takes hold: the frequency already 3 dB down. Sweeping it is the classic synthesiser movement. A 2-pole filter falls 12 dB an octave beyond it; this bench&apos;s filter is 2-pole.</dd>
                         <dt>Resonance</dt><dd>A peak at the cutoff. Low: a gentle emphasis. High: a ringing, whistling quality; at the top, the filter sings a note of its own.</dd>
@@ -923,9 +923,9 @@ export default function SynthBench({ back }) {
                         <dt>VCA: Env or Gate</dt><dd>The voltage-controlled amplifier. On Env the envelope sets its gain. On Gate the key does: full while it is down, off when it lifts, the envelope disabled. Not a noise gate, which cuts out background noise.</dd>
                         <dt>LFO</dt><dd>A low frequency oscillator: a wave below the range of hearing, used to move something. On the pitch it makes vibrato; on the level, tremolo; on the cutoff, a wobble or a sweep. Rate is its speed, depth how far it moves the target. It is a control signal, never heard as a note.</dd>
                         <dt>Mono, poly, portamento</dt><dd>Monophonic plays one note at a time, the usual for bass and lead; polyphonic plays chords, which pads and keyboard parts need. Portamento, or glide, slides the pitch from one note to the next.</dd>
-                        <dt>Coarse and fine tuning</dt><dd>Fine tuning is cents, the detune between a pair. Coarse tuning is semitones: Osc 2 set to Fifth sits seven semitones above Osc 1, and Sub an octave below. Octave is the range the papers mark.</dd>
+                        <dt>Coarse and fine tuning</dt><dd>Fine tuning is in cents, used to detune a pair of oscillators. Coarse tuning is in semitones: Osc 2 set to Fifth sits seven semitones above Osc 1, and Sub sits an octave below.</dd>
                         <dt>Arpeggiator</dt><dd>Steps through a held chord&apos;s notes in turn instead of sounding them together. The Arp chip in the More row does it to the pad and the keyboard part, in sixteenths, lowest note first.</dd>
-                        <dt>Pitch bend range</dt><dd>How far the bend wheel moves the pitch at full travel, in semitones: past tasks have used 4, 7 and 12. This bench has no wheel; the Piano Roll bench (1.5) has it, and its bass is this patch.</dd>
+                        <dt>Pitch bend range</dt><dd>How far the bend wheel moves the pitch at full travel, in semitones, commonly set to 2, 4, 7 or 12. This bench has no wheel; the Piano Roll bench (1.5) has it, and its bass uses this patch.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
@@ -941,14 +941,14 @@ export default function SynthBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Why a control signal</dt><dd>Inside an analogue synthesiser an audio signal and a control voltage are the same kind of thing: a voltage. What makes one a sound and the other a modulation is only where it is plugged in. The LFO&apos;s output goes to a parameter, not to the speakers.</dd>
                         <dt>Envelope to pitch</dt><dd>The spec also maps an envelope to the pitch: a sweep that starts high and falls on every note, the classic synth tom. This bench routes its envelope to the amplifier and the cutoff only; the LFO reaches the pitch. A pitch envelope is the one routing here that is written, not played.</dd>
                         <dt>Why the filter is a biquad</dt><dd>The curve on the stage is computed from the same equations the browser&apos;s filter node runs, so what is drawn is what is heard. Resonance is written to the node in decibels for a low-pass and high-pass, and as Q for a band-pass, which is how Web Audio takes it.</dd>
                         <dt>Two saws make a pulse</dt><dd>A saw minus a copy of itself delayed by part of a cycle is a pulse of that width, and moving the delay moves the width. That is how this bench makes its pulse and its PWM, from two band-limited saws, so the bars on the stage are the harmonics it plays. It is also why two saws detuned a whisker apart move like a chorus: their sum is a pulse whose width sweeps by itself.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters, the vault&apos;s oscillator, filter and envelope notes, and the past papers and mark schemes.</p>
+                    <p className={styles.source}>Built to accompany the Synthesis Learn chapters and the oscillator, filter and envelope notes.</p>
                 </>
             ),
         },
@@ -958,20 +958,20 @@ export default function SynthBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>Press <b>Past task: bass</b> and Play: the bass runs on two detuned squares through a low-pass. Pull <b>Detune</b> to zero and the two waves collapse into one; push it past 30 and detune becomes out of tune. Drag the gold dot left and the harmonics disappear from the top down. Set <b>PW by</b> to LFO and watch the WAVE screen breathe: that is pulse-width modulation, and it is easy to mistake for a plain square wave. Press <b>hold: raw</b> and you hear what the filter and the envelope were taking away. Then switch to A-level and read the sections: that is the evaluate answer, section by section in signal order.</p>
-                    <h3>What the marks are for</h3>
-                    <p>A past task, the bass: &quot;Square wave (1); Detune added, suitable amount (1); Correct filter setting (1); Correct octave (both oscillators) (1)&quot;. Check the detune and the octave by ear: they are two of the four marks.</p>
-                    <p>A past task, the keyboard: &quot;Two sawtooth oscillators&quot;; &quot;Both in same octave and transposed to correct octave (1)&quot;; &quot;Slight detune applied (1)&quot;; &quot;LPF matches example / equal or duller (1)&quot;.</p>
-                    <p>A past task, the lead: &quot;Monophonic without note overlaps (1)&quot;; &quot;Subtle portamento (1)&quot;; &quot;A=soft, D=max, S=max, R=short&quot;; &quot;Muted sound from low cut off frequency ... resonance isn&apos;t a feature&quot;; &quot;LFO giving subtle Fc wobble&quot;.</p>
-                    <p>Past tasks, the fills: &quot;A=0, D=max, S=max, R=enough release so that the drop in octave is heard&quot;. Listen for the release: it is very short, and a long tail left from a preset no longer matches.</p>
-                    <p>The 20-mark evaluate question, a synth bass on a 1982 monophonic synthesiser: write under a heading for each synth section. Say what LFO, VCO, VCA and VCF stand for, not only the labels. A fast attack and release is the first thing to say about a bass. The LFO is a control signal, not something you hear; when it moves the pulse width, say so. The sub-oscillator adds weight beneath. Name the filter as a low-pass, not a boost or a cut, and say what the resonance does to the sound, not only what it is.</p>
-                    <p className={styles.source}>The sections here are judged from what past mark schemes ask for.</p>
+                    <p>Press <b>Task: bass</b> and Play: the bass runs on two detuned squares through a low-pass. Pull <b>Detune</b> to zero and the two waves collapse into one; push it past 30 and detune becomes out of tune. Drag the gold dot left and the harmonics disappear from the top down. Set <b>PW by</b> to LFO and watch the WAVE screen breathe: that is pulse-width modulation, and it is easy to mistake for a plain square wave. Press <b>hold: raw</b> and you hear what the filter and the envelope were taking away. Then switch to A-level and read the sections: that is the evaluate answer, section by section in signal order.</p>
+                    <h3>What to listen for in each task</h3>
+                    <p><b>Task: bass:</b> listen for two square wave oscillators, a slight detune to thicken the sound, a low-pass filter taming the top end, and both oscillators in the right octave. Always check the detune and octave by ear.</p>
+                    <p><b>Task: keys:</b> listen for two sawtooth oscillators in the same octave at the right pitch, a slight detune between them, and a low-pass filter keeping the top end controlled.</p>
+                    <p><b>Task: lead:</b> listen for monophonic voicing with no overlapping notes, subtle glide between pitches, a soft attack with full sustain and short release, a muted low-pass cutoff with little resonance, and an LFO gently moving the filter cutoff.</p>
+                    <p><b>Fills:</b> listen for an instant attack, full sustain and a short release you can still hear cleanly. A long tail left over from another patch will blur the next phrase.</p>
+                    <p>For a long evaluate answer on a synth bass: write under a heading for each synth section. Say what LFO, VCO, VCA and VCF stand for, not only the labels. A fast attack and release is the first thing to say about a bass. The LFO is a control signal, not something you hear; when it moves the pulse width, say so. The sub-oscillator adds weight beneath. Name the filter as a low-pass, not a boost or a cut, and say what the resonance does to the sound, not only what it is.</p>
+                    <p className={styles.source}>Each section here is judged on how its settings shape the sound for the part.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Past task: bass</b>, then push Range to 4&apos;. Say why the scheme&apos;s fourth mark has gone before the line tells you.</li>
+                        <li>Press <b>Task: bass</b>, then push Range to 4&apos;. Say what went wrong with the register before the line tells you.</li>
                         <li>On the same patch set <b>PW by</b> to LFO and watch the WAVE screen. Say why calling this &quot;a square wave&quot; misses what is happening.</li>
                         <li>Press <b>Judge: a bass</b>, switch to A-level, and touch each box in signal order. Write one sentence per box: the setting, then its impact, then whether that suits a bass.</li>
-                        <li>Press <b>Past task: lead</b>, switch to Extension, and count the LFO&apos;s cycles in one note. Then say what you would hear if the LFO were &quot;audible&quot;, and why you do not.</li>
+                        <li>Press <b>Task: lead</b>, switch to Extension, and count the LFO&apos;s cycles in one note. Then say what you would hear if the LFO were &quot;audible&quot;, and why you do not.</li>
                         <li>Press <b>Fills</b>, turn Release to 10 ms, and listen for the tail that is now missing. Then turn it to 2 s and hear the fills pile up.</li>
                         {isTextHeld('synth', 'judgePad') ? null : <li>Press <b>Judge: a pad</b> and fix it: the VCA to Env, Poly in the More row, then Attack past 500 ms, then Release past 1 s. Watch the section verdicts change one at a time, and say why the VCA&apos;s gate is not a noise gate.</li>}
                         <li>Push Env in the VCF to 60 % on the bass and say what that routing does to each note.</li>
@@ -979,12 +979,12 @@ export default function SynthBench({ back }) {
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="Figure 1 shows a monophonic synthesiser from 1982. Evaluate the suitability of the settings to produce a synth bass. (20 marks)"
+                        prompt="Evaluate how suitable these analogue synthesiser settings are for producing a synth bass part."
                         answer="Take it section by section under subheadings. VCO: name the wave, its pulse width and the range, say what harmonics that gives the filter, and whether the pitch sits where a bass sits. SOURCE MIXER: the sub-oscillator is a square an octave down, weight beneath the bass. VCF: name it as a low-pass (not a boost or cut), give the cutoff's effect on the harmonics and say what the resonance does to the sound. VCA: Env or Gate, and what each does to the note. ENV: fast attack and release suit a bass; say what a slow attack would do to the line. LFO: it is a control signal at a low rate, moving something; say what it moves (here the pulse width) and whether that suits a bass. Every point is AO3 for the name and the setting, AO4 for the impact and the judgement."
                     />
                     <ExamCallout
-                        prompt="Create a synth bass sound that is similar to the example. Use two square wave oscillators. Ensure the detuning matches, the filter setting matches, and the octave matches. (4 marks)"
-                        answer="Two squares, a few cents apart (not zero, not tens of cents), a low-pass with its cutoff in the middle of the harmonics, and both oscillators in the example's octave. Check the detune and the octave by ear: they are two of the four marks."
+                        prompt="Build a synth bass patch from two detuned square wave oscillators. Match the octave, detune and low-pass filter to sit firmly in the bass register."
+                        answer="Two squares, a few cents apart (not zero, not tens of cents), a low-pass with its cutoff in the middle of the harmonics, and both oscillators in the bass octave. Always check the detune and the octave by ear."
                     />
                 </>
             ),
@@ -1018,7 +1018,7 @@ export default function SynthBench({ back }) {
                     <a className={styles.conn} href={topicHref('sequencing')}>
                         <i>1.5 Sequencing</i>
                         <b>The bass on the roll</b>
-                        <span>The Piano Roll&apos;s bass plays on a square wave with a velocity-sensitive filter, the papers&apos; own patch. This bench is that patch opened up.</span>
+                        <span>The Piano Roll&apos;s bass plays on a square wave with a velocity-sensitive filter. This bench is that patch opened up.</span>
                     </a>
                 </>
             ),
@@ -1070,7 +1070,7 @@ export default function SynthBench({ back }) {
     const subOctOptions = SUB_OCT_IDS.map((id) => ({ id, label: SUB_OCTS[id].label, title: `the sub-oscillator ${SUB_OCTS[id].said}` }));
     const vcaOptions = VCA_IDS.map((id) => ({ id, label: VCAS[id].label, title: VCAS[id].said }));
     const arpOptions = ARP_IDS.map((id) => ({ id, label: ARPS[id].label, title: ARPS[id].said }));
-    const verdictWord = vd.key === 'free' ? 'no stem' : vd.ok == null ? (vd.poor?.length ? 'a fault' : vd.partly?.length ? 'partly' : 'suits') : vd.ok ? 'as directed' : 'not yet';
+    const verdictWord = vd.key === 'free' ? 'no task' : vd.ok == null ? (vd.poor?.length ? 'a fault' : vd.partly?.length ? 'partly' : 'suits') : vd.ok ? 'on target' : 'not yet';
     const lfoValue2 = lfoOn(state) || pwmOn(state) ? fmtRate(state.lfoRate) : 'off';
     const lfoMeaning = `${pwmOn(state) ? (rd.lfoShort === 'off' ? 'PW' : `${rd.lfoShort} + PW`) : rd.lfoShort}, a control signal`;
 
@@ -1112,7 +1112,7 @@ export default function SynthBench({ back }) {
                 <div className={styles.secHead}><span className={styles.eyebrow}>VCO</span><span className={styles.value}>{rd.note}, {fmtHz(rd.hz)}</span></div>
                 <div className={styles.slideRow}>
                     <Slide name="Range" shown={RANGE_WORD[state.octave]}>
-                        <Fader slim label="Range" value={state.octave} min={-1} max={1} step={1} format={(o) => `${RANGE_WORD[o]}, ${octaveSaid(o)}`} colour="var(--gen-3)" pixels={60} onChange={edit(setOctave, 'octave')} title="The octave, in the paper's feet: 8' is the part's own octave, 16' an octave down, 4' up" />
+                        <Fader slim label="Range" value={state.octave} min={-1} max={1} step={1} format={(o) => `${RANGE_WORD[o]}, ${octaveSaid(o)}`} colour="var(--gen-3)" pixels={60} onChange={edit(setOctave, 'octave')} title="The octave, in organ feet: 8' is the part's own octave, 16' an octave down, 4' up" />
                     </Slide>
                     <Slide name="Detune" shown={`${state.detune} ct`} off={state.osc2 !== 'pair'}>
                         <Fader slim label="Detune" value={state.detune} min={DETUNE_MIN} max={DETUNE_MAX} step={1} format={(c) => `${c} ct`} colour="var(--gen-3)" pixels={92} disabled={state.osc2 !== 'pair'} onChange={edit(setDetune, 'detune')} title="How far apart the two VCOs are, in cents; Osc 2 must be a Pair (the More row)" />
@@ -1126,7 +1126,7 @@ export default function SynthBench({ back }) {
                     </div>
                 </div>
                 <div className={styles.meaning}>{octaveSaid(state.octave)}{pwmOn(state) ? ', PWM' : state.pulse > 0 && state.width < 45 ? ', a narrow pulse' : ''}</div>
-                <Why>One oscillator, the paper&apos;s VCO. Range is its octave in organ feet, 8&apos; the part&apos;s own, a setting the marks check. Detune spreads a second VCO a few cents from this one; past 30 it is out of tune. Width narrows the pulse from a square, and PW by LFO lets the LFO move it: pulse-width modulation, easy to mistake for a plain square.</Why>
+                <Why>The voltage-controlled oscillator (VCO). Range sets its octave in organ feet, with 8&apos; as the part&apos;s own register. Detune spreads a second VCO a few cents from this one; past 30 it sounds out of tune. Width narrows the pulse from a square, and PW by LFO lets the LFO move it: pulse-width modulation, easy to mistake for a plain square.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secSynth} ${styles.secMixer}`} data-teach={teach || undefined}>
@@ -1139,7 +1139,7 @@ export default function SynthBench({ back }) {
                     ))}
                 </div>
                 <div className={styles.meaning}>{rd.sources} into the filter</div>
-                <Why>What goes into the filter, mixed rather than chosen: the VCO&apos;s pulse and its second wave, a square sub-oscillator an octave or two down (the More row sets which), and white noise. The second wave&apos;s name is a switch: press it for Saw, Tri or Sine, the spec&apos;s &quot;selecting and mixing sine, triangle, pulse, square and saw&quot;. A saw has every harmonic, a square the odd ones, a narrow pulse the even ones too, a triangle faint odd ones, a sine one alone; noise is every frequency and no pitch. The sub adds weight beneath the part.</Why>
+                <Why>What goes into the filter, mixed rather than chosen: the VCO&apos;s pulse and its second wave, a square sub-oscillator an octave or two down (the More row sets which), and white noise. The second wave&apos;s name is a switch: press it for Saw, Tri or Sine so we can select and mix every main waveform. A saw has every harmonic, a square the odd ones, a narrow pulse the even ones too, a triangle faint odd ones, a sine one alone; noise is every frequency and no pitch. The sub adds weight beneath the part.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secSynth} ${styles.secVcf}`} data-teach={teach || undefined}>
@@ -1197,7 +1197,7 @@ export default function SynthBench({ back }) {
                     <div><b>{rd.brightness}</b><span>the filter</span></div>
                     <div><b>{rd.envelope}</b><span>the envelope</span></div>
                     {maths
-                        ? <div><b>{verdictWord}</b><span>the paper&apos;s check{ext ? <span className={styles.ext}>extension</span> : null}</span></div>
+                        ? <div><b>{verdictWord}</b><span>task check{ext ? <span className={styles.ext}>extension</span> : null}</span></div>
                         : <div><b>{held ? 'raw' : rd.lfoShort}</b><span>{held ? 'what is playing' : 'the LFO'}</span></div>}
                 </div>
                 <Legal />
@@ -1317,7 +1317,7 @@ export default function SynthBench({ back }) {
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
                             Play the bench
-                            <small>A synthesiser as the paper draws it, with sound. Headphones help.</small>
+                            <small>A classic subtractive synthesiser with live sound and visuals. Headphones help.</small>
                         </span>
                     </button>
                 </div>

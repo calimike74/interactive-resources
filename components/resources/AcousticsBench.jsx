@@ -63,17 +63,17 @@ const TITLE = 'Acoustics bench';
 const ORIENTS = {
     loudness: {
         core: 'What a tone measures and how loud it seems are two different things. This is the difference.',
-        alevel: 'Two marks the exam gives for the ear: the range it covers, and where it is sensitive.',
+        alevel: 'Two things to know about the ear: the range it covers, and where it is most sensitive.',
         extension: 'Every tone leaves this bench at one level. The only thing here that is not flat is the ear.',
     },
     masking: {
         core: 'One sound raising the level another one needs. Nothing is taken away, the bar is raised.',
-        alevel: 'A past task: noise buried under one kind of music and plainly audible under another.',
+        alevel: 'A practice task: noise buried under one kind of music and plainly audible under another.',
         extension: 'The tone is never taken away. What moves is the level it has to beat before the ear finds it.',
     },
     room: {
         core: 'A room adds an early copy that colours the sound, then a tail that runs on after it.',
-        alevel: 'A studio evaluation is worth sixteen marks, and half of it can be the room the mic is standing in.',
+        alevel: 'A studio evaluation is a long answer, and half of it can be the room the mic is standing in.',
         extension: 'The room is an answer the bench writes, then stamps on every sample of the stem.',
     },
 };
@@ -554,7 +554,7 @@ export default function AcousticsBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>Control names as they appear in Live 12 and Logic Pro 11 device panels. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Where the contours come from</dt><dd>ISO 226:2003 tabulates three values at each of 29 frequencies and gives one formula that turns them into a contour. This bench carries the table and runs the formula, which is why the curve at 1 kHz returns its own level exactly.</dd>
                         <dt>The Bark scale</dt><dd>Masking spread is not measured in hertz but in critical bands. Zwicker and Terhardt&apos;s 1980 formula turns a frequency into a band number, and the spread is a straight line in those units: 27 dB per band downward, and upward a slope that flattens as the masker gets louder.</dd>
@@ -570,26 +570,26 @@ export default function AcousticsBench({ back }) {
             label: 'Teacher',
             render: () => (
                 <>
-                    <h2>What the answers keep getting wrong</h2>
-                    <p>Acoustics is almost never asked by name. It is marked inside the long evaluation question, where the task says &quot;including the studio environment&quot;. The same mistakes turn up year after year. Read them, then set the fault on the bench and listen to it.</p>
-                    <h3>The word that loses the marks</h3>
-                    <p>Acoustic treatment is not soundproofing. Soundproofing is a vague term, but it means stopping sound passing through the building&apos;s structure. Studios do not always need it, except that the live room needs some isolation from the control room. Panels you can see in a photograph are treatment, not soundproofing, and an answer that calls them soundproofing earns nothing, because soundproofing cannot be seen in a picture.</p>
+                    <h2>Common mistakes to watch for</h2>
+                    <p>Acoustics often comes up inside a long studio evaluation rather than as a standalone question. A few mix-ups catch students out again and again. Read them, then set each fault on the bench and listen to it.</p>
+                    <h3>Acoustic treatment is not soundproofing</h3>
+                    <p>Soundproofing means stopping sound leaking in or out through the walls, floor or ceiling, such as isolating a live room from a control room. Acoustic treatment shapes how sound behaves inside the room. Panels on a wall in a photograph are treatment, not soundproofing, and calling them soundproofing describes the wrong job.</p>
                     <h3>What a treated wall actually reaches</h3>
-                    <p>Tiles or thin panels reduce the reflection of mid and high frequencies. They are not thick enough to reduce the low frequencies. A wall that is only partly covered leaves the room not completely dead. Too much treatment loses the room&apos;s character. And the other way round: a control room should not be completely dead, because that is an uncomfortable place for most people to work.</p>
-                    <h3>Where comb filtering earns its mark</h3>
-                    <p>The term is not asked for on its own. It earns credit as an explanation attached to something you can see. Two mics on one kit: the side mic is closer to the snare than the overhead, so there is a delay between the two mics, phase problems and comb filtering; the mics should be equidistant from the snare. A mic near a wall: destructive interference and comb filtering from the reflections. The mechanism on its own: a wave added to its own inversion gives silence, destructive interference, cancellation.</p>
+                    <p>Thin foam tiles and fabric panels absorb mid and high frequencies, leaving the low end ringing unless bass traps are added. Covering only part of the walls keeps some life in the space, whereas covering every surface strips away the room&apos;s natural character. Even a control room needs a short, controlled decay rather than total silence, which feels unnatural to mix in.</p>
+                    <h3>When to talk about comb filtering</h3>
+                    <p>Always tie comb filtering to what is happening in the room. If two microphones sit at different distances from the same drum, the sound reaches them at different times, so summing them causes phase cancellation and a hollow, combed tone; putting both mics the same distance away avoids this. A microphone placed too close to a hard wall picks up the direct sound plus an early reflection, causing the same cancellations. Whenever a wave meets an inverted copy of itself, the two cancel out.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Judge: soundproofing</b> and hold the compare button while it plays. Nothing moves. Say in one sentence what soundproofing would have changed, and where.</li>
-                        <li>Press <b>Past task: panels</b>, read the low and high numbers in the Hear panel, then press <b>Treated</b>. Name the thing that made the difference in the low end.</li>
-                        <li>Press <b>Past task: two mics</b> and drag Delay from 3 ms up past 25. Say where the colouration stops and a bounce starts, and why the ear changes its mind.</li>
+                        <li>Press <b>Judge: soundproofing</b> and keep <b>hold: direct</b> pressed while it plays. Nothing moves. Say in one sentence what soundproofing would have changed, and where.</li>
+                        <li>Press <b>Task: panels</b>, read the low and high numbers in the Hear panel, then press <b>Treated</b>. Name the thing that made the difference in the low end.</li>
+                        <li>Press <b>Task: two mics</b> and drag Delay from 3 ms up past 25. Say where the colouration stops and a bounce starts, and why the ear changes its mind.</li>
                         <li>On <b>Masking</b>, put the masker Above the target and take its level to the top. Then move it Below at the same level. That difference is the upward spread of masking.</li>
                         <li>On <b>Loudness</b>, press Quiet and then Loud on the 100 Hz tone without touching anything else. The output has not moved; the drawing has.</li>
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="A photograph shows fabric panels on the walls of a live room. An answer says the room has been soundproofed. Why does that score nothing?"
-                        answer="Soundproofing is the reduction of sound transmission through a structure. Panels on a wall are acoustic treatment: they absorb reflections inside the room to control reverberation and comb filtering. Soundproofing cannot be seen in a picture, so it cannot be credited."
+                        prompt="A photograph shows fabric panels on the walls of a live room. A student writes that the room has been soundproofed. Why is that wrong?"
+                        answer="Soundproofing stops sound travelling through walls, floors or ceilings between rooms, and you cannot tell how well a wall is built from a photo. Panels mounted on the surface are acoustic treatment: they absorb reflections inside the room to control reverb and comb filtering."
                     />
                     <ExamCallout
                         prompt="Two microphones are placed on one snare drum at different distances. What is the risk, and what are the two fixes?"
@@ -617,12 +617,12 @@ export default function AcousticsBench({ back }) {
                     <a className={styles.conn} href={topicHref('microphones')}>
                         <i>1.2 Microphones</i>
                         <b>Two mics on one source</b>
-                        <span>Where the comb on this bench comes from in a real session, and the two fixes that earn the marks.</span>
+                        <span>Where the comb on this bench comes from in a real session, and the two ways to fix it.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('monitor-speakers')}>
                         <i>2.2 Monitor Speakers</i>
                         <b>The room the monitors are in</b>
-                        <span>The control room question is this bench and the monitor question in one answer, and it is worth sixteen marks.</span>
+                        <span>Evaluating a control room brings this bench and monitor speakers together in one long answer.</span>
                     </a>
                 </>
             ),
@@ -884,7 +884,7 @@ export default function AcousticsBench({ back }) {
             </div>
             <div className={styles.moreItem}>
                 <span className={styles.eyebrow}>Task</span>
-                <span className={styles.value}>{state.task ? 'a past task' : 'none set'}</span>
+                <span className={styles.value}>{state.task ? 'a practice task' : 'none set'}</span>
             </div>
         </>
     ) : null;
@@ -1502,7 +1502,7 @@ function drawPaper(g, s, box, col, mono, monoSmall, grades, vdd) {
         g.fillStyle = vdd.ok ? col.one : col.gold;
         g.font = mono;
         g.textAlign = 'right';
-        g.fillText(vdd.ok ? 'as directed' : 'not yet', box.x1, box.y1 - 8);
+        g.fillText(vdd.ok ? 'on target' : 'not yet', box.x1, box.y1 - 8);
     }
 }
 

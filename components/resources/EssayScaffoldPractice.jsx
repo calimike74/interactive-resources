@@ -321,11 +321,11 @@ function UnderstandTab({ topic }) {
                     background: C.bgInner, border: `1px solid ${C.border}`,
                     borderRadius: 10, padding: 14, marginTop: 14,
                 }}>
-                    <div style={{ fontSize: 12, color: C.accent, fontWeight: 600, marginBottom: 4 }}>Examiner Tip</div>
+                    <div style={{ fontSize: 12, color: C.accent, fontWeight: 600, marginBottom: 4 }}>Tip</div>
                     <div style={{ fontSize: 12, color: C.textSecondary, lineHeight: 1.5 }}>
                         {hoveredPoint !== null
                             ? topic.points[hoveredPoint].tip
-                            : 'Hover over a scaffold point to see what the examiner is looking for.'}
+                            : 'Hover over a scaffold point to see what it needs.'}
                     </div>
                 </div>
             </div>
