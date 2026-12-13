@@ -46,6 +46,7 @@ import {
     HZ_MAX,
     unwrapPhase,
 } from '@/lib/bench/eq-model';
+import { topicLabel } from '@/lib/naming';
 
 // The EQ bench (1.11), second bench to the Bench Standard after the Delay
 // bench. One set of numbers makes the sound and the picture: lib/bench/
@@ -54,7 +55,7 @@ import {
 // Three jobs (lib/bench/eq-depth.js): Core shows, A-level judges the way
 // the paper does, Extension opens the machine.
 
-const CODE = '1.11 EQ';
+const CODE = topicLabel('eq'); // the topic's one name, lib/naming.json
 const TITLE = 'EQ bench';
 const ORIENT = 'The gold line is what the EQ does to every frequency; the green shape under it is the sound right now. Drag a band’s dot.';
 const BPM = 110;

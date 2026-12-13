@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
 
     const hasAnyContent = toolsFor(topic).length > 0 || hasLearnContent(topicId) || hasReviseContent(topicId);
     return {
-        title: `${topic.name} (${topic.specRef}): Explore`,
+        title: topic.specRef ? `${topic.name} (${topic.specRef}): Explore` : `${topic.name}: Explore`,
         description: topic.description,
         alternates: { canonical: `/topic/${topicId}` },
         // Placeholder topics have nothing to show yet: keep them out of search indexes
@@ -73,7 +73,7 @@ export default async function TopicPage({ params }) {
                 <div className={s.body}>
                     <section aria-labelledby="tools-h" className={s.main}>
                         <h2 id="tools-h" className={`${h.display} ${s.head}`}>
-                            {tools.length ? `${tools.length} ${tools.length === 1 ? 'tool' : 'tools'}` : 'No bench yet'}
+                            {tools.length ? `${tools.length} ${tools.length === 1 ? 'bench' : 'benches'}` : 'No bench yet'}
                         </h2>
                         {tools.length ? (
                             <ul className={s.tools}>
@@ -93,7 +93,7 @@ export default async function TopicPage({ params }) {
                             </ul>
                         ) : (
                             <p className={s.none}>
-                                The tools for this topic are still being built.
+                                The benches for this topic are still being built.
                                 {chapter ? <> The <a href={chapter}>chapters</a> are already free to read.</> : null}
                                 {nearest ? <> Meanwhile, try <a href={`/topic/${nearest.id}`}>{nearest.name}</a>.</> : null}
                             </p>

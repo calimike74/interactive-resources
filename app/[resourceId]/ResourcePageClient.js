@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { getResource, resourceExists } from '@/lib/resources';
-import { getTopicForResource, withComponentPrefix } from '@/lib/topics';
+import { getTopicForResource, withComponentPrefix, displayTopicLabel } from '@/lib/topics';
 import { theme, typography, borderRadius, spacing, transitions, glass } from '@/lib/theme';
 import { useStudioReturn } from '@/lib/studio-return';
 import ExaminerHintBadge from '@/components/ui/ExaminerHintBadge';
@@ -170,6 +170,9 @@ export default function ResourcePageClient() {
 
     const resource = getResource(resourceId);
     const parentTopic = getTopicForResource(resourceId);
+    // The chip reads the topic's one name (lib/naming.json); "Exam skills" has no spec number, so no C4 either.
+    const topicLabel = displayTopicLabel(resource.topic);
+    const topicChip = topicLabel === resource.topic || /^\d/.test(topicLabel) ? withComponentPrefix(topicLabel) : topicLabel;
     const ResourceComponent = resourceComponents[resource.component];
     const hasRecap = Boolean(resource.learningObjectives?.length);
 
@@ -269,7 +272,7 @@ export default function ResourcePageClient() {
                                     border: '1px solid rgba(37, 99, 235, 0.2)',
                                 }}
                             >
-                                {withComponentPrefix(resource.topic)}
+                                {topicChip}
                             </span>
                             {parentTopic && (
                                 <ExaminerHintBadge

@@ -14,7 +14,7 @@ const NON_SPEC = new Set(NON_SPEC_TOPICS);
 
 test('every band resource\'s registry topic matches the band\'s own spec label', () => {
     for (const band of getAllTopicDefs()) {
-        const bandLabel = `${band.specRef} ${band.name}`;
+        const bandLabel = band.specTopic;
         // The 1.0 General Skills band is the deliberate shared UI home for
         // every cross-cutting, non-spec bucket (Exam Skills, Production
         // Analysis) — by design, not a mis-filing. Out of WO-02 scope, which
@@ -39,7 +39,7 @@ test('every band resource\'s registry topic matches the band\'s own spec label',
 // cross-listed), not simply left in whatever band it historically sat in.
 test('every resource is reachable from the band matching its own topic field', () => {
     const bandByLabel = new Map(
-        getAllTopicDefs().map((band) => [`${band.specRef} ${band.name}`, band])
+        getAllTopicDefs().map((band) => [band.specTopic, band])
     );
     for (const resource of getAllResources()) {
         const home = bandByLabel.get(resource.topic);
@@ -52,19 +52,21 @@ test('every resource is reachable from the band matching its own topic field', (
     }
 });
 
-test('no band displays a name that differs from lib/spec-topics.js', () => {
+// 13 Dec 2026: a band's KEY is its specTopic (an exact spec-topics.js label); what it displays
+// (specRef + name) comes from lib/naming.json and is checked in tests/naming.test.mjs.
+test('every band is filed under an exact spec-topics.js label', () => {
     for (const band of getAllTopicDefs()) {
-        const label = `${band.specRef} ${band.name}`;
+        const label = band.specTopic;
         assert.ok(
             isValidTopic(label),
-            `band "${band.id}" displays "${label}", which is not an exact spec-topics.js label — ` +
-            `derive the band's specRef/name from spec-topics.js, don't hand-type a marketing variant.`
+            `band "${band.id}" is filed under "${label}", which is not an exact spec-topics.js label — ` +
+            `use a spec-topics.js label as the key, don't hand-type a marketing variant.`
         );
     }
 });
 
 test('every C4 spec topic has a visible band (Mike\'s ruling 2026-08-12)', () => {
-    const labels = new Set(getAllTopicDefs().map((b) => `${b.specRef} ${b.name}`));
+    const labels = new Set(getAllTopicDefs().map((b) => b.specTopic));
     // 3.x (recording history / eras) is out of WO-02 scope — it ships as the
     // separate /recording-history playlist, not a topic band.
     const inScope = SPEC_TOPICS.filter((t) => !t.startsWith('3.'));
@@ -83,7 +85,8 @@ test('the invented "Recording & Production" band is gone', () => {
 test('the fake "1.1 Recording & Production" band is replaced by the real 1.1 Software and Hardware band', () => {
     const band = getAllTopicDefs().find((b) => b.specRef === '1.1');
     assert.ok(band, 'no band displays spec number 1.1');
-    assert.equal(band.name, 'Software and Hardware');
+    assert.equal(band.specTopic, '1.1 Software and Hardware');
+    assert.equal(band.name, 'Software and hardware');
 });
 
 test('stereo-panning is reachable under a 1.10 Stereo band', () => {

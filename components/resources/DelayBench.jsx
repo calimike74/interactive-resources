@@ -24,6 +24,7 @@ import {
     BPM_MAX,
     stageShape,
 } from '@/lib/bench/delay-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Delay bench (1.12) — the reference bench for BENCH-STANDARD.md.
 // One graph makes the sound and the picture: lib/bench/delay-model.js
@@ -85,7 +86,7 @@ const PATTERNS = {
 };
 const SOURCE_IDS = ['drums', 'electronic', 'vocal', 'stab'];
 
-const CODE = '1.12 Delay';
+const CODE = topicLabel('delay'); // the topic's one name, lib/naming.json
 const TITLE = 'Delay bench';
 const ORIENT = 'Each pale mark is a hit; the coloured ones to its right are its repeats, one colour per trip round the loop.';
 

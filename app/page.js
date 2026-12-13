@@ -52,7 +52,7 @@ function Topic({ topic }) {
             <div>
                 <div className={s.topicHead}>
                     <h3 className={s.topicName}><a href={`/topic/${topic.id}`}>{topic.name}</a></h3>
-                    <span className={s.spec}>{topic.specRef}</span>
+                    {topic.specRef ? <span className={s.spec}>{topic.specRef}</span> : null}
                 </div>
                 {chapter ? (
                     <p className={s.read}><a href={chapter}>Read the chapters</a> first, free.</p>
@@ -129,7 +129,7 @@ export default function ExploreHome() {
                                 {without.map((t) => (
                                     <li key={t.id}>
                                         <a href={chapterUrl(t.id) || `/topic/${t.id}`}>
-                                            {t.name} <span className={s.spec}>{t.specRef}</span>
+                                            {t.name}{t.specRef ? <> <span className={s.spec}>{t.specRef}</span></> : null}
                                         </a>
                                     </li>
                                 ))}
@@ -140,7 +140,7 @@ export default function ExploreHome() {
 
                 <div className={s.also}>
                     <section aria-labelledby="rooms-h">
-                        <h2 id="rooms-h" className={`${s.display} ${s.alsoHead}`}>More rooms</h2>
+                        <h2 id="rooms-h" className={`${s.display} ${s.alsoHead}`}>Reading and maps</h2>
                         <ul className={s.alsoList}>
                             {ROOMS.map((r) => (
                                 <li key={r.name}>
