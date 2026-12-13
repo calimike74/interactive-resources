@@ -24,6 +24,16 @@ export function generateStaticParams() {
 }
 
 // "Delay's home", "Acoustics' home": the first line under the title (step 5, option B).
+// 13 Dec 2026 (Mike, "Free them too"): four free benches for these topics are served from the
+// workshops address, not from here. They sit on the shelf beside this site's own benches.
+const WORKSHOPS = 'https://workshops.musictechstudio.co.uk';
+const WORKSHOP_BENCHES = {
+    modulation: [{ id: 'pedals', title: 'Modulation pedals', description: 'Tremolo, chorus, flanger and phaser on a guitar. Stomp a pedal, turn a knob and hear what the LFO does.' }],
+    'pitch-rhythm-correction': [{ id: 'tune-the-take', title: 'Tune the take', description: 'A real sung phrase to fix: pick the word, set the scale and the response time, then try the exam task.' }],
+    sampling: [{ id: 'sampling', title: 'From the record to the keys', description: 'Take a sample from a record, set it to the song tempo, and play it from the keys as a one-shot or as slices.' }],
+    levels: [{ id: 'record-level', title: 'Set the record level', description: 'Turn the gain until the peak sits under 0 dB without cutting flat, and watch the peak and RMS meters.' }],
+};
+
 const possessive = (name) => (name.endsWith('s') ? `${name}'` : `${name}'s`);
 
 function toolsFor(topic) {
@@ -55,6 +65,8 @@ export default async function TopicPage({ params }) {
     if (!topic) notFound();
 
     const tools = toolsFor(topic);
+    const extra = WORKSHOP_BENCHES[topic.id] || [];
+    const count = tools.length + extra.length;
     const chapter = chapterUrl(topic.id);
     const walkthrough = hasLearnContent(topic.id);
     const quiz = hasReviseContent(topic.id) && KEEP_PRACTICE.has(topic.id);
@@ -75,16 +87,15 @@ export default async function TopicPage({ params }) {
                                 <a href={chapter}>{possessive(topic.name)} home</a>: its lessons, chapters and revision.
                             </p>
                         ) : null}
-                        <p className={s.lede}>{topic.description}</p>
                     </div>
                 </header>
 
                 <div className={s.body}>
                     <section aria-labelledby="tools-h" className={s.main}>
                         <h2 id="tools-h" className={`${h.display} ${s.head}`}>
-                            {tools.length ? `${tools.length} ${tools.length === 1 ? 'bench' : 'benches'}` : 'No bench yet'}
+                            {count ? `${count} ${count === 1 ? 'bench' : 'benches'}` : 'No bench yet'}
                         </h2>
-                        {tools.length ? (
+                        {count ? (
                             <ul className={s.tools}>
                                 {tools.map(r => {
                                     return (
@@ -99,6 +110,16 @@ export default async function TopicPage({ params }) {
                                         </li>
                                     );
                                 })}
+                                {extra.map(r => (
+                                    <li key={r.id}>
+                                        <a href={`${WORKSHOPS}/${r.id}/`} className={s.tool}>
+                                            <span className={s.toolTop}>
+                                                <span className={s.toolName}>{r.title}</span>
+                                            </span>
+                                            <span className={s.toolDesc}>{r.description}</span>
+                                        </a>
+                                    </li>
+                                ))}
                             </ul>
                         ) : (
                             <p className={s.none}>
