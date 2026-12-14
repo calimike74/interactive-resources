@@ -26,7 +26,7 @@ const octaveHeld = isTextHeld('scope', 'octave');
 // octave as a halving of it, louder as height, the LFO as a wave slow
 // enough to count, the file as bytes a second. Three jobs
 // (lib/bench/scope-depth.js): Core shows the screen, A-level works the
-// paper's ladder beside it, Extension shows the samples and the file.
+// paper's ladder under it, Extension shows the samples and the file.
 // The bracket on the screen is the control (law 23): drag its end and the
 // wave stretches, and the note falls.
 //
@@ -39,7 +39,7 @@ const TITLE = 'Oscilloscope';
 const FILES = Object.fromEntries(SOURCE_IDS.filter((id) => SOURCES[id].kind === 'file').map((id) => [id, SOURCES[id].file]));
 const ORIENTS = {
     core: 'The sound against time in ms. Drag the bracket\'s end to stretch or squeeze the wave.',
-    alevel: 'Beside the screen, the calculation ladder: the period in ms and in s, the frequency and the pitch.',
+    alevel: 'Under the screen, the calculation ladder: the period in ms and in s, the frequency and the pitch. Drag the bracket\'s end and they all move.',
     extension: 'The trace as the samples a converter keeps, dots at the file\'s sample rate; beneath it the file as bytes a second.',
 };
 const OSC_GAIN = { sine: 0.35, triangle: 0.42, square: 0.25, sawtooth: 0.42 }; // measured 30 Aug: every waveform within a decibel of the recordings
@@ -224,18 +224,25 @@ export default function Oscilloscope({ back }) {
     const legendWRef = useRef(0);
     const frameRef = useRef(0);
     const readRef = useRef(null);
+    const noteRef = useRef(null);
+    const noteHRef = useRef(0);
     const rollRef = useRef([]);
     const stageOf = (d) => (d === 'core' ? 'scope' : d === 'alevel' ? 'paper' : 'digital');
-    const geom = (w, h2, d) => {
+    // extraH: the A-level readout's height past its first row (the task's lines, more rows on a phone)
+    // noteH: the caption's height; on a phone it wraps to three lines, so the screen starts under it
+    const geom = (w, h2, d, extraH = 0, noteH = 0) => {
         const short = h2 < 330;
-        const padL = 52; const padR = 16; const top = short ? 48 : 54; const bottom = h2 - (short ? 20 : 26);
-        const paperW = d === 'alevel' ? Math.round(Math.max(300, Math.min(420, w * 0.34))) : 0;
+        const narrow = w < 640;
+        const padL = narrow ? 30 : 52; const padR = narrow ? 10 : 16; const top = Math.max(short ? 48 : 54, narrow ? 12 + noteH + 26 : 0); const bottom = h2 - (short ? 20 : 26);
+        // A-level: the scope's own measurement readout under the screen, full width
+        const meterH = d === 'alevel' ? (short ? 30 : 34) + extraH : 0;
         const fileH = d === 'extension' ? (short ? 50 : 58) : 0;
-        const x1 = w - padR - paperW - (paperW ? 12 : 0);
+        const below = meterH ? meterH + 22 : fileH ? fileH + 22 : 0;
+        const x1 = w - padR;
         return {
-            w, h: h2, top, bottom, settingY: top - 10,
-            screen: { x0: padL, x1, top, bottom: bottom - fileH - (fileH ? 10 : 0) },
-            paper: paperW ? { x0: x1 + 12, x1: w - padR, top, bottom: bottom - fileH - (fileH ? 10 : 0) } : null,
+            w, h: h2, top, bottom, settingY: top - 10, narrow,
+            screen: { x0: padL, x1, top, bottom: bottom - below },
+            meter: meterH ? { x0: padL, x1, top: bottom - meterH, bottom } : null,
             file: fileH ? { x0: padL, x1: w - padR, top: bottom - fileH, bottom } : null,
         };
     };
@@ -285,7 +292,37 @@ export default function Oscilloscope({ back }) {
             }
             g2.setTransform(dpr, 0, 0, dpr, 0, 0);
             g2.clearRect(0, 0, w, hgt);
-            const g = geom(w, hgt, d);
+            // the A-level readout: the ladder's cells, and the task's stem above them when one is set
+            let meterSpec = null;
+            if (d === 'alevel') {
+                const narrowW = w < 640;
+                const hz0 = isHeld ? sourceHz(s) : rdd.hz;
+                const ms0 = periodMs(hz0);
+                const cells = [
+                    ['period', fmtMs(ms0)],
+                    ['in seconds', fmtS(ms0 / 1000)],
+                    ['f = 1 ÷ T', fmtHz(hz0)],
+                    ['pitch', `${rdd.noteWord}${!narrowW && Math.abs(rdd.note.cents) > 12 ? ` (${rdd.note.name} ${rdd.note.cents > 0 ? '+' : ''}${rdd.note.cents} cents)` : ''}`],
+                ];
+                if (s.octave !== 'as') cells.push(['octave', `${s.octave === 'up' ? '× 2' : '÷ 2'} on f, ${s.octave === 'up' ? '÷ 2' : '× 2'} on T`]);
+                if (s.lfo !== 'off') cells.push(['LFO', `${(60 / BPM / LFOS[s.lfo].perBeat).toFixed(2)} s, ${lfoHz(s.lfo)} Hz`]);
+                const stemLines = [];
+                if (s.task && TASKS[s.task]) {
+                    g2.font = monoSmall;
+                    const maxW = w - (narrowW ? 40 : 68) - 20;
+                    let lineTxt = '';
+                    for (const wd of `Task: ${TASKS[s.task].stem}`.split(' ')) {
+                        const t2 = lineTxt ? `${lineTxt} ${wd}` : wd;
+                        if (g2.measureText(t2).width > maxW && lineTxt) { stemLines.push(lineTxt); lineTxt = wd; } else lineTxt = t2;
+                    }
+                    if (lineTxt) stemLines.push(lineTxt);
+                }
+                const rows = narrowW ? Math.ceil(cells.length / 2) : 1;
+                const stemH = stemLines.length ? stemLines.length * 13 + 8 : 0;
+                meterSpec = { cells, stemLines, rows, stemH, extraH: stemH + (rows - 1) * 22 };
+            }
+            if (frameRef.current % 20 === 0 && noteRef.current) noteHRef.current = noteRef.current.getBoundingClientRect().height;
+            const g = geom(w, hgt, d, meterSpec ? meterSpec.extraH : 0, noteHRef.current);
             const S = g.screen;
             const W = S.x1 - S.x0;
             const H = S.bottom - S.top;
@@ -315,11 +352,13 @@ export default function Oscilloscope({ back }) {
                 g2.beginPath(); g2.moveTo(S.x0, y); g2.lineTo(S.x1, y); g2.stroke();
             }
             g2.strokeStyle = col.line; g2.strokeRect(S.x0 + 0.5, S.top + 0.5, W - 1, H - 1);
+            g2.fillStyle = pcol; g2.font = monoSmall; g2.textAlign = 'right';
+            g2.fillText(`CH1  ${tb.label}/div`, S.x1 - 8, S.bottom - 8);
             // the paper's axis labels
             g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'center';
             for (let i = 1; i <= DIVS; i += 1) g2.fillText(`${i * tb.ms}`, xOfMs(i * tb.ms), S.bottom + 13);
             g2.textAlign = 'left'; g2.fillText('Time (ms)', S.x0 + 4, S.bottom + 13);
-            g2.save(); g2.translate(S.x0 - 40, mid); g2.rotate(-Math.PI / 2); g2.textAlign = 'center'; g2.fillText('Displacement', 0, 0); g2.restore();
+            g2.save(); g2.translate(S.x0 - (g.narrow ? 22 : 40), mid); g2.rotate(-Math.PI / 2); g2.textAlign = 'center'; g2.fillText('Displacement', 0, 0); g2.restore();
             g2.textAlign = 'right'; g2.fillText('+', S.x0 - 5, S.top + 10); g2.fillText('0', S.x0 - 5, mid + 3.5); g2.fillText('−', S.x0 - 5, S.bottom - 3);
 
             // ---- the trace ----
@@ -375,6 +414,11 @@ export default function Oscilloscope({ back }) {
                     const pxLen = (heardMs / span) * W;
                     const bx0 = S.x0; const bx1 = Math.min(S.x1, S.x0 + pxLen);
                     const by = S.top + 16;
+                    // the two time cursors, as a scope draws them: dashed, top to bottom
+                    g2.save(); g2.strokeStyle = col.goldBright; g2.globalAlpha = 0.55; g2.setLineDash([4, 4]);
+                    g2.beginPath(); g2.moveTo(Math.round(bx0) + 0.5, S.top); g2.lineTo(Math.round(bx0) + 0.5, S.bottom);
+                    if (pxLen <= W) { g2.moveTo(Math.round(bx1) + 0.5, by + 8); g2.lineTo(Math.round(bx1) + 0.5, S.bottom); }
+                    g2.stroke(); g2.restore();
                     g2.strokeStyle = col.goldBright; g2.lineWidth = 1.5;
                     g2.beginPath(); g2.moveTo(bx0, by - 6); g2.lineTo(bx0, by + 6); g2.moveTo(bx0, by); g2.lineTo(bx1, by); g2.moveTo(bx1, by - 6); g2.lineTo(bx1, by + 6); g2.stroke();
                     if (pxLen > W) { g2.beginPath(); g2.moveTo(bx1 - 8, by - 4); g2.lineTo(bx1, by); g2.lineTo(bx1 - 8, by + 4); g2.stroke(); }
@@ -411,44 +455,42 @@ export default function Oscilloscope({ back }) {
                 roll.length = 0;
             }
 
-            // ---- A-level: the paper's ladder beside the screen ----
-            if (g.paper) {
-                const P = g.paper;
-                g2.strokeStyle = col.line; g2.strokeRect(P.x0 + 0.5, P.top + 0.5, P.x1 - P.x0 - 1, P.bottom - P.top - 1);
-                g2.fillStyle = col.goldBright; g2.font = monoSmall; g2.textAlign = 'left';
-                g2.fillText('THE LADDER', P.x0 + 8, P.top + 13);
-                const lines = [];
-                const src = SOURCES[s.source];
-                lines.push([col.inkFaint, 'waveform', col.ink, src.kind === 'osc' ? `${src.label.toLowerCase()} wave` : `${src.said}`]);
-                lines.push([col.inkFaint, 'period', col.ink, `${fmtMs(heardMs)}`]);
-                lines.push([col.inkFaint, 'in seconds', col.ink, `${fmtS(heardMs / 1000)}`]);
-                lines.push([col.inkFaint, 'f = 1 ÷ T', col.ink, `${fmtHz(heardHz)}`]);
-                lines.push([col.inkFaint, 'pitch', col.ink, `${rdd.noteWord}${Math.abs(rdd.note.cents) > 12 ? ` (${rdd.note.name} ${rdd.note.cents > 0 ? '+' : ''}${rdd.note.cents} cents)` : ''}`]);
-                if (s.octave !== 'as') lines.push([col.inkFaint, 'octave', col.ink, `${OCTAVES[s.octave].said}: ${s.octave === 'up' ? '× 2' : '÷ 2'} on the frequency, ${s.octave === 'up' ? '÷ 2' : '× 2'} on the period`]);
-                if (Math.abs(s.level) >= 0.5) lines.push([col.inkFaint, 'level', col.ink, `${s.level > 0 ? '+' : ''}${s.level} dB: ${rdd.levelWord}`]);
-                if (s.lfo !== 'off') lines.push([col.inkFaint, 'LFO', col.ink, `${LFOS[s.lfo].label.toLowerCase()} at ${BPM} bpm: ${(60 / BPM / LFOS[s.lfo].perBeat).toFixed(2)} s, ${lfoHz(s.lfo)} Hz`]);
-                let y = P.top + 34;
-                g2.font = mono;
-                for (const [c1, k, c2, val] of lines) {
-                    g2.fillStyle = c1; g2.textAlign = 'left'; g2.fillText(k, P.x0 + 8, y);
-                    g2.fillStyle = c2; g2.fillText(val, P.x0 + 96, y);
-                    y += 17;
-                }
-                if (vdd.ok != null) {
-                    g2.fillStyle = vdd.ok ? col.goldBright : col.coral; g2.font = monoSmall; g2.textAlign = 'right';
-                    g2.fillText(vdd.ok ? 'on target' : 'not yet', P.x1 - 8, P.top + 13);
-                }
-                if (s.task && TASKS[s.task]) {
-                    const stem = TASKS[s.task].stem;
-                    g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left';
-                    const words = stem.split(' ');
-                    let lineTxt = ''; let ly = Math.max(y + 8, P.bottom - 64);
-                    const maxW = P.x1 - P.x0 - 16;
-                    const out = [];
-                    for (const wd of words) { const t2 = lineTxt ? `${lineTxt} ${wd}` : wd; if (g2.measureText(t2).width > maxW) { out.push(lineTxt); lineTxt = wd; } else lineTxt = t2; }
-                    if (lineTxt) out.push(lineTxt);
-                    const shownLines = out.slice(0, Math.max(1, Math.floor((P.bottom - 10 - ly) / 13)));
-                    for (const l of shownLines) { g2.fillText(l, P.x0 + 8, ly); ly += 13; }
+            // ---- A-level: the ladder as the scope's own readout under the screen ----
+            if (g.meter && meterSpec) {
+                const M = g.meter;
+                const { cells, stemLines, stemH } = meterSpec;
+                g2.fillStyle = col.screen; g2.fillRect(M.x0, M.top, M.x1 - M.x0, M.bottom - M.top);
+                g2.strokeStyle = col.line; g2.strokeRect(M.x0 + 0.5, M.top + 0.5, M.x1 - M.x0 - 1, M.bottom - M.top - 1);
+                // the question first, then the rungs that answer it
+                g2.fillStyle = col.inkSoft; g2.font = monoSmall; g2.textAlign = 'left';
+                stemLines.forEach((l, i) => g2.fillText(l, M.x0 + 10, M.top + 16 + i * 13));
+                const cellTop = M.top + stemH;
+                const drawCell = (k, val, x, y) => {
+                    g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left'; g2.fillText(k, x, y);
+                    const kw = g2.measureText(k).width;
+                    g2.fillStyle = col.goldBright; g2.font = monoBig; g2.fillText(val, x + kw + 8, y);
+                    return kw + 8 + g2.measureText(val).width;
+                };
+                if (g.narrow) {
+                    // a phone: two cells a row
+                    const colW = (M.x1 - M.x0 - 20) / 2;
+                    cells.forEach(([k, val], i) => drawCell(k, val, M.x0 + 10 + (i % 2) * colW, cellTop + Math.floor(i / 2) * 22 + 21));
+                } else {
+                    const verdictTxt = vdd.ok == null ? '' : vdd.ok ? 'as directed' : 'not yet';
+                    g2.font = monoSmall;
+                    const right = M.x1 - 10 - (verdictTxt ? g2.measureText(verdictTxt).width + 20 : 0);
+                    let cx = M.x0 + 10;
+                    const by = cellTop + (M.bottom - cellTop) / 2 + 4;
+                    for (const [k, val] of cells) {
+                        g2.font = monoSmall; const kw = g2.measureText(k).width;
+                        g2.font = monoBig; const vw = g2.measureText(val).width;
+                        if (cx + kw + 8 + vw > right) break;
+                        cx += drawCell(k, val, cx, by) + 22;
+                    }
+                    if (verdictTxt) {
+                        g2.fillStyle = vdd.ok ? col.goldBright : col.coral; g2.font = monoSmall; g2.textAlign = 'right';
+                        g2.fillText(verdictTxt, M.x1 - 10, by);
+                    }
                 }
             }
 
@@ -457,7 +499,7 @@ export default function Oscilloscope({ back }) {
                 const F = g.file;
                 g2.strokeStyle = col.line; g2.strokeRect(F.x0 + 0.5, F.top + 0.5, F.x1 - F.x0 - 1, F.bottom - F.top - 1);
                 g2.fillStyle = col.purple; g2.font = monoSmall; g2.textAlign = 'left';
-                g2.fillText('THE FILE', F.x0 + 8, F.top + 13);
+                g2.fillText('The file', F.x0 + 8, F.top + 13);
                 const bps = bytesPerSecond(s);
                 const mb = fileMb(s);
                 g2.fillStyle = col.ink; g2.font = mono;
@@ -810,7 +852,7 @@ export default function Oscilloscope({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={maths ? (ext ? 'The oscilloscope screen, the samples a converter keeps, and the file as bytes' : 'The oscilloscope screen and the calculation ladder beside it') : 'The oscilloscope screen: the sound against time in milliseconds'}
+                aria-label={maths ? (ext ? 'The oscilloscope screen, the samples a converter keeps, and the file as bytes' : 'The oscilloscope screen, with the ladder underneath: period, seconds, frequency and pitch') : 'The oscilloscope screen: the sound against time in milliseconds'}
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
@@ -818,7 +860,7 @@ export default function Oscilloscope({ back }) {
                 onPointerCancel={onStageUp}
                 onPointerLeave={() => { if (!dragRef.current) setHover(null); }}
             />
-            <div className={styles.stageNote}>
+            <div ref={noteRef} className={styles.stageNote}>
                 <b>{DIVS} divisions · {TIME_BASES[state.timeBase].span} ms across<span ref={readRef} style={{ '--read': maths ? '31ch' : '20ch' }} /></b>
                 <span>{ORIENTS[depth] || ORIENTS.core}</span>
             </div>
