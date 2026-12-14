@@ -12,7 +12,7 @@ import s from './explore-home.module.css';
 
 export const metadata = {
     title: { absolute: 'Explore: benches you play | Music Tech Studio' },
-    description: 'Benches for the Edexcel A level in Music Technology: machines drawn on screen that you play, every control making a sound.',
+    description: 'Benches for the Edexcel A level in Music Technology: machines drawn on screen that you play, every control making a sound. Every bench is free to use.',
     alternates: { canonical: '/' },
 };
 
@@ -88,7 +88,7 @@ export default function ExploreHome() {
                         <p className={s.lede}>
                             {toolCount} benches on {withTools.length} topics of the Edexcel A level. A bench is the machine
                             drawn the way the paper draws it, and you play it: every control makes a sound, and the drawing
-                            moves with it.
+                            moves with it. Every bench is free to use.
                         </p>
                         <CommandPalette />
                     </div>

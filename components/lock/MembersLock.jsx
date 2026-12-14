@@ -11,7 +11,7 @@ export const LOCK = {
     signIn: 'https://member.musictechstudio.co.uk/',
     schools: 'https://musictechstudio.co.uk/for-schools',
     freeLesson: 'https://musictechstudio.co.uk/lessons/gate-threshold',
-    price: '£39 a year for a student. £199 a year for a whole school.',
+    price: '£39 a year for a student. £199 a year for a whole school, from the day the school pays.',
 };
 
 export function LockIcon({ className }) {
