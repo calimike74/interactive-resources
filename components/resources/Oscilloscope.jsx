@@ -38,8 +38,8 @@ const CODE = topicLabel('numeracy'); // the topic's one name, lib/naming.json
 const TITLE = 'Oscilloscope';
 const FILES = Object.fromEntries(SOURCE_IDS.filter((id) => SOURCES[id].kind === 'file').map((id) => [id, SOURCES[id].file]));
 const ORIENTS = {
-    core: 'The sound against time in ms, as the paper prints it. Drag the bracket\'s end to stretch or squeeze the wave.',
-    alevel: 'Beside the screen, the paper\'s ladder: the period in ms and in s, the frequency, the pitch. One mark a rung.',
+    core: 'The sound against time in ms. Drag the bracket\'s end to stretch or squeeze the wave.',
+    alevel: 'Beside the screen, the calculation ladder: the period in ms and in s, the frequency and the pitch.',
     extension: 'The trace as the samples a converter keeps, dots at the file\'s sample rate; beneath it the file as bytes a second.',
 };
 const OSC_GAIN = { sine: 0.35, triangle: 0.42, square: 0.25, sawtooth: 0.42 }; // measured 30 Aug: every waveform within a decibel of the recordings
@@ -436,7 +436,7 @@ export default function Oscilloscope({ back }) {
                 }
                 if (vdd.ok != null) {
                     g2.fillStyle = vdd.ok ? col.goldBright : col.coral; g2.font = monoSmall; g2.textAlign = 'right';
-                    g2.fillText(vdd.ok ? 'as directed' : 'not yet', P.x1 - 8, P.top + 13);
+                    g2.fillText(vdd.ok ? 'on target' : 'not yet', P.x1 - 8, P.top + 13);
                 }
                 if (s.task && TASKS[s.task]) {
                     const stem = TASKS[s.task].stem;
@@ -478,7 +478,7 @@ export default function Oscilloscope({ back }) {
             if (Math.abs(s.level) >= 0.5) segs.push(`${s.level > 0 ? '+' : ''}${s.level} dB`);
             if (s.lfo !== 'off') segs.push(`LFO ${LFOS[s.lfo].label.toLowerCase()}`);
             segs.push(isHeld ? 'as played' : s.presetId ? PRESETS.find((p) => p.id === s.presetId)?.name.toLowerCase() : 'your screen');
-            if (d !== 'core' && vdd.ok != null) segs.push(vdd.ok ? 'as directed' : 'not as directed');
+            if (d !== 'core' && vdd.ok != null) segs.push(vdd.ok ? 'on target' : 'not on target');
             g2.fillStyle = col.goldBright; g2.font = mono; g2.textAlign = 'left';
             if (frameRef.current % 20 === 0 && legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
             frameRef.current += 1;
@@ -579,14 +579,14 @@ export default function Oscilloscope({ back }) {
             render: () => (
                 <>
                     <h2>Numeracy, in the spec&apos;s words</h2>
-                    <p>The spec asks for the arithmetic of sound: frequency and period, the octave as a doubling, decibels as a ratio, sample rate and bit depth and the file size they make, and tempo turned into time. The written paper prints a wave on graph paper marked in milliseconds and asks you to read it; this screen is that figure, live.</p>
+                    <p>We need the arithmetic of sound here: frequency and period, the octave as a doubling, decibels as a ratio, sample rate and bit depth for file size, and tempo turned into time. On paper you read a wave off a millisecond grid; this screen gives you that grid live.</p>
                     <h3>Terms</h3>
                     <dl>
-                        <dt>Period</dt><dd>The time one cycle takes, in milliseconds on the paper and in seconds for the working. The bracket on the screen is one period.</dd>
+                        <dt>Period</dt><dd>The time one cycle takes, read in milliseconds on the grid and converted to seconds for the calculation. The bracket on the screen is one period.</dd>
                         <dt>Frequency</dt><dd>Cycles a second, in hertz. f = 1 ÷ T, with T in seconds: a 2 ms period is 0.002 s, so 500 Hz. The usual slip is leaving T in milliseconds.</dd>
                         <dt>Octave</dt><dd>A doubling of frequency, so a halving of period. 220 Hz up an octave is 440 Hz; a 1 ms square wave down an octave has a 2 ms period. Down the octave the wave stretches to twice its length on the screen.</dd>
                         <dt>Amplitude</dt><dd>The height of the wave, how loud. Louder changes the height and nothing else; the period stays. +6 dB is twice the amplitude, −6 dB half.</dd>
-                        <dt>Waveform</dt><dd>The shape of one cycle. Sine: one smooth curve. Square: flat tops, vertical edges. Saw: a ramp and a drop. Triangle: straight rises and falls. The paper asks you to identify one and draw another.</dd>
+                        <dt>Waveform</dt><dd>The shape of one cycle. Sine: one smooth curve. Square: flat tops, vertical edges. Saw: a ramp and a drop. Triangle: straight rises and falls. Practise recognising each shape and drawing it cleanly.</dd>
                         <dt>LFO rate</dt><dd>A low-frequency oscillator is a wave slow enough to count. At 120 bpm a crotchet is 0.5 s, so an LFO once a crotchet runs at 2 Hz and once a quaver at 4 Hz.</dd>
                         <dt>Sample rate · bit depth</dt><dd>How many samples a second a converter keeps, and how many bits each one is. They set a file&apos;s size: channels × rate × depth is the bits a second. Stereo doubles a file; 88.2 kHz doubles it again; 24 bit is one and a half times 16.</dd>
                         <dt>Pitch from frequency</dt><dd>A4 is 440 Hz; every octave doubles. 500 Hz sits between B4 (494 Hz) and C5 (523 Hz), and &quot;between B and C&quot; is a full answer.</dd>
@@ -603,13 +603,13 @@ export default function Oscilloscope({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>EXT</span></h3>
+                    <h3>Going further<span className={styles.ext}>EXT</span></h3>
                     <dl>
                         <dt>Why the trace stands still</dt><dd>A scope triggers: it waits for the wave to cross zero upwards and starts drawing there, so every cycle lands in the same place. Without a trigger the wave slides.</dd>
                         <dt>Playback speed and pitch</dt><dd>The recordings go up an octave by playing at twice the speed, the tape way: the period halves because the samples go past twice as fast. A pitch shifter that keeps the length is a different machine (1.7).</dd>
                         <dt>Why dots</dt><dd>At Extension the trace is drawn as the samples a converter keeps. At 8 kHz there are eight a millisecond; at 44.1 kHz the dots run together, which is why the wave sounds continuous.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and the written paper&apos;s past tasks.</p>
+                    <p className={styles.source}>Pair this bench with the topic&apos;s Learn chapters for worked examples.</p>
                 </>
             ),
         },
@@ -620,30 +620,30 @@ export default function Oscilloscope({ back }) {
                 <>
                     <h2>What to listen for</h2>
                     <p>Press Play and a sine wave stands on the screen, one cycle bracketed. Switch the source along the row, Square, Saw, Triangle, and the shape changes while the bracket stays a length you can read; press <b>A real note</b> and a bowed cello stands there instead. Press <b>Octave up</b> and the bracket halves as the note jumps; drag the bracket wider and the note falls as the wave stretches. That one picture is most of the topic: pitch is the length of a cycle, and every question is a reading off it.</p>
-                    <h3>What earns the marks</h3>
-                    {octaveHeld ? null : <p>The octave: 294 × 2, or 294 + 294, earns 1 mark; 588 Hz earns 2, with or without working.</p>}
-                    <p>The drawing an octave lower: a saw wave earns 1 mark, a period of 2 ms the other; a DC offset or a different amplitude is accepted. Drawn louder: a louder square wave with a period of 2 ms and no DC offset. An octave lower as a square: the same amplitude as the figure, a period of 4 ms, no DC offset.</p>
-                    <p>The pitch: one mark for the pitch the frequency gives, and a pitch between two notes (between B and C) is allowed.</p>
-                    <p>The kick: 1/200 earns 1 mark and 0.005 s the other; 0.005 alone earns both. Then 5 earns 1 for the milliseconds.</p>
-                    <p>The file: 20 earns 1 mark, then 60 the other; the working is ignored.</p>
-                    <p>The LFO task gives the crotchet as 0.5 s and asks for the quaver&apos;s rate.</p>
+                    <h3>What to listen and look for</h3>
+                    {octaveHeld ? null : <p>Octave up: double the frequency (294 × 2 = 588 Hz) and check that the period bracket halves on screen.</p>}
+                    <p>Drawing an octave lower: look for the right waveform shape and double the period (a 2 ms saw wave from a 1 ms square). If drawing louder, make the wave taller without shifting the period or adding a DC offset. For a square wave an octave down from 2 ms, keep the height the same, double the period to 4 ms and stay centred on the axis.</p>
+                    <p>Pitch from frequency: work up in octaves from A4 (440 Hz) and give the note or the two notes it sits between, such as between B and C for 500 Hz.</p>
+                    <p>Period from frequency: use T = 1 ÷ f (1 ÷ 200 = 0.005 s), then multiply by 1000 to turn seconds into milliseconds (5 ms).</p>
+                    <p>File size: scale each change in turn. Stereo doubles 10 MB to 20 MB; doubling the sample rate to 88.2 kHz and stepping up to 24 bit brings it to 60 MB.</p>
+                    <p>LFO rate: at 120 bpm a crotchet is 0.5 s, so a quaver is 0.25 s, giving 4 Hz.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>Read the period</b>, switch to A-level, and cover the ladder with your hand. Read the period off the grid, write it in seconds, then the frequency; uncover and check each rung.</li>
                         {octaveHeld ? null : <li>Press <b>294 Hz, an octave up</b>, then Octave up. Say what happened to the bracket before you say what happened to the number.</li>}
-                        <li>Press <b>An octave lower</b> and make the trace that earns the marks: the source and the octave. Then say why the amplitude does not matter and a DC offset does.</li>
+                        <li>Press <b>An octave lower</b> and build the target trace using the source and octave controls. Then say why height is flexible on a shape-and-octave task while a DC offset matters on a centred drawing.</li>
                         <li>Press <b>Louder</b>, turn Level to +6 dB, and say which of the two numbers on the screen changed.</li>
                         <li>Press <b>The LFO</b>, then Quaver in the More row, and count the swells across half a second.</li>
                         <li>Switch to Extension, press <b>The file</b>, and make it 60 MB with the three chips, reading the strip each time.</li>
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="Figure 1 shows a wave over 5 ms. State the period of the wave in ms. State the period in s. Calculate the frequency of the wave in Hz. (3 marks)"
-                        answer="Read one full cycle off the grid: 2 ms. In seconds, 0.002 s. Frequency is 1 ÷ T with T in seconds: 1 ÷ 0.002 = 500 Hz. Each rung is its own mark, and the ms-to-s rung is where the marks go missing."
+                        prompt="A wave is drawn across a 5 ms grid with one full cycle lasting 2 ms. State the period in ms, convert it to s, and calculate the frequency in Hz."
+                        answer="Read one complete cycle off the grid: 2 ms. Divide by 1000 for seconds: 0.002 s. Then use f = 1 ÷ T with T in seconds: 1 ÷ 0.002 = 500 Hz. Do not skip the ms-to-s step."
                     />
                     <ExamCallout
-                        prompt="An audio file has a file size of 10 MB: .wav, mono, 44.1 kHz, 16 bit. Calculate the file size if it were converted to stereo, 88.2 kHz, 24 bit. (1 mark)"
-                        answer="Stereo doubles it (20 MB); 88.2 kHz doubles it again (40 MB); 24 bit is 1.5 times 16 bit (60 MB). The mark is for the number, not the working: 60."
+                        prompt="A mono WAV file at 44.1 kHz and 16 bit is 10 MB. Calculate its file size in stereo at 88.2 kHz and 24 bit."
+                        answer="Stereo doubles it to 20 MB. Doubling the sample rate to 88.2 kHz takes it to 40 MB. Stepping up from 16 bit to 24 bit multiplies by 1.5, giving 60 MB."
                     />
                 </>
             ),
@@ -716,7 +716,7 @@ export default function Oscilloscope({ back }) {
     const chOptions = CHANNEL_IDS.map((c) => ({ id: c, label: c === 1 ? 'Mono' : 'Stereo', title: c === 1 ? 'One channel' : 'Two channels: twice the size' }));
     const rateOptions = RATE_IDS.map((r) => ({ id: r, label: `${r}k`, title: `${r} kHz: ${r * 1000} samples a second` }));
     const depthOptions = DEPTH_IDS.map((b) => ({ id: b, label: `${b} bit`, title: `${b} bits a sample` }));
-    const verdictWord = vd.key === 'free' ? 'no stem' : vd.ok == null ? 'a reading' : vd.ok ? (task?.id === 'note' || task?.id === 'period' || task?.id === 'kick' ? 'readable' : 'as directed') : 'not yet';
+    const verdictWord = vd.key === 'free' ? 'no task' : vd.ok == null ? 'a reading' : vd.ok ? (task?.id === 'note' || task?.id === 'period' || task?.id === 'kick' ? 'readable' : 'on target') : 'not yet';
     const srcKind = SOURCES[state.source].kind;
 
     const consoleSlot = (
@@ -738,7 +738,7 @@ export default function Oscilloscope({ back }) {
                 <div className={styles.secHead}><span className={styles.eyebrow}>Source</span><span className={styles.value}>{SOURCES[state.source].label}</span></div>
                 <Chips label="Source" options={sourceOptions} value={state.source} onChange={chooseSource} />
                 <div className={styles.meaning}>{srcKind === 'file' ? 'a recording, at its own pitch' : `a waveform at ${fmtHz(sourceHz(state))}`}</div>
-                <Why>Three recordings and the four waveforms the paper draws. A recording plays at its own pitch, harmonics and all; a waveform is set to the paper&apos;s number. Switching keeps the octave and the screen.</Why>
+                <Why>Three recordings and four standard waveforms. A recording plays at its own pitch, harmonics and all; a waveform plays at the task&apos;s set frequency. Switching keeps the octave and the screen.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secPitch}`} data-teach={teach || undefined}>
@@ -752,7 +752,7 @@ export default function Oscilloscope({ back }) {
                 <div className={styles.secHead}><span className={styles.eyebrow}>Screen</span><span className={styles.value}>{TIME_BASES[state.timeBase].label}<small>/div</small></span></div>
                 <Chips label="Time base" options={tbOptions} value={state.timeBase} onChange={chooseTimeBase} />
                 <div className={styles.meaning}>{TIME_BASES[state.timeBase].span} ms across · {rd.cycles < 1 ? 'under a cycle' : `${rd.cycles.toFixed(1)} cycles`}</div>
-                <Why>The time base: how many milliseconds each of the five divisions is. The paper prints one figure at 1 ms a division. The wave never changes when you change this; only how much of it you see. The slow settings are for the LFO.</Why>
+                <Why>The time base sets how many milliseconds each of the five divisions covers. Standard grids often use 1 ms a division. The wave never changes when you change this; only how much of it you see. The slow settings are for the LFO.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secDb}`} data-teach={teach || undefined}>
@@ -761,7 +761,7 @@ export default function Oscilloscope({ back }) {
                     <Dial label="Level" value={state.level} min={LEVEL_MIN} max={LEVEL_MAX} step={0.5} unit="dB" pointer="var(--gold-bright)" pixels={160} onChange={chooseLevel} title="The height of the wave, in dB: +6 is twice, −6 is half" />
                     <span className={styles.readout}>{rd.levelWord}</span>
                 </div>
-                <Why>Louder is height. +6 dB doubles the amplitude and the trace; the period does not move. A past task asks for the same wave drawn louder, and marks the period as much as the height.</Why>
+                <Why>Louder is height. +6 dB doubles the amplitude and the trace, while the period stays put. When drawing a louder wave, keep the period steady as well as making it taller.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secHear}`} data-teach={teach || undefined} data-scope="true">
@@ -771,7 +771,7 @@ export default function Oscilloscope({ back }) {
                     <div><b>{maths ? fmtHz(rd.hz) : (rd.noteWord.length > 12 ? rd.note.name : rd.noteWord)}</b><span>{maths ? 'frequency' : 'the pitch'}</span></div>
                     <div><b>{state.lfo !== 'off' ? `${lfoHz(state.lfo)} Hz` : rd.cycles < 1 ? 'under 1' : rd.cycles.toFixed(1)}</b><span>{state.lfo !== 'off' ? 'the LFO' : 'cycles on screen'}</span></div>
                     {maths
-                        ? <div><b>{verdictWord}</b><span>the paper&apos;s check{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
+                        ? <div><b>{verdictWord}</b><span>task check{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
                         : <div><b>{held ? 'as played' : rd.stretched ? 'stretched' : OCTAVES[state.octave].short.toLowerCase()}</b><span>what is playing</span></div>}
                 </div>
                 {teach ? <div className={styles.meaning}>all from the source&apos;s pitch, the octave, the bracket and the screen</div> : null}
@@ -810,7 +810,7 @@ export default function Oscilloscope({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={maths ? (ext ? 'The oscilloscope screen, the samples a converter keeps, and the file as bytes' : 'The oscilloscope screen and the paper\'s ladder beside it') : 'The oscilloscope screen: the sound against time in milliseconds'}
+                aria-label={maths ? (ext ? 'The oscilloscope screen, the samples a converter keeps, and the file as bytes' : 'The oscilloscope screen and the calculation ladder beside it') : 'The oscilloscope screen: the sound against time in milliseconds'}
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
@@ -847,7 +847,7 @@ export default function Oscilloscope({ back }) {
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
                             Play the bench
-                            <small>A sound against time, as the paper draws it. Headphones help.</small>
+                            <small>A sound drawn against time on a millisecond grid. Headphones help.</small>
                         </span>
                     </button>
                 </div>

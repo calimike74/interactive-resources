@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     TYPE_IDS, TYPES, impulse, impulseEnergy, envelopeDbAt, earlyTaps, impulseLength, GATE_HOLD, GATE_CLOSE, TYPE_GAIN,
-    PRESETS, ALL_PRESETS, presetsFor, applyPreset, DEFAULT_STATE, judgeAll, judgeSection, verdict, readings, REPORTS, SECTION_IDS,
+    PRESETS, ALL_PRESETS, presetsFor, applyPreset, DEFAULT_STATE, judgeAll, judgeSection, verdict, readings, SECTION_IDS,
     setTime, setWet, setStereo, setRouting, setType, setPredelay, setDry, wetPan, dryPan, dampedTime, boxGrade, schemePoints,
 } from '../lib/bench/reverb-model.js';
 
@@ -65,7 +65,7 @@ test('damping runs the top band out faster and never changes the length', () => 
     assert.ok(hf(dark) / lf(dark) < hf(bright) / lf(bright));
 });
 
-test('Core presets are the six types, each suiting its part in every section; the papers and the Judge patches live at A-level', () => {
+test('Core presets are the six types, each suiting its part in every section; the tasks and the Judge patches live at A-level', () => {
     const core = presetsFor('core');
     assert.deepEqual(core.map((p) => p.name), ['Small room', 'Hall', 'Plate', 'Spring', 'Gated', 'Reverse']);
     assert.deepEqual(core.map((p) => p.set.type), TYPE_IDS);
@@ -73,16 +73,15 @@ test('Core presets are the six types, each suiting its part in every section; th
         const all = judgeAll(applyPreset(DEFAULT_STATE, p.id));
         for (const id of SECTION_IDS) assert.equal(all[id].grade, 'good', `${p.name} ${id}: ${all[id].why}`);
     }
-    assert.deepEqual(presetsFor('alevel').map((p) => p.name), ['Past task: vocal', 'Past task: gate', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
+    assert.deepEqual(presetsFor('alevel').map((p) => p.name), ['Task: vocal', 'Task: gate', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
     // the 2019 A-level tasks are held (lib/bench/held-papers.js) but kept in the raw list
-    assert.deepEqual(ALL_PRESETS.filter((p) => p.level !== 'core').map((p) => p.name), ['Past task: vocal', 'Past task: blend', 'Past task: gate', 'Past task: dials', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
+    assert.deepEqual(ALL_PRESETS.filter((p) => p.level !== 'core').map((p) => p.name), ['Task: vocal', 'Task: blend', 'Task: gate', 'Task: dials', 'Judge: swamped', 'Judge: an insert', 'Judge: mono']);
     assert.equal(applyPreset(DEFAULT_STATE, 'a2019'), DEFAULT_STATE);
     assert.equal(applyPreset(DEFAULT_STATE, 'dials2019'), DEFAULT_STATE);
     assert.deepEqual(presetsFor('extension'), presetsFor('alevel'));
     assert.equal(DEFAULT_STATE.presetId, 'hall');
     assert.equal(DEFAULT_STATE.time, 2.6);
     for (const p of ALL_PRESETS) noDash(p.blurb);
-    for (const r of Object.values(REPORTS)) noDash(r);
 });
 
 test('each paper task lands as directed, and each scheme point breaks the way the reports describe', () => {
@@ -110,23 +109,23 @@ test('each paper task lands as directed, and each scheme point breaks the way th
 test('the Judge patches fail where the reports say, and the offered fix repairs each one', () => {
     const wet = applyPreset(DEFAULT_STATE, 'judgeWet');
     assert.equal(judgeSection(wet, 'mix').grade, 'poor');
-    assert.match(judgeSection(wet, 'mix').cite, /2018 AS report/);
+    assert.equal(judgeSection(wet, 'mix').cite, 'swamped');
     assert.equal(judgeSection(setWet(wet, 25), 'mix').grade, 'good');
     assert.equal(verdict(wet).key, 'poor-mix');
     const ins = applyPreset(DEFAULT_STATE, 'judgeInsert');
     assert.equal(judgeSection(ins, 'routing').grade, 'poor');
-    assert.match(judgeSection(ins, 'routing').cite, /2023 AS report/);
+    assert.equal(judgeSection(ins, 'routing').cite, 'insert');
     assert.equal(judgeSection(setRouting(ins, 'send'), 'routing').grade, 'good');
     assert.equal(wetPan(ins), -1);
     assert.equal(dryPan(ins), -1);
     assert.equal(wetPan(setRouting(ins, 'send')), 0);
     const mono = applyPreset(DEFAULT_STATE, 'judgeMono');
     assert.equal(judgeSection(mono, 'routing').grade, 'poor');
-    assert.match(judgeSection(mono, 'routing').cite, /award 0 if reverb is mono/);
+    assert.equal(judgeSection(mono, 'routing').cite, 'mono');
     assert.equal(judgeSection(setStereo(mono, 'stereo'), 'routing').grade, 'good');
     assert.equal(judgeSection(setDry(DEFAULT_STATE, 0), 'mix').grade, 'partly');
     assert.equal(judgeSection(applyPreset(DEFAULT_STATE, 'room'), 'time').grade, 'good');
-    assert.match(judgeSection(applyPreset(DEFAULT_STATE, 'room'), 'time').cite, /small room reverbs/);
+    assert.equal(judgeSection(applyPreset(DEFAULT_STATE, 'room'), 'time').cite, 'smallRoom');
     assert.equal(judgeSection(setTime(DEFAULT_STATE, 5), 'time').grade, 'partly');
     assert.equal(judgeSection(setTime(DEFAULT_STATE, 7), 'time').grade, 'poor');
     assert.equal(judgeSection(applyPreset(DEFAULT_STATE, 'a2020'), 'mix').grade, 'good');

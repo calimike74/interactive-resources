@@ -109,13 +109,13 @@ const learnSections = [
   { level: 'foundation', title: 'The Section C habit: listen, label, explain',
     content: 'On every play, you do one job. First play: write down what you hear (instruments, broad sections, anything striking). Second play: focus on production (reverb, delay, distortion, panning, EQ moves, dynamics). Third play: verify, fill gaps, and look for things that change between sections. The third pass is the one most students waste; treat it as evidence-gathering, not relistening.' },
   { level: 'intermediate', title: 'The evidence → technique → effect framework',
-    content: 'Every analytical sentence has three parts. The evidence is what the listener can hear (a precise moment or section). The technique is the production process you identify (e.g. reverb send, hard panning, ducking, distortion). The effect is what it does for the music (creates space, glues the kit, suggests a chorus arrival). Drop any one of the three and the sentence loses marks: pure description is unrewarded, technique without effect is incomplete.' },
+    content: 'Every analytical sentence has three parts. The evidence is what the listener can hear (a precise moment or section). The technique is the production process you identify (e.g. reverb send, hard panning, ducking, distortion). The effect is what it does for the music (creates space, glues the kit, suggests a chorus arrival). Drop any one of the three and the sentence goes thin: pure description says nothing about the production, and technique without effect stops halfway.' },
   { level: 'intermediate', title: 'Comparing sections (verse vs. chorus)',
     content: 'Many Section C questions compare two sections: usually the verse and the chorus, the intro and the drop, or the bridge with the rest. The producer almost always changes something deliberate: the drum kit gets bigger, the vocal gets doubled or widened, the bass becomes more saturated, the reverb opens up. Your job is to name the change precisely and explain its effect on the arrangement.' },
   { level: 'advanced', title: 'Linking choices to genre conventions',
-    content: 'Top-band answers locate a production decision in genre context. A heavily side-chain-compressed bass is a marker of EDM and house; a slap-back delay on the lead vocal is a marker of rockabilly and surf; mid/side widening on a synth pad is a marker of trance and stadium pop. You do not need to name the artist, but if you can name the convention, the examiner sees that you understand the choice rather than guessing.' },
-  { level: 'advanced', title: 'What examiners reward (and what they don\'t)',
-    content: 'Reward: specific timestamps or section labels (&ldquo;in the chorus from 0:42&rdquo;), correct technical vocabulary (compression ratio, dotted-eighth delay, side-chain, parallel compression), and a clear effect statement. No reward: emotional adjectives without technical anchor (&ldquo;it sounds cool&rdquo;), guessed effect names (&ldquo;some kind of reverb&rdquo;), or descriptions of the song lyrics. The examiner is listening with you; they want your technical reading, not your reaction.' },
+    content: 'Top-band answers locate a production decision in genre context. A heavily side-chain-compressed bass is a marker of EDM and house; a slap-back delay on the lead vocal is a marker of rockabilly and surf; mid/side widening on a synth pad is a marker of trance and stadium pop. You do not need to name the artist, but if you can name the convention, you show that you understand the choice rather than guessing.' },
+  { level: 'advanced', title: 'What scores (and what doesn\'t)',
+    content: 'Reward: specific timestamps or section labels (&ldquo;in the chorus from 0:42&rdquo;), correct technical vocabulary (compression ratio, dotted-eighth delay, side-chain, parallel compression), and a clear effect statement. No reward: emotional adjectives without technical anchor (&ldquo;it sounds cool&rdquo;), guessed effect names (&ldquo;some kind of reverb&rdquo;), or descriptions of the song lyrics. Whoever marks it is listening with you: give them your technical reading, not your reaction.' },
 ];
 
 // ============================================
@@ -422,7 +422,7 @@ const ProductionAnalysis = () => {
                             {q.modelAnswer}
                           </CopyableNote>
                           <div style={{ marginTop: 'var(--space-3)' }}>
-                            <div style={{ color: 'var(--foreground-tertiary)', fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 'var(--space-2)' }}>Mark-scheme checks</div>
+                            <div style={{ color: 'var(--foreground-tertiary)', fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 'var(--space-2)' }}>Check your answer has</div>
                             <ul style={{ paddingLeft: 22, color: 'var(--foreground-secondary)', fontSize: 'var(--text-sm)', lineHeight: 1.7 }}>
                               {q.rubricCheck.map((r, i) => <li key={i}>✓ {r}</li>)}
                             </ul>

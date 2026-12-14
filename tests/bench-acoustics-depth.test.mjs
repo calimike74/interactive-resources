@@ -11,7 +11,7 @@ const LASTS = ['preset', 'station', 'source', 'tone', 'listen', 'target', 'targe
 
 test('each level announces its own job in its own words', () => {
     assert.match(DEPTH_LINES.core, /names what you are hearing/);
-    assert.match(DEPTH_LINES.alevel, /judges what is set the way the paper does/);
+    assert.match(DEPTH_LINES.alevel, /judges what you have set/);
     assert.match(DEPTH_LINES.extension, /opens the machine/);
     assert.match(DEPTH_TEACH.extension, /soundproofing/);
     for (const l of [...Object.values(DEPTH_LINES), ...Object.values(DEPTH_TEACH)]) noDash(l);
@@ -43,19 +43,19 @@ test('Core names what is heard at each station and says what to try, with no ari
     }
 });
 
-test('A-level judges a past task in the scheme\'s line, with no citation, and a control the way Q6 does', () => {
+test('A-level judges a practice task in plain points, with no citation, and a control on its own', () => {
     const c = judge({ state: applyPreset(DEFAULT_STATE, 'comb2021'), last: 'preset' });
     assert.equal(c.length, 2);
     assert.equal(c[0].ao, 3);
     assert.equal(c[1].ao, 4);
-    assert.match(c[0].text, /^Past task: two mics, as set:/);
+    assert.match(c[0].text, /^Task: two mics, as set:/);
     assert.match(c[0].text, /167 Hz/);
-    assert.match(c[1].text, /^As directed: "The side mic is closer to the snare/);
+    assert.match(c[1].text, /^Say: one mic sits closer to the snare/);
     assert.doesNotMatch(c[1].text, /2021|A Q6/);
     // the number follows the question: a treatment question wants the RT60
     const r = judge({ state: applyPreset(DEFAULT_STATE, 'room2024'), last: 'preset' });
     assert.match(r[0].text, /reverberation time the room is set to: 1\.1 s/);
-    assert.match(r[1].text, /Only reduces mid and high frequency reflections/);
+    assert.match(r[1].text, /thin panels only catch mid and high frequencies/);
     // an "as directed" line never also tells you to change something
     assert.ok(!/Press |Take |Add |Switch |Raise |Bring |Move /.test(r[1].text), r[1].text);
     // the trap, judged as the reports judge it
@@ -75,7 +75,7 @@ test('A-level judges a past task in the scheme\'s line, with no citation, and a 
     assert.ok(!/0\.8 s/.test(nextMove(applyPreset(DEFAULT_STATE, 'judgeDead'))), 'the too-dead patch still sends pupils to 0.8 s');
     // a masker above the target is faulted, one below is not
     const above = judge({ state: applyPreset(DEFAULT_STATE, 'fromAbove'), last: 'place' });
-    assert.match(above[1].text, /survives any level/);
+    assert.match(above[1].text, /Does not suit the job:.*masker barely touches the tone/);
     // a control from another station is never judged: the line goes back to the summary
     const cross = judge({ state: applyPreset(DEFAULT_STATE, 'oneWall'), last: 'tone' });
     assert.match(cross[0].text, /part by part/);

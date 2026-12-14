@@ -1425,7 +1425,7 @@ export default function ADCExplorer({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the settings appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>EXT</span></h3>
+                    <h3>Going further<span className={styles.ext}>EXT</span></h3>
                     <dl>
                         <dt>Sample and hold</dt><dd>The converter freezes the voltage for the moment it takes to measure it, which is why a sampled wave is drawn as steps before the DAC smooths it.</dd>
                         <dt>Two&apos;s complement</dt><dd>How a signed sample is written in binary. The first bit is the sign: 0 above the centre line, 1 below.</dd>
@@ -1452,11 +1452,11 @@ export default function ADCExplorer({ back }) {
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="A recording is made at 48 kHz and 16 bit. State the highest frequency it can capture, and its approximate dynamic range. (2 marks)"
+                        prompt="A recording is made at 48 kHz and 16 bit. State the highest frequency it can capture, and its approximate dynamic range."
                         answer="Half the sample rate: 24 kHz. About 6 dB a bit: 16 × 6 = 96 dB. The first comes from the rate, the second from the bit depth; mixing them up is the common slip."
                     />
                     <ExamCallout
-                        prompt="Explain what happens to a 15 kHz sound recorded at a sample rate of 20 kHz with no filter before the converter. (2 marks)"
+                        prompt="Explain what happens to a 15 kHz sound recorded at a sample rate of 20 kHz with no filter before the converter."
                         answer="Half of 20 kHz is 10 kHz, so 15 kHz is above the highest frequency the rate can keep. It aliases: it comes back as a false 5 kHz tone (20 − 15). An anti-alias filter, or a rate over 30 kHz, prevents it."
                     />
                 </>

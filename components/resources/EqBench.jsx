@@ -531,7 +531,7 @@ export default function EqBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>Control names as they appear in Live 12 and Logic Pro 11 device panels. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Minimum phase</dt><dd>Every one of these filters delays the frequencies around its corner a little, and the steeper the filter the more it delays. The dotted line at Extension is that phase. A linear-phase EQ removes it, at the cost of delay and pre-ringing.</dd>
                         <dt>Order</dt><dd>A 12 dB/oct filter is second order (one biquad); 24 dB/oct is fourth order (two). Two identical Butterworth sections put the cutoff 6 dB down rather than 3, which is how a Linkwitz-Riley crossover is made.</dd>
@@ -547,16 +547,16 @@ export default function EqBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>The stage shows the EQ&apos;s curve over the sound as it is now. Hold the dry button and the green shape shows you the sound without the curve; let go and watch what the curve takes away or adds. Once you can hear a cut as a cut and not as &quot;quieter&quot;, you are describing EQ the way the paper marks it.</p>
-                    <h3>Where EQ answers lose marks</h3>
-                    <p>A guitar chain with parametric EQs: a parametric bell is not a notch filter and not a band-pass filter. Use the right name.</p>
-                    <p>A vocal chain with every band boosted: boosting the mids and highs adds brightness and clarity, so the vocal comes forward in the mix. Boosting the lows makes plosives and the proximity effect worse. And when every frequency is boosted, the whole track gets louder, which can cause distortion.</p>
-                    <p>Drawing a 48 dB/octave high-pass: the curve must be steep. Marks go when the cutoff is too low or too high, or the slope is too shallow.</p>
-                    <p>Those are three of the moves on this bench: name a bell as a bell, not a notch; press <b>Past task: vocal</b> and hear what boosting everything does to a vocal and to the level; press <b>Past task: bass</b> and read a 48 dB/oct high-pass off the stage before you draw one.</p>
+                    <p>The stage shows the EQ&apos;s curve over the sound as it is now. Hold the dry button and the green shape shows you the sound without the curve; let go and watch what the curve takes away or adds. Once you can hear a cut as a cut and not just as &quot;quieter&quot;, you are describing EQ clearly and accurately.</p>
+                    <h3>Common mistakes to watch for</h3>
+                    <p>Mixing up filter names: a parametric bell is not a notch filter and not a band-pass filter. Use the right name.</p>
+                    <p>Boosting every band on a vocal: lifting the mids and highs adds brightness and brings the vocal forward, while lifting the lows makes plosives and proximity rumble worse. Raising every band at once also pushes the overall level up and risks distortion.</p>
+                    <p>Sketching a 48 dB/octave high-pass: keep the cutoff in the right place and draw a very steep drop below it, with the rest of the line flat.</p>
+                    <p>Those are three of the moves on this bench: name a bell as a bell, not a notch; press <b>Task: vocal</b> and hear what boosting everything does to a vocal and to the level; press <b>Task: bass</b> and read a 48 dB/oct high-pass off the stage before you draw one.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Past task: vocal</b>, switch the bench to A-level, and judge all three boosts from what you hear before you read the notes above. Then fix it: take the low shelf out and match the level.</li>
-                        <li>Press <b>Past task: bass</b> and draw the curve on paper from the stage: it starts on the axis between 200 Hz and 1 kHz, steeper than 45 degrees, reaching −20 dB, nothing else boosted or cut. That drawing was 3 marks.</li>
+                        <li>Press <b>Task: vocal</b>, switch the bench to A-level, and judge all three boosts from what you hear before you read the notes above. Then fix it: take the low shelf out and match the level.</li>
+                        <li>Press <b>Task: bass</b> and sketch the curve on paper from the stage: keep the line flat above the cutoff, drop steeply below it, and leave every other frequency flat.</li>
                         <li>Press <b>Too much</b>, still at A-level, and judge the band from what you hear before you read the line. Then fix it, and say what you changed and why.</li>
                         <li>Choose the 808, press In on the HPF, and drag its dot up until the kick loses its weight. Note the frequency. Then do the same on the vocal and note where the voice thins.</li>
                         <li>On the vocal, set the Mid band to +8 dB, Q 8, and sweep the frequency slowly across the mids. The place it honks is the place a cut goes. Turn the gain to −4 and leave it there.</li>
@@ -570,8 +570,8 @@ export default function EqBench({ back }) {
                         answer="A high-pass filter with the cutoff around 80 to 100 Hz (12 dB/oct) removes the rumble below the voice; a parametric cut of about 3 to 4 dB at 300 Hz, Q around 1.5, takes the boom out without thinning the voice."
                     />
                     <ExamCallout
-                        prompt="A high-pass filter on a bass part is described as 48 dB per octave. Explain what that means. (2 marks)"
-                        answer="It is the slope, or steepness, of the filter: for every octave below the cutoff the output falls by another 48 dB, which makes it a very steep filter. Say slope or steepness: a confused description scores nothing."
+                        prompt="Explain what a 48 dB per octave slope means on a high-pass filter."
+                        answer="It describes the slope, or steepness, of the filter. For every octave below the cutoff frequency, the signal drops by another 48 dB, which gives a very steep roll-off."
                     />
                     <ExamCallout
                         prompt="What can a parametric EQ do that a graphic EQ cannot?"

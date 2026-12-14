@@ -278,7 +278,7 @@ export default function ReverbByEar({ back }) {
                                 <span role="columnheader" />
                                 <span role="columnheader" className={bench.eyebrow}>Your answer</span>
                                 {isRevealed ? <span role="columnheader" className={bench.eyebrow}>The answer</span> : null}
-                                {isRevealed ? <span role="columnheader" className={bench.eyebrow}>Mark</span> : null}
+                                {isRevealed ? <span role="columnheader" className={bench.eyebrow}>Score</span> : null}
                             </div>
 
                             <div className={styles.tr} role="row" data-revealed={isRevealed || undefined}>
@@ -378,7 +378,7 @@ export default function ReverbByEar({ back }) {
                         <p className={styles.thumb}><span className={bench.eyebrow}>Rule of thumb</span>{RULE_OF_THUMB}</p>
                         <table className={styles.recap}>
                             <thead>
-                                <tr><th>Round</th><th>The answer</th><th>Yours</th><th>Marks</th></tr>
+                                <tr><th>Round</th><th>The answer</th><th>Yours</th><th>Score</th></tr>
                             </thead>
                             <tbody>
                                 {rounds.map((r, i) => {

@@ -17,16 +17,16 @@ test('every preset judges in two segments, AO3 then AO4, short enough for the ba
     }
 });
 
-test('the past questions are answered in plain criteria once the controls land', () => {
+test('the practice tasks are answered in plain criteria once the controls land', () => {
     const oct = applyPreset(DEFAULT_STATE, 'octave', ALL_PRESETS);
     assert.match(judge({ state: oct, last: 'preset' })[1].text, /^Not yet/);
     const up = judge({ state: setOctave(oct, 'up'), last: 'octave' });
-    assert.match(up[1].text, /^As directed: 294 × 2/);
+    assert.match(up[1].text, /^Say: 294 × 2 = 588 Hz\./);
     assert.match(up[0].text, /588 Hz/);
     const lower = applyPreset(DEFAULT_STATE, 'lower', ALL_PRESETS);
     assert.match(judge({ state: lower, last: 'preset' })[0].text, /still a square wave/);
     const done = judge({ state: setOctave(setSource(lower, 'saw'), 'down'), last: 'octave' });
-    assert.match(done[1].text, /a saw wave earns 1 mark, a period of 2 ms the other/);
+    assert.match(done[1].text, /^Say: a saw wave with a 2 ms period\./);
     for (const p of ALL_PRESETS) for (const seg of judge({ state: applyPreset(DEFAULT_STATE, p.id, ALL_PRESETS), last: 'preset' })) assert.doesNotMatch(seg.text, /\b(19|20)\d\d\b|examiner|candidates|Q\d+\(/i, p.id);
     const louder = applyPreset(DEFAULT_STATE, 'louder', ALL_PRESETS);
     assert.match(judge({ state: setLevel(louder, 6), last: 'level' })[0].text, /twice the height/);
@@ -41,7 +41,7 @@ test('the past questions are answered in plain criteria once the controls land',
     assert.match(judge({ state: setLfo(lfo, 'quaver'), last: 'lfo' })[1].text, /4 Hz/);
     const file = setDepth(setRate(setChannels(applyPreset(DEFAULT_STATE, 'file', ALL_PRESETS), 2), 88.2), 24);
     assert.match(judge({ state: file, last: 'file' })[0].text, /60 MB/);
-    assert.match(judge({ state: file, last: 'file' })[1].text, /^As directed/);
+    assert.match(judge({ state: file, last: 'file' })[1].text, /^Say: 20 MB in stereo, then 60 MB/);
 });
 
 test('an unreadable screen is judged as a screen problem, not a wave problem', () => {

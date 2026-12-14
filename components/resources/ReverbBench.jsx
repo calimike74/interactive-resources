@@ -1345,7 +1345,7 @@ export default function ReverbBench({ back }) {
                         g.fillStyle = vddRef.current.ok ? col.tail : col.gold;
                         g.font = mono;
                         g.textAlign = 'right';
-                        g.fillText(vddRef.current.ok ? 'as directed' : 'not yet', masX + masW, Math.min(h - 3, ay1 + 12));
+                        g.fillText(vddRef.current.ok ? 'on target' : 'not yet', masX + masW, Math.min(h - 3, ay1 + 12));
                     }
                 } else {
                     // ---- Phone (358 x 520): three stacked full-width mixer bands ----
@@ -1443,7 +1443,7 @@ export default function ReverbBench({ back }) {
                     g.fillText(s.stereo === 'stereo' ? 'Stereo' : 'Mono', masR.x + 10, masR.y + 34);
                     if (vddRef.current.ok != null) {
                         g.fillStyle = vddRef.current.ok ? col.tail : col.gold;
-                        g.fillText(vddRef.current.ok ? 'as directed' : 'not yet', masR.x + 10, masR.y + 49);
+                        g.fillText(vddRef.current.ok ? 'on target' : 'not yet', masR.x + 10, masR.y + 49);
                     }
                     const mx0 = masR.x + 92;
                     const mw0 = masR.w - 114;
@@ -1679,12 +1679,12 @@ export default function ReverbBench({ back }) {
             render: () => (
                 <>
                     <h2>Reverb, in the spec&apos;s words</h2>
-                    <p>The specification lists six types and one number: &quot;Reverb: Room; hall; plate; spring; gated; reversed. Reverb time.&quot; Under acoustics it adds &quot;Describing a reverb tail; pre-delay time; reverb time (RT60)&quot;, and under core parameters &quot;Wet/dry and bypass settings&quot;. Those are the dials on this bench. The rest of the machine is this bench&apos;s own: the gate&apos;s 120 ms hold, the spring&apos;s pulse every 55 ms, the reflections&apos; times and the 2 kHz split are numbers chosen to be heard, not exam figures.</p>
+                    <p>We work with six reverb types (room, hall, plate, spring, gated and reversed) and the main controls: pre-delay, reverb time (RT60), wet/dry balance and bypass. Those are the dials on this bench. The rest of the machine is this bench&apos;s own: the gate&apos;s 120 ms hold, the spring&apos;s pulse every 55 ms, the reflections&apos; times and the 2 kHz split are numbers chosen to be heard, not fixed rules.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Reverb time (RT60)</dt><dd>How long the tail takes to fall by 60 decibels. On the stage it is the point where the tail crosses the named floor line, and it is the handle you drag.</dd>
                         <dt>Pre-delay</dt><dd>The gap between the dry sound and the first thing the space sends back. A longer gap keeps the voice in front while the space stays where it is.</dd>
-                        <dt>Early reflections</dt><dd>The first few distinct returns, before the tail becomes too dense to count. On this bench a room&apos;s arrive inside 35 ms and a hall&apos;s spread out to 80 ms: the bench&apos;s own numbers, not the exam&apos;s.</dd>
+                        <dt>Early reflections</dt><dd>The first few distinct returns, before the tail becomes too dense to count. On this bench a room&apos;s arrive inside 35 ms and a hall&apos;s spread out to 80 ms: the bench&apos;s own numbers, chosen so you can hear the difference.</dd>
                         <dt>Wet and dry</dt><dd>The balance of the reverb against the original. On this bench Wet feeds the send and Dry is the channel fader, so taking Dry to zero leaves the reverb alone. Hold the dry button and the reverb is bypassed: the spec&apos;s bypass setting, heard.</dd>
                         <dt>Damping</dt><dd>How much faster the top end decays than the rest. On this bench the band above 2 kHz decays first, so the tail darkens as it falls.</dd>
                         <dt>Send and return</dt><dd>The reverb lives on its own channel and several parts can feed it. On an insert it lives inside one channel, so it pans, fades and gates with that channel.</dd>
@@ -1703,7 +1703,7 @@ export default function ReverbBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>Control names as they appear in Live 12 and Logic Pro 11 device panels. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>The answer is synthesised</dt><dd>This bench builds its impulse response rather than playing a recorded one: shaped noise under an exponential decay, with the early reflections written in by hand. A convolution reverb does the same arithmetic with an answer recorded in a real space, which is why swapping one for the other is a change of file, not a change of method.</dd>
                         <dt>Convolution</dt><dd>Every sample of the dry sound stamps a scaled copy of the answer, and the wet signal is all those copies added together. That is what the Extension stage draws, and it is why a longer answer costs more processing rather than sounding different in kind.</dd>
@@ -1719,11 +1719,11 @@ export default function ReverbBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>Reverb marks are lost in four places, and every one of them is a control on this bench: how much, how long, where it is routed, and whether it is in stereo. Read each fault below, then set it yourself and listen to it.</p>
+                    <p>Reverb mixes go wrong in four places, and every one of them is a control on this bench: how much, how long, where it is routed, and whether it is in stereo. Read each fault below, then set it yourself and listen to it.</p>
                     <h3>How much</h3>
-                    <p>Watch the amount as closely as the length. A vocal too wet, or swamped by its own reverb, is the usual fault. A short reverb now and then is fine.</p>
+                    <p>Watch the wet level as closely as the length. Pushing a vocal too wet until the reverb swamps it is the most common mistake. A shorter room sound can still work well on the right track.</p>
                     <h3>Where it is routed</h3>
-                    <p>The stereo mark is lost when the reverb sits on a channel insert: it pans with the vocal instead of staying spread. Put it on a send and the return stays in stereo wherever the vocal is panned.</p>
+                    <p>You lose the stereo spread when the reverb sits on a channel insert: it pans with the vocal instead of staying wide. Put it on a send and the return stays in stereo wherever the vocal is panned.</p>
                     {isTextHeld('reverb', 'gatedVocalAux') ? null : <p>The same routing shows up when a gate is on the vocal. If the reverb is on an insert, the gate cuts the reverb as well as the voice. On a send, the reverb carries on.</p>}
                     <h3>Which parameter changed</h3>
                     <p>When a reverb changes over time, ask which dial moved. Often it is the reverb time growing, not the wet level. When the dry signal disappears, only the wet is left: the wet has not got louder and the reverb is not longer.</p>
@@ -1733,12 +1733,12 @@ export default function ReverbBench({ back }) {
                         <li>Press <b>Judge: an insert</b> and hold the dry button while it plays. Then open More, switch Routing to Send, and say what moved.</li>
                         <li>Set the vocal, take Dry to zero and leave Wet alone. Say what changed: the dry has gone, and the wet is no louder than it was.</li>
                         <li>On <b>Gated</b>, drag Reverb time from 4 s down to 1 s. The answer thins but never shortens. Say why, in one sentence, using the word gate.</li>
-                        {PRESETS.some((p) => p.id === 'dials2019') ? <li>Set <b>Past task: dials</b>, then drag Pre-delay to zero and back. Listen to the space close on the voice and open again.</li> : null}
+                        {PRESETS.some((p) => p.id === 'dials2019') ? <li>Set <b>Task: dials</b>, then drag Pre-delay to zero and back. Listen to the space close on the voice and open again.</li> : null}
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
                         prompt="A vocal reverb is clearly audible but the voice still sounds close and clear. Which two settings are doing that?"
-                        answer="A wet level inside about 10 to 30 per cent, and a pre-delay long enough to hear as a gap. A medium or long pre-delay and a medium to high wet send earn credit together."
+                        answer="A wet level inside about 10 to 30 per cent, and a pre-delay long enough to hear as a gap. Using a clear pre-delay with a balanced wet send keeps the voice up front while the space stays audible."
                     />
                     {isTextHeld('reverb', 'gatedVocalAux') ? null : (
                         <ExamCallout
@@ -1768,7 +1768,7 @@ export default function ReverbBench({ back }) {
                     <a className={styles.conn} href={topicHref('signal-flow')}>
                         <i>2.3 Signal flow</i>
                         <b>Send against insert</b>
-                        <span>The routing that loses the most reverb marks is a signal-flow question. The topic covers aux sends, returns and insert order.</span>
+                        <span>The routing mistakes you hear here are signal-flow problems. This topic covers aux sends, returns and insert order.</span>
                     </a>
                     <Link className={styles.conn} href="/reverb-by-ear">
                         <i>1.12 Reverb</i>

@@ -647,7 +647,7 @@ export default function SequenceBench({ back }) {
                     <dl>
                         <dt>Step sequencer</dt><dd>A grid of steps, here sixteen to a bar: a sixteenth each at the tempo. A lit step sends its note when the clock reaches it. Non-real-time input: the note is placed, not played.</dd>
                         <dt>Real-time input</dt><dd>Playing the part on a keyboard while the sequencer runs. Record on this bench writes each key to the nearest step as it is played: quantised on entry.</dd>
-                        <dt>Swing</dt><dd>Every second sixteenth held back by a fraction of a step. At 120 bpm a sixteenth is 125 ms, so 60 % swing on this bench is 37.5 ms late. A mark scheme lists swing quantise with the loose, live answers.</dd>
+                        <dt>Swing</dt><dd>Every second sixteenth held back by a fraction of a step. At 120 bpm a sixteenth is 125 ms, so 60 % swing on this bench is 37.5 ms late. Swing quantise gives a loose, live feel.</dd>
                         <dt>Hard quantise</dt><dd>Every note exactly on its step: the mechanical, tight side of the same comparison. A step sequencer is hard quantised by nature; swing is what loosens it.</dd>
                         <dt>Low-pass filter, cutoff, resonance</dt><dd>The filter passes what sits below the cutoff and cuts what sits above; resonance lifts a peak at the corner. The gold curve on the A-level screen is the filter&apos;s own response.</dd>
                         <dt>Envelope, decay</dt><dd>The amplifier opens on each note and closes over the decay time. Short is a pluck; long is a pad.</dd>
@@ -666,12 +666,12 @@ export default function SequenceBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Why a sequencer books ahead</dt><dd>A clock in software cannot fire a note at the exact instant; it looks a little ahead and books each step at its true time, so the timing is the audio clock&apos;s, not the screen&apos;s. This bench books 120 ms ahead.</dd>
                         <dt>One filter per note</dt><dd>Every note has its own filter, all set from one cutoff and one resonance, so a chord&apos;s three notes do not share one cut. That is how a polyphonic synth does it.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and the past papers, as read for the Piano Roll and the Synth bench.</p>
+                    <p className={styles.source}>Pair this bench with the topic&apos;s Learn chapters, alongside the Piano Roll and Synth benches.</p>
                 </>
             ),
         },
@@ -682,11 +682,11 @@ export default function SequenceBench({ back }) {
                 <>
                     <h2>What to listen for</h2>
                     <p>Press Play and the bass and two chords run under a four-to-the-floor kick. Press <b>Hats and swing</b> and every second hat lands late: that is the whole of swing, heard before it is named. Press <b>Filter sweep</b> and the harmonics arrive low first over four bars, which is what a low-pass cutoff does when it moves. Press <b>Played in</b>, arm Record and play a key while it runs: the note lands on a step, and the bench says how it got there.</p>
-                    <h3>What the marks are for</h3>
-                    <p>The feel: &quot;Unquantised / gently quantised / groove quantise / swing quantise / percent quantise / humanise: loose / live / human / realistic feel&quot; against &quot;hard quantised / 1/16 / 1/8: mechanical / tight(er) / in time&quot;. One mark for the type, one for the feel word.</p>
-                    <p>The filter: a low-pass is not a boost or a cut, and saying what resonance is earns less than saying what it does to the sound. The A-level screen puts the impact in front of them: what the blue spectrum lost against the grey.</p>
-                    <p>The envelope: an envelope can be routed to the filter cutoff as well as to the amplitude, and a good answer says which one it is on. On this bench the envelope is on the amplifier and the cutoff is a dial, so the two can be told apart before the Synth bench routes one to the other.</p>
-                    <p className={styles.source}>The spec&apos;s wording of 1.5 as summarised on the topic page.</p>
+                    <h3>What to listen and say</h3>
+                    <p>The feel: pair the quantise setting with the feel it creates. Leaving a part unquantised, or using swing, groove, percentage quantise or humanise, gives a loose, live or human feel. Hard quantising to 1/16 or 1/8 makes it tight, mechanical and locked in time.</p>
+                    <p>The filter: a low-pass is not a boost or a cut; it removes harmonics above the cutoff. Do not stop at defining resonance, explain what it does to the sound. The A-level screen puts that impact in front of students: what the blue spectrum lost against the grey.</p>
+                    <p>The envelope: an envelope can shape filter cutoff as well as amplitude, so always say which destination it controls. On this bench the envelope is on the amplifier and the cutoff is a dial, so the two can be told apart before the Synth bench routes one to the other.</p>
+                    <p className={styles.source}>Aligned with topic 1.5 on the topic page.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>Judge: straight</b>, switch to A-level, and read the line. Raise Swing to 40 and read it again: name the two feel words and the two types.</li>
@@ -697,12 +697,12 @@ export default function SequenceBench({ back }) {
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="A past task compares two kinds of quantise by the feel they give. Name a type from each side, and the feel word that goes with it. (2 marks)"
-                        answer="Loose side: unquantised, gently quantised, groove, swing, percent or humanise, with loose, live, human or realistic. Tight side: hard quantised to 1/16 or 1/8, with mechanical, tight or in time."
+                        prompt="Compare two types of quantise by the rhythmic feel they create. Name a setting from each side and describe the feel it produces."
+                        answer="On the looser side, swing, groove, percentage quantise, humanise or leaving a part unquantised gives a live, human feel. On the tighter side, hard quantising to 1/16 or 1/8 makes the groove sound mechanical, tight and locked to the grid."
                     />
                     <ExamCallout
                         prompt="A student says a low-pass filter is 'a boost or cut'. What is wrong with that, and what would a full answer add?"
-                        answer="A low-pass is not a boost or a cut, and describing resonance without its impact misses the mark. A full answer names the filter as a low-pass, says the harmonics above the cutoff are removed so the sound is duller or rounder, and says resonance lifts a peak at the cutoff that rings or whistles as it moves."
+                        answer="A low-pass is not a boost or a cut, and naming resonance without explaining how it sounds is only half the story. State that a low-pass filter removes harmonics above the cutoff so the tone becomes duller or rounder, and that resonance adds a peak at the cutoff that rings or whistles as it sweeps."
                     />
                 </>
             ),
@@ -720,7 +720,7 @@ export default function SequenceBench({ back }) {
                     </a>
                     <a className={styles.conn} href={topicHref('sequencing')}>
                         <i>1.5 Sequencing</i>
-                        <b>The file the paper hands you</b>
+                        <b>Editing a MIDI file</b>
                         <span>The Piano Roll is the other half of this topic: the MIDI file on the roll, the velocity table, the wrong drum sounds, the quantise value and the bend range.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('automation')}>

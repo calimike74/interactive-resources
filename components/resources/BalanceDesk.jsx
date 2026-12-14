@@ -961,7 +961,7 @@ export default function BalanceDesk({ back }) {
             const segs = [`${SONG.bars} bars · five stems`];
             segs.push(isHeld ? 'hearing the reference' : s.presetId ? PRESETS.find((p) => p.id === s.presetId)?.name.toLowerCase() : 'your balance');
             if (s.mono) segs.push('mono');
-            if (d !== 'core') segs.push(vd.band === 3 ? 'balanced and blended' : vd.band === 2 ? 'a few misjudgements' : vd.band === 1 ? 'one part off' : 'a part missing');
+            if (d !== 'core') segs.push(vd.band === 3 ? 'balanced and blended' : vd.band === 2 ? 'some levels off' : vd.band === 1 ? 'one part off' : 'a part missing');
             if (d === 'extension') segs.push(`trims hidden at unity: ${STEM_IDS.map((id) => `${STEMS[id].short} ${fmtDb(SONG.supplied[id])}`).join(', ')}`);
             g2.fillStyle = col.goldBright; g2.font = g.narrow ? uiSmall : uiFont; g2.textAlign = 'left';
             const room = w - g.padR - (legendWRef.current > 0 ? legendWRef.current + 16 : 0) - P.x0;
@@ -1085,20 +1085,20 @@ export default function BalanceDesk({ back }) {
             render: () => (
                 <>
                     <h2>Balance and blend, in the spec&apos;s words</h2>
-                    <p>Balance is the level of every part against every other; blend is whether they sit together as one sound. The paper marks both on outcome, by ear, against a reference mix, and the stems it supplies are trimmed to wrong levels on purpose. Everything on this bench is that judgement: what is on top, what is fighting, what is where.</p>
+                    <p>Balance is the level of every part against every other; blend is whether they sit together as one sound. Raw multitrack stems often arrive at mismatched levels, so we judge the mix by ear rather than by fader position. Everything on this bench builds that judgement: what sits on top, what clashes, and where each part lives.</p>
                     <h3>Terms</h3>
                     <dl>
-                        <dt>Balance</dt><dd>The relative level of the parts. The exam&apos;s three practical marks: &quot;Balanced and blended across all parts of the mix. Vocals sit on top of mix.&quot;</dd>
+                        <dt>Balance</dt><dd>The relative level of every part in the track. In a strong pop mix, every part blends smoothly and the lead vocal sits clearly on top.</dd>
                         <dt>Blend</dt><dd>Parts sitting together as one sound rather than as five recordings. Level, pan, frequency and depth all do it.</dd>
-                        <dt>Hierarchy</dt><dd>Foreground to background: the lead first, the drums driving under it, the bass present, the pads and backing parts behind. After the vocals the drums should be the most important musical element.</dd>
+                        <dt>Hierarchy</dt><dd>Foreground to background: the lead vocal first, the drums driving right behind it, the bass supporting the low end, and pads or backing vocals tucked around them.</dd>
                         <dt>Masking</dt><dd>One part hiding another because they share a frequency region at a similar level. The shaded region on the A-level stage.</dd>
                         <dt>Making space</dt><dd>Resolving masking without turning everything up: a cut on one part where the other lives, a pan, a part set back.</dd>
                         <dt>Pan</dt><dd>Where a part sits left to right. Lead, bass and kick in the centre; the parts that fight for a region apart.</dd>
                         <dt>Depth</dt><dd>Front to back, made with reverb and delay: the more reverberant a part, the further away it sounds, without getting quieter.</dd>
                         <dt>Send</dt><dd>A copy of a part after its fader into a shared effect. Post-fade on this desk, so the reverb follows the fader.</dd>
                         <dt>Mono-compatible</dt><dd>A mix that still works when left and right are summed: the space a pan bought is spent, and what returns is the masking.</dd>
-                        <dt>Stems</dt><dd>The separate parts of a song as audio files. The exam&apos;s are &quot;deliberately mastered at wildly varying volumes&quot;.</dd>
-                        <dt>Reference</dt><dd>The mix the marking compares yours against. On this desk, hold to hear it.</dd>
+                        <dt>Stems</dt><dd>The separate parts of a song exported as audio files. They rarely arrive at matching volumes, so setting every fader to 0 dB will not give you a balanced mix.</dd>
+                        <dt>Reference</dt><dd>A finished mix to compare yours against by ear. On this desk, hold the reference button to switch to it on the same beat.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
@@ -1112,14 +1112,14 @@ export default function BalanceDesk({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>EXT</span></h3>
+                    <h3>Going further<span className={styles.ext}>EXT</span></h3>
                     <dl>
                         <dt>Why RMS lies</dt><dd>A meter adds every frequency equally; the ear does not. The low end counts for less, the upper mids for more. A released pop mix has the drums 8 dB over the vocal on a meter and the vocal still on top.</dd>
                         <dt>A fader is not a level</dt><dd>What you hear is the file, plus whatever was done to it before you got it, plus the fader. At unity a fader only says &quot;unchanged&quot;.</dd>
                         <dt>The pan law</dt><dd>A pan is two gains that follow an equal-power curve, so a part holds its level for the ear as it moves across.</dd>
                         <dt>Why panning apart works</dt><dd>The ear separates two sounds in the same region when they come from different places. Nothing gets quieter; the fight stops.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapter and what the 1.13 practical tasks ask for.</p>
+                    <p className={styles.source}>Based on the Balance and Blend chapter and practical mixing skills.</p>
                 </>
             ),
         },
@@ -1129,30 +1129,29 @@ export default function BalanceDesk({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>Press Play and you hear the five files as the exam supplies them, every fader at unity. Nothing on the desk tells you the bass was mastered loud and the vocal left quiet; only listening does. Hold the reference and hear where the parts belong; let go and hear how far yours are from it. When you can hear a part that is &quot;a touch over&quot; before the stage names it, you are doing what the three practical marks are for.</p>
-                    <h3>Where marks are lost</h3>
-                    <p>The stems are deliberately mastered at wildly varying volumes, so you have to listen, not look at fader positions, to earn credit.</p>
-                    <p>Drums left too quiet, as they came, is the most common fault. A vocal or a keyboard left dominant comes next. A chorus synth left too loud is a common reason a mix only earns two marks. In music like this the drums, after the vocals, should be the most important musical element.</p>
-                    <p>Parts that arrive loud should not stay loud: bass and backing vocals left too loud, as they came, cost marks. So does the other way round, a bass left too quiet. Most two-mark mixes have one part under or over balanced, such as a rhythm guitar left too loud.</p>
-                    <p>The marking: three marks for &quot;Balanced and blended across all parts of the mix. Vocals sit on top of mix&quot;; two for &quot;Most tracks are balanced with some masking. A few misjudgements, e.g. synth over vocals at start of chorus&quot;; one for &quot;Balanced so that one track is barely audible or is too dominant&quot;; none if not all tracks are present. A bass mastered as loud as possible and a quiet vocal is a trap the files can set.</p>
-                    <p>Those are the moves on this bench: press <b>As supplied</b> and say which part is on top and which is missing; press <b>Drums too quiet</b> and say what the mix has lost; press <b>As on the CD</b> and hold the reference; press <b>Synth over the vocal</b>, switch to A-level, and read the shaded region.</p>
+                    <p>Press Play and you hear the five raw stems as they arrived, every fader at unity. Nothing on the desk tells you the bass arrived loud and the vocal quiet; only listening does. Hold the reference and hear where the parts belong; let go and hear how far yours are from it. When you can spot a part that sits slightly too loud before the stage names it, your ears are doing the real mixing work.</p>
+                    <h3>Common mix mistakes</h3>
+                    <p>Raw stems often arrive at completely mismatched volumes, so students need to listen closely rather than aiming for tidy fader lines.</p>
+                    <p>Leaving the drums too quiet is the most common fault, followed by letting a synth pad or backing vocal crowd the lead. In pop and rock tracks, the lead vocal sits on top and the drums provide the drive underneath it.</p>
+                    <p>A part that arrives loud should not stay loud: leaving bass or backing vocals untouched can swamp the mix, while pulling the bass too far down strips away the weight. Aim for a mix where every part is present, the lead vocal is clear, nothing dominates or disappears, and shared frequencies are separated by level, pan or EQ.</p>
+                    <p>Those are the moves on this bench: press <b>As supplied</b> and say which part is on top and which is missing; press <b>Drums too quiet</b> and say what the mix has lost; press <b>Bass and BVs loud</b> and hold the reference; press <b>Synth over the vocal</b>, switch to A-level, and read the shaded region.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>As supplied</b>, play, and balance the five parts by ear before you hold the reference. Then hold it. Say which part you were furthest out on, and whether the fader position would have told you.</li>
                         <li>Press <b>Drums too quiet</b> and say in your own words why the drums, after the vocal, matter most in music like this.</li>
                         <li>Press <b>Synth over the vocal</b>, switch to A-level, and name the region the two share from the stage. Then fix it three ways: the synth&apos;s fader, its pan, its send. Say which one counts as &quot;making space&quot;.</li>
                         <li>Press <b>The reference</b>, open More, and fold the mix to Mono. Then pan the backing vocals and the synth apart, and fold again. Say what mono-compatible means from what you heard.</li>
-                        <li>Press <b>Vocal buried</b> and say why one part barely audible costs two of the three marks whatever the rest of the mix does.</li>
+                        <li>Press <b>Vocal buried</b> and explain why losing the lead vocal undermines the whole mix even when the other four parts sit well.</li>
                         <li>Switch to Extension and read the ladder for the bass. Say what the fader at unity was actually doing when the file arrived.</li>
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="A past task: Balance the levels of the mix. (3 marks)"
-                        answer="Three: balanced and blended across all parts, vocals on top, the synth blended as on the reference. Two: most tracks balanced with some masking, a few misjudgements such as the synth over the vocals at the start of the chorus. One: one track barely audible or too dominant, or not all of a track present, or erratic level changes. None: no mix, or not all tracks present."
+                        prompt="Describe what separates a strong, well-balanced mix from a weak one."
+                        answer="In a strong mix, every part is present and blended, the lead vocal sits clearly on top with steady levels, and masking is kept under control. A middling mix gets most parts right but has a few level slips or a pad crowding the lead. A weak mix leaves one part buried or dominating, or has uneven jumps in level."
                     />
                     <ExamCallout
                         prompt="What makes a balanced mix? Name five things."
-                        answer="&quot;Balanced mix: vocals lead; all parts clear; bass present; minimal masking; stable levels.&quot; Five things, each one a fader, a pan or an EQ decision you can point to."
+                        answer="The lead vocal sits on top, every part can be heard clearly, the bass supports the low end, masking between overlapping parts is kept low, and levels stay steady across the track. Each one comes down to a fader, pan or EQ choice you can hear."
                     />
                 </>
             ),
@@ -1224,14 +1223,14 @@ export default function BalanceDesk({ back }) {
 
     // ---- console ----
     const stripWhy = {
-        vocal: 'The lead. The first line of the marking is always that the vocals sit on top, and a buried vocal costs the most. Centre, and dry enough to stay at the front.',
-        drums: 'The drive. Too quiet is the most common mix fault; the marking wants them equal to the vocal or louder. They share every band with everything, which is why they never count as masking here.',
+        vocal: 'The lead. The vocal needs to sit clearly on top of the mix, because losing the lyrics hurts the track most. Keep it centred and dry enough to stay at the front.',
+        drums: 'The drive. Leaving the drums too quiet is the most common mix fault; they should sit right alongside or just louder than the vocal. Because they span the whole spectrum, they are not counted as tonal masking here.',
         bass: 'The foundation. Sometimes supplied loud, sometimes left too quiet: the bass is the part most often misjudged both ways. Centre, for a mono-compatible low end.',
         bvox: 'The support. Often left loud as it came, and living in the same region as the lead: the first choice for a pan apart or a send back.',
-        synth: 'The pad. A synth over the vocals at the start of the chorus is a common fault: a sustained part in the lead\'s region, left loud. Ease it, pan it, or set it back.',
+        synth: 'The pad. Leaving a loud synth sitting over the vocal is a common mix fault: a sustained part sharing the lead\'s frequency region. Ease it down, pan it, or set it back.',
     };
     const pairText = fight ? `${STEMS[fight.a].short} · ${STEMS[fight.b].short}` : 'none';
-    const lineWord = verdict.band === 3 ? 'balanced' : verdict.band === 2 ? 'misjudged' : verdict.band === 1 ? 'one part off' : 'a part missing';
+    const lineWord = verdict.band === 3 ? 'balanced' : verdict.band === 2 ? 'some levels off' : verdict.band === 1 ? 'one part off' : 'a part missing';
 
     const consoleSlot = (
         <>
@@ -1316,12 +1315,12 @@ export default function BalanceDesk({ back }) {
                     <div><b>{h.vocalOnTop ? 'yes' : 'no'}</b><span>vocal on top</span></div>
                     <div><b>{pairText}</b><span>{fight ? `share ${bandWords(fight.bands)}` : 'share a region'}</span></div>
                     {maths
-                        ? <div><b>{lineWord}</b><span>the mark line{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
+                        ? <div><b>{lineWord}</b><span>balance check{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
                         : <div><b>{held ? 'reference' : 'yours'}</b><span>what is playing</span></div>}
                 </div>
                 {teach ? <div className={styles.meaning}>all from the files and the faders, weighted for the ear</div> : null}
                 <Legal />
-                <Why>Every word here comes from the song&apos;s measured levels and the five strips: which part is loudest for the ear, whether the vocal is on top the way the marking means it, which two parts share a region beyond what the release shared, and which of the mark lines the balance sits on.</Why>
+                <Why>Every word here comes from the song&apos;s measured levels and the five strips: which part is loudest for the ear, whether the vocal sits on top, which two parts share a frequency region beyond the release, and an overall check on your balance.</Why>
             </div>
         </>
     );
@@ -1397,7 +1396,7 @@ export default function BalanceDesk({ back }) {
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
                             Play the bench
-                            <small>Five stems of one song, as the exam supplies them. Headphones help.</small>
+                            <small>Five raw stems of one song, arriving at mismatched levels. Headphones help.</small>
                         </span>
                     </button>
                 </div>

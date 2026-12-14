@@ -319,7 +319,7 @@ export default function EssayScaffold() {
                         color: t.text.primary,
                         lineHeight: typography.lineHeight.relaxed,
                     }}>
-                        <strong style={{ color: t.accent.warning }}>Examiner tip: </strong>
+                        <strong style={{ color: t.accent.warning }}>Tip: </strong>
                         {exercise.examinerTip}
                     </div>
                 )}

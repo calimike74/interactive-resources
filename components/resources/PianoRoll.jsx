@@ -416,7 +416,7 @@ export default function PianoRoll({ back }) {
             }
             if (d === 'alevel' && vdd.key === 'directed') {
                 g2.fillStyle = col.goldBright; g2.font = monoSmall; g2.textAlign = 'right';
-                g2.fillText('as directed', R.x1 - 6, R.top + 12);
+                g2.fillText('on target', R.x1 - 6, R.top + 12);
             }
 
             // ---- the lower lane: velocity, or the bend ----
@@ -574,7 +574,7 @@ export default function PianoRoll({ back }) {
             // ---- the setting line, for the depth ----
             const segs = [`${BARS} bars`, `${PARTS[shown.part].short.toLowerCase()} · ${shown.part === 'drums' ? KITS[shown.kit].label.toLowerCase() : 'square wave'}`, `quantise ${shown.grid === 'off' ? 'off' : `${GRIDS[shown.grid].label} at ${shown.strength}%`}`];
             segs.push(isHeld ? 'the example' : s.presetId ? PRESETS.find((p) => p.id === s.presetId)?.name.toLowerCase() : 'your file');
-            if (d !== 'core' && vdd.ok != null) segs.push(vdd.ok ? 'as directed' : 'not as directed');
+            if (d !== 'core' && vdd.ok != null) segs.push(vdd.ok ? 'on target' : 'not yet');
             if (d === 'extension') segs.push(`channel ${PARTS[shown.part].channel}`);
             g2.fillStyle = col.goldBright; g2.font = mono; g2.textAlign = 'left';
             if (frameRef.current % 20 === 0 && legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
@@ -718,17 +718,17 @@ export default function PianoRoll({ back }) {
             render: () => (
                 <>
                     <h2>MIDI, in the spec&apos;s words</h2>
-                    <p>MIDI is data, not sound: messages that say which note, how hard, when, on which channel, and what else changed. A sequencer stores them on a piano roll (pitch up the side, time along the bottom) and lists them in a list editor. The spec names real-time input from a keyboard and non-real-time input on the grid, quantise (hard values, swing and percentage), editing (velocity, length, the piano roll, the list editor) and the data itself: note on and off, pitch, controllers, pitch bend, LSB and MSB, tempo. The practical paper opens every year with a MIDI file on the bench.</p>
+                    <p>MIDI is data, not sound: messages that say which note, how hard, when, on which channel, and what else changed. A sequencer stores them on a piano roll (pitch up the side, time along the bottom) and lists them in a list editor. The spec names real-time input from a keyboard and non-real-time input on the grid, quantise (hard values, swing and percentage), editing (velocity, length, the piano roll, the list editor) and the data itself: note on and off, pitch, controllers, pitch bend, LSB and MSB, tempo. Practical sequencing tasks often start with a MIDI file ready to edit.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Note On · Note Off</dt><dd>The message that starts a note and the one that ends it. Three bytes each: a status byte (which message, which channel) and two data bytes (the note number, the velocity).</dd>
                         <dt>Velocity</dt><dd>How hard the key was struck, 1 to 127. A drum sampler and a synth read it as level, and often as brightness too (velocity-sensitive filtering). Why it varies: expression, accents, ghost hits, a human feel.</dd>
-                        <dt>Status byte · data byte</dt><dd>A byte is 8 bits, but its first bit is the flag: 1 for a status byte, 0 for data. That leaves 7 bits for the value, 2<sup>7</sup> = 128 values, 0 to 127. A past question asks exactly this.</dd>
+                        <dt>Status byte · data byte</dt><dd>A byte is 8 bits, but its first bit is the flag: 1 for a status byte, 0 for data. That leaves 7 bits for the value, 2<sup>7</sup> = 128 values, 0 to 127.</dd>
                         <dt>Pitch bend</dt><dd>A message with two data bytes, the LSB and the MSB, 7 bits each: 14 bits, 16,384 values. Shown as −8192 to 8191 by a DAW that counts from the centre, or 0 to 16383 by one that counts from the bottom; the centre is 0 or 8192. The range is set on the synth in semitones, so the same data can be a tone or an octave.</dd>
                         <dt>Controller (CC)</dt><dd>A numbered message for anything else: modulation is CC1, the sustain pedal CC64, volume CC7, pan CC10. Other messages a file can carry: modulation, damper, pitch bend, tempo, time signature, key, text, track name, instrument name, end position.</dd>
                         <dt>Quantise</dt><dd>Moving notes onto a grid. The value is the grid (1/8, 1/16, 1/12 for triplets, 1/32); the strength is how far they move. The most appropriate value for a part is its smallest note value; anything coarser changes the rhythm.</dd>
                         <dt>Bar · beat · division · tick</dt><dd>A position in a DAW. 960 ticks to a quarter note on this bench, a division a sixteenth, so 4 2 1 161 is bar 4, beat 2, the first sixteenth, 161 ticks in.</dd>
-                        <dt>Drum map</dt><dd>Which note plays which sound. On a General MIDI kit the kick is C1 (36), the snare D1 (38), the closed hat F#1 (42). A file whose notes were &quot;assigned to the incorrect sounds&quot; is fixed on the kit, not on the roll.</dd>
+                        <dt>Drum map</dt><dd>Which note plays which sound. On a General MIDI kit the kick is C1 (36), the snare D1 (38), the closed hat F#1 (42). If the notes trigger the wrong drums, fix the kit mapping rather than moving notes on the roll.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
@@ -743,13 +743,13 @@ export default function PianoRoll({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>EXT</span></h3>
+                    <h3>Going further<span className={styles.ext}>EXT</span></h3>
                     <dl>
                         <dt>Why a bend needs two bytes</dt><dd>Seven bits give 128 steps, which is coarse for a pitch that sweeps. Two data bytes give 16,384 steps across the range, and the ear hears the sweep as continuous.</dd>
                         <dt>Running status</dt><dd>On a real cable the status byte can be sent once and the data bytes follow for every note on that channel until the status changes; the DAW shows every message whole.</dd>
-                        <dt>Quantise against warp</dt><dd>Quantise moves MIDI notes; warping moves audio. A past question asks for both at once: fix the MIDI drums with a value, fix the audio drums with an edit.</dd>
+                        <dt>Quantise against warp</dt><dd>Quantise moves MIDI notes; warping moves audio. In a session with both, we fix MIDI timing with a quantise grid and audio timing with warp markers.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and the practical paper&apos;s past tasks.</p>
+                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and our MIDI sequencing practice tasks.</p>
                 </>
             ),
         },
@@ -759,30 +759,30 @@ export default function PianoRoll({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>Press Play and the drum file plays on an acoustic kit, accents on the beat and ghost notes between.{mapHeld ? '' : <> Press <b>Wrong sounds</b> and the same notes come out of the wrong drums: the rhythm is right, the kit is not.</>} Every preset is one of the practical paper&apos;s opening tasks on the same four bars, and the moves that lose marks are the ones the bench lets you make: quantise the roll to 1/16, leave the bend range at 2.</p>
-                    <h3>What earns the marks</h3>
-                    {mapHeld ? null : <p>The drum map: one mark for each drum sound on the right notes, playing the right rhythm, in sync throughout. The crash and the ride must be distinct, the crash more crash-like than the ride. A kit that is not acoustic caps the marks.</p>}
+                    <p>Press Play and the drum file plays on an acoustic kit, accents on the beat and ghost notes between.{mapHeld ? '' : <> Press <b>Wrong sounds</b> and the same notes come out of the wrong drums: the rhythm is right, the kit is not.</>} Each preset sets up a core MIDI task on the same four bars, and lets us hear common mistakes straight away, like quantising a 1/32 roll to 1/16 or leaving the bend range at 2 semitones.</p>
+                    <h3>What to check and listen for</h3>
+                    {mapHeld ? null : <p>The drum map: put every drum sound on its proper row on an acoustic kit, keep the original rhythm in time throughout, and make sure the crash clearly sounds more crash-like than the ride.</p>}
                     <p>The quantise value: the smallest note value in the part. When the hi-hats run in 1/64, the answer is 1/64; when the smallest value is 1/16, it is 1/16.</p>
-                    <p>The bend: 3 marks when the pitch bend matches; 2 when it changes the pitch with a wide range; 1 when it changes the pitch a little, 2 semitones; 0 with no pitch bend. A range of 12 semitones plays the octave.</p>
+                    <p>The bend: match the synth&apos;s pitch bend range to the target interval. Leaving it at the default 2 semitones only nudges the pitch slightly; a range of 12 semitones gives the full octave drop.</p>
                     <p>Why 127: a byte is 8 bits but the first bit is always 0, to mark a data byte; velocity has 7 bits; 2<sup>7</sup>; 128 different values, 0 included. The bend&apos;s range: two data bytes instead of one; 14 bits.</p>
-                    <p>Quantise as feel: unquantised, groove, swing, percent or humanise, with a loose, live, human or realistic feel, against hard quantise, with a mechanical, tight or in-time feel.</p>
+                    <p>Quantise as feel: unquantised, groove, swing, percentage or humanised timing gives a loose, live, human feel, whereas hard quantising produces a tight, mechanical, in-time feel.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>Velocity table</b>, switch to A-level, and read the two gold numbers in the lane. Write the binary yourself before you read it.</li>
-                        {mapHeld ? null : <li>Press <b>Wrong sounds</b> and fix the kit with the Sound chips only. Then say why moving the notes would have lost the marks.</li>}
-                        <li>Press <b>Hi-hat roll</b>, set Quantise to 1/16 at 100, and listen to bars 2 and 4. Say the quantise value the paper wants and why.</li>
+                        {mapHeld ? null : <li>Press <b>Wrong sounds</b> and fix the kit with the Sound chips only. Then explain why dragging notes on the roll would risk changing the rhythm.</li>}
+                        <li>Press <b>Hi-hat roll</b>, set Quantise to 1/16 at 100, and listen to bars 2 and 4. State the right quantise value for this part and why.</li>
                         <li>Press <b>Played</b>, turn Strength from 0 to 100 and back to 50. Give one feel word for each of the three.</li>
                         <li>Press <b>Bend range</b>, hold the example, then set 12. Say what changed in the data (nothing) and in the sound.</li>
                         <li>Switch to Extension, select the kick, and read its three bytes aloud: which is the status byte, and what its first bit means.</li>
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="Note velocity uses 7 bits to store a range of values from 0–127. Explain why note velocities cannot exceed 127 in the MIDI protocol. (2 marks)"
-                        answer="A byte is 8 bits, but the first bit of every MIDI byte is a flag: 1 for a status byte, 0 for a data byte. A velocity is a data byte, so 7 bits are left for the value, and 7 bits give 2 to the power 7 = 128 values, 0 to 127."
+                        prompt="Explain why MIDI note velocity stops at 127 even though MIDI messages are built from 8-bit bytes."
+                        answer="Every MIDI byte uses its first bit as a flag: 1 for a status byte and 0 for a data byte. Velocity is sent in a data byte, leaving 7 bits for the number, which gives 2 to the power of 7 = 128 values from 0 to 127."
                     />
                     <ExamCallout
-                        prompt="MIDI controllers usually have a range of 0–127. Pitch bend values have a range between −8192 and 8191. State how pitch bend's greater range of values is achieved within the MIDI specification. (1 mark)"
-                        answer="Two data bytes instead of one: 7 bits each, 14 bits together, 16,384 values. 'Two (data) bytes' or '14 bits' earns the mark; '8 bits' does not."
+                        prompt="Explain how MIDI pitch bend achieves 16,384 steps when standard MIDI controllers only have 128."
+                        answer="Pitch bend combines two 7-bit data bytes instead of one, giving 14 bits in total (16,384 values from −8192 to 8191). Say two data bytes or 14 bits."
                     />
                 </>
             ),
@@ -796,7 +796,7 @@ export default function PianoRoll({ back }) {
                     <a className={styles.conn} href={topicHref('synthesis')}>
                         <i>1.3 Synthesis</i>
                         <b>The synth the bass plays</b>
-                        <span>A square wave, an amplitude envelope, a filter the velocity opens: the papers&apos; synth task is the other half of every MIDI question, and it is that topic.</span>
+                        <span>A square wave, an amplitude envelope and a filter opened by velocity: matching a synth patch goes hand in hand with MIDI editing, and lives in that topic.</span>
                     </a>
                     <a className={topicHref ? styles.conn : styles.conn} href={topicHref('numeracy')}>
                         <i>2.5 Numeracy</i>
@@ -806,7 +806,7 @@ export default function PianoRoll({ back }) {
                     <a className={styles.conn} href={topicHref('audio-editing')}>
                         <i>1.6 Audio editing</i>
                         <b>Quantise is for MIDI; warp is for audio</b>
-                        <span>The same paper sets both: a value for the MIDI drums, an edit for the audio drums. The Edit bench is the other one.</span>
+                        <span>Timing fixes work differently on MIDI and audio: a quantise grid for MIDI drums, and warping or slicing for audio drums on the Edit bench.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('automation')}>
                         <i>1.8 Automation</i>
@@ -848,14 +848,14 @@ export default function PianoRoll({ back }) {
     }
 
     // ---- console ----
-    const partOptions = PART_IDS.map((id) => ({ id, label: PARTS[id].short, title: id === 'drums' ? 'The drum file: the paper\'s Question 2' : 'The bass file on the square-wave synth: the paper\'s Question 1' }));
+    const partOptions = PART_IDS.map((id) => ({ id, label: PARTS[id].short, title: id === 'drums' ? 'The drum MIDI file on a kit' : 'The bass MIDI file on the square-wave synth' }));
     const kitOptions = KIT_IDS.map((id) => ({ id, label: KITS[id].label, title: `${KITS[id].paper}: the same notes on ${KITS[id].said}`, disabled: state.part !== 'drums' }));
     const gridOptions = GRID_IDS.map((id) => ({ id, label: GRIDS[id].label, title: GRIDS[id].short }));
     const soundOptions = SOUND_IDS.map((id) => ({ id, label: SOUNDS[id].short, title: `${SOUNDS[id].label}: the sound this row plays` }));
     const rangeOptions = RANGE_IDS.map((id) => ({ id, label: RANGES[id].label, title: `${RANGES[id].word}: full bend is ${RANGES[id].said}` }));
     const laneOptions = [{ id: 'velocity', label: 'Velocity', title: 'The velocity lane under the roll' }, { id: 'bend', label: 'Bend', title: 'The pitch bend lane under the roll: the data the file holds' }];
     const selRow = sel ? (state.part === 'drums' ? state.map[sel.note] : null) : null;
-    const verdictWord = vd.key === 'free' ? 'no stem' : vd.ok == null ? (vd.key === 'table' ? 'the table' : rd.feel.word) : vd.ok ? 'as directed' : 'not yet';
+    const verdictWord = vd.key === 'free' ? 'no task' : vd.ok == null ? (vd.key === 'table' ? 'the table' : rd.feel.word) : vd.ok ? 'on target' : 'not yet';
     const feelStat = state.part === 'drums' ? rd.feel.word : (rd.smallest ? `${GRIDS[rd.smallest].label} smallest` : 'unquantised');
 
     const consoleSlot = (
@@ -868,9 +868,9 @@ export default function PianoRoll({ back }) {
                 onLevel={(v2) => setState((s) => setLevel(s, v2))}
                 teach={teach}
                 holdLabel="hold: the example"
-                holdTitle="Hold to hear the paper's example: the file as it should sound"
-                holdWhy="plays the file the way the paper's example does (the right sounds, the right range, every note) while you hold it"
-                playWhy="runs the four bars round, one part at a time, as the paper bounces it"
+                holdTitle="Hold to hear the reference example: the file as it should sound"
+                holdWhy="plays the reference example (the right sounds, the right range, every note) while you hold it"
+                playWhy="runs the four bars round, one part at a time"
             />
 
             <div className={`${styles.sec} ${styles.secKit}`} data-teach={teach || undefined}>
@@ -878,7 +878,7 @@ export default function PianoRoll({ back }) {
                 <Chips label="Part" options={partOptions} value={state.part} onChange={choosePart} />
                 <Chips label="Kit" options={kitOptions} value={state.part === 'drums' ? state.kit : null} onChange={chooseKit} />
                 <div className={styles.meaning}>{state.part === 'drums' ? `${KITS[state.kit].said}, channel 10` : 'square wave, channel 1'}</div>
-                <Why>The papers hand over two MIDI files: the drums (&quot;drums.mid&quot;, assigned to a kit) and a bass or synth part. One plays at a time, as the paper bounces them. The kit is the stem&apos;s word: &quot;using an acoustic drum kit&quot; loses marks on a drum machine.</Why>
+                <Why>Choose between two MIDI files here: the drums (assigned to a kit) and a square-wave synth bass. One plays at a time. Check which kit the brief asks for, because an acoustic kit and an electronic drum machine sound completely different.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secQuant}`} data-teach={teach || undefined}>
@@ -891,7 +891,7 @@ export default function PianoRoll({ back }) {
                     </div>
                 </div>
                 <div className={styles.meaning}>{state.grid === 'off' ? 'notes where they were played' : `${GRIDS[state.grid].short}, moved ${state.strength}% of the way`}</div>
-                <Why>The grid and how hard the notes are pulled to it. The paper&apos;s value is the smallest note value in the part; 1/12 is the triplet grid. Strength under 100 is percentage quantise, which counts as a feel. Notes that move draw a dashed ghost where they were.</Why>
+                <Why>The grid and how hard the notes are pulled to it. Match the grid to the smallest note value in the part; 1/12 is the triplet grid. Strength under 100 is percentage quantise, which keeps some live feel. Notes that move draw a dashed ghost where they were.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secNote}`} data-teach={teach || undefined}>
@@ -910,7 +910,7 @@ export default function PianoRoll({ back }) {
                         <div className={styles.secHead}><span className={styles.eyebrow}>Sound</span><span className={styles.value}>{selRow ? SOUNDS[selRow].short : 'none'}</span></div>
                         <Chips label="Sound" options={soundOptions} value={selRow} onChange={chooseSound} disabled={!sel} />
                         <div className={styles.meaning}>{sel ? `on row ${noteName(sel.note)} (${sel.note})` : 'select a row'}</div>
-                        <Why>The sound the selected note&apos;s row plays: the drum map. The papers&apos; fix for &quot;assigned to the incorrect sounds&quot; is here, on the kit, never on the roll: &quot;you should not change the rhythm&quot;.</Why>
+                        <Why>The sound the selected note&apos;s row plays: the drum map. When notes trigger the wrong drums, remap them here on the kit rather than dragging notes on the roll so the rhythm stays untouched.</Why>
                     </>
                 ) : (
                     <>
@@ -918,7 +918,7 @@ export default function PianoRoll({ back }) {
                         <Chips label="Bend range" options={rangeOptions} value={state.bendRange} onChange={chooseRange} />
                         <Chips label="Lane" options={laneOptions} value={state.lane} onChange={chooseLane} />
                         <div className={styles.meaning}>full bend is {RANGES[state.bendRange].said}</div>
-                        <Why>The synth&apos;s pitch bend range in semitones. The file&apos;s bend data never change; what a full bend does to the pitch is this setting, which is why the papers say &quot;match the pitch bend range with the example&quot;. Lane shows the data under the roll.</Why>
+                        <Why>The synth&apos;s pitch bend range in semitones. The MIDI bend data never change; this setting decides how far a full bend moves the pitch, which is how we match a reference interval. Lane shows the data under the roll.</Why>
                     </>
                 )}
             </div>
@@ -930,12 +930,12 @@ export default function PianoRoll({ back }) {
                     <div><b>{rd.count} notes</b><span>{sel ? `selected ${fmtPos(sel.at)}` : 'on the roll'}</span></div>
                     {rd.table ? <div><b>{rd.table.hi.vel} · {rd.table.lo.vel}</b><span>bar 2 loudest · quietest</span></div> : <div><b>bar 2 empty</b><span>nothing to table</span></div>}
                     {maths
-                        ? <div><b>{verdictWord}</b><span>the paper&apos;s check{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
+                        ? <div><b>{verdictWord}</b><span>task check{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
                         : <div><b>{held ? 'the example' : rd.faults.length ? `${rd.faults.length} wrong` : 'your file'}</b><span>{rd.faults.length && !held ? 'sounds on the kit' : 'what is playing'}</span></div>}
                 </div>
                 {teach ? <div className={styles.meaning}>all from the notes, the map, the grid and the range</div> : null}
                 <Legal />
-                <Why>Every word here comes from the file: how the timing sits against the grid, how many notes and which is selected, the loudest and quietest velocity in bar 2 (the table every paper asks for), and whether the file passes the check the preset set.</Why>
+                <Why>Every word here comes from the file: how the timing sits against the grid, how many notes and which is selected, the loudest and quietest velocity in bar 2, and whether the file passes the active task check.</Why>
             </div>
         </>
     );
@@ -999,7 +999,7 @@ export default function PianoRoll({ back }) {
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
                             Play the bench
-                            <small>The MIDI file the paper hands you, on the roll. Headphones help.</small>
+                            <small>Four bars of MIDI drums or bass on the piano roll. Headphones help.</small>
                         </span>
                     </button>
                 </div>

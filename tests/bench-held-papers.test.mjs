@@ -118,3 +118,32 @@ test('no preset or task string cites a paper, a question number or an examiner',
         }
     }
 });
+
+// Nothing a student sees quotes a mark scheme or names where a line came
+// from (Mike, 6 Dec 2026: our own questions, our own mark points). The
+// fields that are data for the held switch stay skipped, as above.
+const SCHEME_RX = /\(\d\)|mark scheme|\bthe scheme\b|\bscheme (says|wants|names)|\bthe marks:|worth \w+ marks|marks? the exam|examiners?\b|\breport says|year after year|\bpast task\b|\b20(1[6-9]|2\d)\b/i;
+// `years` (the sequence bench's note of when a point was set) is never rendered.
+test('no preset or task string quotes a mark scheme, counts marks or names a year', () => {
+    for (const [bench, m] of Object.entries(BENCHES)) {
+        for (const [key, s] of [...strings(m.ALL_PRESETS), ...strings(m.ALL_TASKS || {})]) {
+            if (key === 'years') continue;
+            assert.ok(!SCHEME_RX.test(s), `${bench}.${key}: "${s}"`);
+        }
+    }
+});
+
+// The served code carries no dated report or scheme line either, even where
+// the page never shows it: the bundles are public (13 Dec 2026). The lines
+// live in the vault's evidence file; the code keeps a short tag.
+test('no bench file ships a dated report, scheme or paper line', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const dir = new URL('../lib/bench/', import.meta.url);
+    const RX = /\b(19|20)\d\d (AS |A |C3 |C4 )?(report|scheme|paper)\b|examiner report/i;
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) {
+        readFileSync(new URL(f, dir), 'utf8').split('\n').forEach((line, i) => {
+            if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+            assert.ok(!RX.test(line), `${f}:${i + 1}: ${line.trim().slice(0, 120)}`);
+        });
+    }
+});

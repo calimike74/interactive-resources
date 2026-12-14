@@ -73,13 +73,13 @@ test('the verdict on shape knows the linear dip and the equal-power hold', () =>
     assert.match(judge({ state: none.state, last: 'shape', stats: none.stats })[1].text, /nothing/);
 });
 
-test('the past-task presets judge the past tasks', () => {
+test('the practice-task presets judge the tasks', () => {
     const s22 = applyPreset(DEFAULT_STATE, 'p2022');
     const j22 = judge({ state: s22, last: 'preset', stats: editStats(s22, SR, ch) });
     assert.match(j22[1].text, /0 displacement|mid-cycle/);
     const s24 = applyPreset(DEFAULT_STATE, 'p2024');
     const j24 = judge({ state: s24, last: 'preset', stats: editStats(s24, SR, ch) });
-    assert.match(j24[1].text, /2 marks of 4/);
+    assert.match(j24[1].text, /smooth edit point.*Without a short crossfade, clicks stand out/);
 });
 
 test('Extension is its own sentence with no AO tags and opens the machine', () => {

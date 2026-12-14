@@ -51,7 +51,7 @@ const FILES = { vocal: ALL_FILES.vocal, 'funk-openhat': ALL_FILES['funk-openhat'
 // What the stage is, for the depth: three levels, three pictures.
 const ORIENTS = {
     core: 'Gold is the take up to the cut, blue what follows, zoomed to the cycles. The coral bar at the line is the jump between them: the click. Drag the line or the marker above.',
-    alevel: "The join above; the paper's drawing below on the same time axis: fade out and fade in as gain, the crossfade bracketed. Drag inside the drawing to read both gains.",
+    alevel: 'The join above; the fade diagram below on the same time axis: fade out and fade in as gain, with the crossfade bracketed. Drag inside the diagram to read both gains.',
     extension: 'Dotted white is the level through the crossfade, the two powers added: linear dips 3 dB in the middle, equal power holds. The ticks on the centre line are zero crossings.',
 };
 const DEFAULT_DUR = { vocal: 7360, cymbal: 1500 };
@@ -736,7 +736,7 @@ export default function EditBench({ back }) {
                         <dt>Region</dt><dd>A piece of a recording placed on the timeline (a clip in Live). Editing moves its edges; the audio file underneath is untouched.</dd>
                         <dt>Edit point</dt><dd>Where a region ends or begins: the cut. The 40 milliseconds either side of it are where an edit is clean or not.</dd>
                         <dt>Zero crossing</dt><dd>A sample where the waveform passes through the centre line. A cut placed there has nothing to jump from or to.</dd>
-                        <dt>Discontinuity</dt><dd>The waveform jumping from one value to an unrelated one at the join. Heard as a click or pop. The word that earns the mark.</dd>
+                        <dt>Discontinuity</dt><dd>The waveform jumping from one value to an unrelated one at the join. Heard as a click or pop.</dd>
                         <dt>Click, not clipping</dt><dd>A click is a join fault and has nothing to do with level; clipping is a level fault, the peaks flattened. &quot;Clipping&quot; is the wrong answer for a click.</dd>
                         <dt>Fade in, fade out</dt><dd>A gain ramp from or to silence at a region&apos;s edge. Either one creates the zero point a hard cut lacks.</dd>
                         <dt>Crossfade</dt><dd>A fade out and a fade in at the same time, across an overlap between two regions, so the level through the join holds.</dd>
@@ -757,14 +757,14 @@ export default function EditBench({ back }) {
                         </tbody>
                     </table>
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
-                    <h3>Beyond the paper<span className={styles.ext}>extension</span></h3>
+                    <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Why a click is every frequency</dt><dd>A step has no period, so it is not a pitch: it is energy at every frequency at once. That is why a click sounds the same on a bass note and a cymbal, and why no EQ removes it.</dd>
                         <dt>Equal power, equal gain</dt><dd>Two unrelated sounds add in power, so the crossfade wants equal power. Two copies of the same sound add in amplitude, and equal power then bumps 3 dB in the middle; DAWs offer equal gain for that case.</dd>
                         <dt>How short is short</dt><dd>At 44.1 kHz a 10 ms fade is 441 samples. Under about 5 ms a fade starts to be heard as a click of its own on low notes, because a cycle at 100 Hz is 10 ms long.</dd>
                         <dt>Where a tail ends</dt><dd>The waveform display is linear, so it hides the last 40 dB of a decay the ear still follows. A cymbal that looks finished at half a second is still sounding at one and a half.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapter, Clean edit points, and what the 1.6 practical tasks ask for.</p>
+                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapter, Clean edit points.</p>
                 </>
             ),
         },
@@ -774,30 +774,30 @@ export default function EditBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>The stage is the join, zoomed until the cycles show. Press Play and the loop runs through the cut about once a second; the pop you hear on every pass is the coral bar at the line. Hold dry and you hear the take as it was, including what the cut removed. Once you can hear a click come and go as you drag the cut a few milliseconds, you are hearing what a practical task marks.</p>
-                    <h3>Where marks are lost</h3>
-                    <p>Copying phrases into place: getting the right sections to the right places is the easy part. The marks go on smooth edit points. Without them the finished audio has unprofessional clicks, and a four-mark task drops to 2. A glitch left at the very end of the file costs a mark too: fade it or remove it.</p>
-                    <p>A tight vocal edit is hard to get clean. Zoom in on the screen and use short fades to get a clean and complete edit.</p>
-                    <p>Explaining why fades and crossfades matter, three marks for the mechanism: they remove clicks (not &apos;clipping&apos;). A click is caused by a discontinuity, a point that is not zero in the audio signal at the start or end of a segment, clip or region. A fade or crossfade creates a zero point at the start or end. A crossfade on an overlapping join can smooth two regions with sustaining sounds, such as a cymbal crash or a strummed guitar.</p>
-                    <p>A click from a synth&apos;s release: the release is too short, 0 ms, so it cuts the waveform mid-cycle, when it is not at 0 displacement. A diagram of the waveform cut mid-cycle earns the mark. The first mark is easy; the second needs you to say what is happening to the waveform.</p>
+                    <p>The stage is the join, zoomed until the cycles show. Press Play and the loop runs through the cut about once a second; the pop you hear on every pass is the coral bar at the line. Hold dry and you hear the take as it was, including what the cut removed. Once you can hear a click come and go as you drag the cut a few milliseconds, you have trained your ear for clean edits.</p>
+                    <h3>Common mistakes</h3>
+                    <p>Moving phrases into the right places is only half the job. Every join also needs a smooth edit point, or clicks give the edit away straight away. Check the very end of the file too: fade out cleanly or trim away any stray glitch.</p>
+                    <p>Tight vocal edits are easy to catch out. Zoom right in on the waveform and use short fades so the join stays clean.</p>
+                    <p>When we explain why fades and crossfades matter, cover three clear ideas: they stop clicks (never call a click &apos;clipping&apos;), because a click happens when a waveform is cut away from zero and leaves a sudden discontinuity; a fade brings the level down to zero at the region edge; and an overlapping crossfade blends two ringing sounds, such as a held synth pad or a ringing piano chord, without a sudden join.</p>
+                    <p>A click can also come from a synth envelope: a 0 ms release chops the waveform off mid-cycle while it is away from zero. Name the short release first, then explain or sketch what happens to the waveform itself at the cut.</p>
                     <p>Those are the moves on this bench: press <b>The click</b> and name the coral bar in one word; press <b>Zero crossing</b> and say what changed on the drawing; press <b>Repair fade</b> and say why 10 ms is enough; press <b>The tail</b>, hold dry, and say what the waveform hid.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>The click</b>, switch the bench to A-level, and write the three-mark answer from the stage before you read it above: the fault, its cause, what a fade does. Then snap the cut and check your second sentence against the drawing.</li>
-                        <li>Press <b>Past task: a click</b> and draw what the stage shows on paper: a waveform cut when it is not at zero displacement. That drawing is the second mark.</li>
+                        <li>Press <b>The click</b>, switch the bench to A-level, and write a full three-point explanation from the stage before you read it above: the fault, its cause, and what a fade does. Then snap the cut and check your second sentence against the drawing.</li>
+                        <li>Press <b>Task: a click</b> and sketch what the stage shows on paper: a waveform cut mid-cycle while it is away from zero.</li>
                         <li>With <b>Repair fade</b> on, drag Length up to 300 ms with Linear chosen and listen to the middle of the crossfade. Switch to Equal power. Say which one sounds smooth, and why.</li>
-                        <li>Press <b>The tail</b>, hold dry, and count how long the cymbal really rings. Then turn Length up until the fade reaches the silence, and say why a glitch at the end costs a mark.</li>
-                        <li>Press <b>Past task: crossfades</b>: a 15 ms equal-power crossfade at a zero crossing. Say what two of the four marks cost when it is left out.</li>
+                        <li>Press <b>The tail</b>, hold dry, and count how long the cymbal really rings. Then turn Length up until the fade reaches the silence, and say why a sudden cut at the end spoils the bounce.</li>
+                        <li>Press <b>Task: crossfades</b>: a 15 ms equal-power crossfade at a zero crossing. Turn Length down to 0 and listen to why smooth edit points matter on every join.</li>
                         <li>Turn Snap off, drag the cut one millisecond at a time, and watch the jump change size with the cycle. Say why a zero crossing is never far away on a sung note.</li>
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
-                        prompt="A past task: Explain why it is important to use fades or crossfades when joining two sections of truncated audio. (3 marks)"
-                        answer="Removes the clicks (not clipping), which are caused by a discontinuity, a non-zero point in the signal at the start or end of the region; a fade or crossfade creates a zero point there; and a crossfade on an overlapping join smooths two regions of sustaining sound, such as a cymbal crash or a strummed guitar."
+                        prompt="Explain why an engineer uses short fades or crossfades when editing two audio regions together."
+                        answer="Say three clear things: they prevent clicks (never call it clipping), because a hard cut away from zero creates a discontinuity in the waveform; a fade tapers the signal smoothly through zero at the region edge; and an overlapping crossfade blends two sustaining sounds, such as a held synth pad or a ringing piano chord, without an abrupt join."
                     />
                     <ExamCallout
-                        prompt="A past task: Explain why the envelope settings cause a click in bar 25. (2 marks)"
-                        answer="The release is too short (0 ms), so the envelope cuts the waveform mid-cycle, when it is not at zero displacement. A diagram of the waveform cut mid-cycle also earns the mark: the stage on The click, drawn."
+                        prompt="Explain why an amp envelope with a 0 ms release can produce an audible click when a synth note ends."
+                        answer="Say both parts: the release time is instant, so the volume drops to zero immediately; this chops the waveform off mid-cycle while it is away from zero, creating a sudden step. Sketching a wave cut off mid-cycle shows the same idea clearly."
                     />
                 </>
             ),
@@ -1045,7 +1045,7 @@ export default function EditBench({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={maths ? "The join at cycle zoom, the whole take above it, and the paper's drawing of the two regions and their fades" : 'The join at cycle zoom, with the whole take above it'}
+                aria-label={maths ? 'The join at cycle zoom, the whole take above it, and the fade diagram of the two regions and their fades' : 'The join at cycle zoom, with the whole take above it'}
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
