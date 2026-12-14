@@ -217,7 +217,12 @@ function paint(canvas, { box, span, line = null, wave = null, answer = null, bar
         for (let i = 1; i <= DIVS; i += 1) {
             const x = x0 + (i / DIVS) * w;
             const y = mid + type + 5;
-            g.strokeText(String(numbers[i - 1]), x, y);
+            // a knock-out of paper behind the number, so a square wave's edge
+            // falling on a division never strikes through it
+            const tw = g.measureText(String(numbers[i - 1])).width;
+            g.fillStyle = col.paper;
+            g.fillRect(x - tw / 2 - 2, y - type + 1, tw + 4, type + 2);
+            g.fillStyle = col.ink;
             g.fillText(String(numbers[i - 1]), x, y);
         }
 
@@ -432,7 +437,8 @@ export default function SquaredPaper({ back }) {
                     {total ? (
                         <span className={styles.marks}>
                             {q.bullets ? null : <span>({total})</span>}
-                            {state.checked ? <span className={styles.score}>{score.got}/{score.total}</span> : null}
+                            {/* the score's line is kept before Check, so the grid does not jump when it arrives */}
+                            <span className={styles.score}>{state.checked ? `${score.got}/${score.total}` : ''}</span>
                         </span>
                     ) : null}
                 </div>

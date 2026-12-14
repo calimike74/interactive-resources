@@ -195,6 +195,8 @@
 .score {
     font-family: var(--sans);
     font-size: 16px;
+    line-height: 22px;
+    min-height: 22px; /* the line is kept before Check, so the grid does not jump */
     color: var(--pen);
 }
 
