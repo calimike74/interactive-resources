@@ -10,6 +10,7 @@ import {
     read, answerOf, marksFor, scoreOf, verdict, shapeAt,
     fmtHz, fmtMs, fmtS,
 } from '@/lib/bench/paper-model';
+import { topicLabel } from '@/lib/naming';
 
 // Squared Paper (2.5): the exam page, not a bench.
 //
@@ -40,7 +41,7 @@ import {
 // examiner report's own line when a mark is lost. The measuring is
 // lib/bench/paper-model.js; this file draws.
 
-const CODE = '2.5 Numeracy';
+const CODE = topicLabel('numeracy'); // the topic's one name, lib/naming.json
 const TITLE = 'Squared Paper';
 
 // The grid as the paper rules it: 25 small squares across (five to a

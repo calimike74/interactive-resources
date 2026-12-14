@@ -14,6 +14,7 @@ import {
     picture, readings, binaryWord, rateIndex, rateFromPeriod, fmtKhz, fmtHzKhz, fmtLevels,
     applyPreset, setSource, setRateIndex, setRate, setBits, setFilter, setDither, setVolume, nyquist, levels,
 } from '@/lib/bench/adc-model';
+import { topicLabel } from '@/lib/naming';
 
 // The ADC Explorer (2.4), rebuilt 28 Sep 2026 to the Bench Standard from a
 // stacked reading page (two tabs, a slider, definition cards to copy). The
@@ -31,25 +32,37 @@ import {
 // stage draws at it. Every source is a real recording, the song first
 // (Mike, 28 Sep 2026: the test tone went).
 
-const CODE = '2.4 Digital and Analogue';
+const CODE = topicLabel('digital-analogue'); // the topic's one name, lib/naming.json
 const TITLE = 'ADC Explorer';
 const FILES = Object.fromEntries(SOURCE_IDS.map((id) => [id, SOURCES[id].file]));
 const ORIENTS = {
     core: 'Time runs across, voltage up. Blue is the sound going in; each dot is one sample.',
-    alevel: 'Beside the samples, the paper\'s two numbers: the highest frequency kept, and the dynamic range.',
+    alevel: 'Drag the bracket between two samples for the sample rate, the ruler on the left for bit depth, or the gold wall on the spectrum.',
     extension: 'Inside the converter: filter, sample and hold, quantiser, then every sample as a binary word.',
 };
 const TRIM_MIN_DB = -9;
 const TRIM_MAX_DB = 3;
 const GOOD_PEAK = 0.45; // a window worth drawing reaches this share of the file's peak
+const SPEC_FMIN = 20;
+const SPEC_FMAX = 24000;
+const SPEC_DB_MIN = -90;
+const SPEC_DB_MAX = 0;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const specHzToX = (hz, x0, w) => x0 + (Math.log(clamp(hz, SPEC_FMIN, SPEC_FMAX) / SPEC_FMIN) / Math.log(SPEC_FMAX / SPEC_FMIN)) * w;
+const specXToHz = (px, x0, w) => SPEC_FMIN * (SPEC_FMAX / SPEC_FMIN) ** clamp((px - x0) / Math.max(1, w), 0, 1);
 
 // ---- the graph ------------------------------------------------------------
 // input -> [anti-alias: eight biquads | straight through] -> the converter
 // (AudioWorklet) -> trim (the level match) -> wet -> master
 // input -> delay (the converter's own lag) -> dry -> master   (hold: analogue)
+// input -> analyser (4096-point FFT of the sound going in, for A-level spectrum)
 function buildAdcGraph(ctx, input, master) {
     const sr = ctx.sampleRate;
     const lag = converterDelay(sr);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0.72;
+    input.connect(analyser);
     const aa = FILTER_QS.map((q) => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = qToDb(q); return f; });
     input.connect(aa[0]);
     for (let i = 1; i < aa.length; i += 1) aa[i - 1].connect(aa[i]);
@@ -97,7 +110,7 @@ function buildAdcGraph(ctx, input, master) {
     function setTrim(gain) { glide(trim.gain, gain, ctx, 0.05); }
     function hold(on) { glide(wet.gain, on ? 0 : 1, ctx, 0.01); glide(dry.gain, on ? 1 : 0, ctx, 0.01); }
     function clear() { if (node) node.port.postMessage({ reset: true }); }
-    return { set, setTrim, hold, clear, ready, sampleRate: sr };
+    return { set, setTrim, hold, clear, ready, sampleRate: sr, analyser };
 }
 
 // A buffer's mono mix, cached on the buffer.
@@ -261,6 +274,7 @@ export default function ADCExplorer({ back }) {
     useEffect(() => { depthRef.current = depth; heldRef.current = held; });
     const geomRef = useRef(null);
     const dragRef = useRef(null);
+    const hoverHandleRef = useRef(null);
     const readRef = useRef(null);
     const lastPicRef = useRef(null);
     const zoomRef = useRef(1);
@@ -278,6 +292,7 @@ export default function ADCExplorer({ back }) {
             pink: v('--gen-4', '#d08fa8'),
             gold: v('--gold-bright', '#f0d48a'),
             lilac: v('--gen-3', '#a395c9'),
+            navy: v('--stage', '#17172b'),
             white: '#ffffff',
             ink: 'rgba(255, 255, 255, 0.86)',
             inkSoft: 'rgba(255, 255, 255, 0.62)',
@@ -293,8 +308,75 @@ export default function ADCExplorer({ back }) {
         const monoFace = v('--sans', 'sans-serif');
         const mono = `11.5px ${monoFace}`;
         const monoSmall = `10.5px ${monoFace}`;
+        const monoTiny = `9.5px ${monoFace}`;
         const monoBig = `13px ${monoFace}`;
         const monoHuge = `15px ${monoFace}`;
+        const withAlpha = (c, a) => {
+            if (c[0] === '#') {
+                const n = parseInt(c.slice(1), 16);
+                return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+            }
+            if (c.startsWith('rgb(')) return c.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+            return c.replace(/,\s*[\d.]+\)$/, `,${a})`);
+        };
+        const specBuf = new Float32Array(2048);
+        const lastSpec = new Float32Array(2048);
+        let hasSpec = false;
+        let lastSpecSource = null;
+        let lastSpecSr = 48000;
+
+        // A small rounded-corner instrument grip with ◀ ▶ or ▲ ▼ arrows.
+        function drawGrip(g2, cx, cy, dir, color, vis, compact) {
+            const ew = dir === 'ew';
+            const gw = ew ? (compact ? 24 : 26) : (compact ? 16 : 18);
+            const gh = ew ? (compact ? 16 : 18) : (compact ? 24 : 26);
+            const x = cx - gw / 2;
+            const y = cy - gh / 2;
+            const rad = 4;
+            const boxPath = () => {
+                g2.beginPath();
+                g2.moveTo(x + rad, y);
+                g2.lineTo(x + gw - rad, y);
+                g2.quadraticCurveTo(x + gw, y, x + gw, y + rad);
+                g2.lineTo(x + gw, y + gh - rad);
+                g2.quadraticCurveTo(x + gw, y + gh, x + gw - rad, y + gh);
+                g2.lineTo(x + rad, y + gh);
+                g2.quadraticCurveTo(x, y + gh, x, y + gh - rad);
+                g2.lineTo(x, y + rad);
+                g2.quadraticCurveTo(x, y, x + rad, y);
+                g2.closePath();
+            };
+            g2.save();
+            // Subtle outer ring so the grip reads as grabbable at a glance.
+            boxPath();
+            g2.strokeStyle = withAlpha(color, vis === 'active' ? 0.45 : vis === 'hover' ? 0.34 : 0.2);
+            g2.lineWidth = vis === 'idle' ? 4 : 5;
+            g2.stroke();
+            // Body
+            boxPath();
+            g2.fillStyle = vis === 'active' ? color : vis === 'hover' ? withAlpha(color, 0.22) : col.navy;
+            g2.fill();
+            g2.strokeStyle = vis === 'active' ? col.white : color;
+            g2.lineWidth = vis === 'idle' ? 1.6 : 2;
+            g2.stroke();
+            // Arrows: ◀ ▶ for horizontal handles, ▲ ▼ for vertical bit-depth handle.
+            g2.fillStyle = vis === 'active' ? col.navy : color;
+            const tip = compact ? 7.5 : 8.5;
+            const base = compact ? 2.8 : 3.2;
+            const wing = compact ? 3.2 : 3.6;
+            if (ew) {
+                g2.beginPath();
+                g2.moveTo(cx - tip, cy); g2.lineTo(cx - base, cy - wing); g2.lineTo(cx - base, cy + wing); g2.closePath();
+                g2.moveTo(cx + tip, cy); g2.lineTo(cx + base, cy - wing); g2.lineTo(cx + base, cy + wing); g2.closePath();
+                g2.fill();
+            } else {
+                g2.beginPath();
+                g2.moveTo(cx, cy - tip); g2.lineTo(cx - wing, cy - base); g2.lineTo(cx + wing, cy - base); g2.closePath();
+                g2.moveTo(cx, cy + tip); g2.lineTo(cx - wing, cy + base); g2.lineTo(cx + wing, cy + base); g2.closePath();
+                g2.fill();
+            }
+            g2.restore();
+        }
 
         // The signal the stage draws: the recording's own samples at the
         // playhead, filtered as the nodes
@@ -372,28 +454,48 @@ export default function ADCExplorer({ back }) {
             // axes, named on the stage
             g2.font = monoSmall; g2.fillStyle = col.inkFaint; g2.textAlign = 'center';
             const divMs = pic.windowMs / DIVS;
-            if (!opts.compact) for (let i = 1; i <= DIVS; i += 1) g2.fillText(fmtMsShort(i * divMs), x0 + (i / DIVS) * W, bottom + 13);
-            else g2.fillText(`${fmtMsShort(pic.windowMs)} ms`, x1 - 14, bottom + 13);
-            g2.textAlign = 'left'; g2.fillStyle = col.inkSoft;
-            g2.fillText('Time (ms) →', x0 + 2, bottom + (opts.narrow ? 27 : 13));
-            g2.save(); g2.translate(x0 - 38, mid); g2.rotate(-Math.PI / 2); g2.textAlign = 'center'; g2.fillText('Voltage', 0, 0); g2.restore();
-            g2.textAlign = 'right'; g2.fillStyle = col.inkFaint;
-            g2.fillText('+', x0 - 6, mid - half + 4); g2.fillText('0', x0 - 6, mid + 4); g2.fillText('−', x0 - 6, mid + half + 4);
-            if (zm > 1) { g2.textAlign = 'left'; g2.fillStyle = col.inkSoft; g2.fillText(`zoomed ×${zm} to fit`, x0 + 6, bottom - 8); }
-            if (opts.axes) {
-                // Sample rate lives on the time axis, bit depth on the voltage
-                // axis: each axis in its dial's colour, with its dial's number,
-                // because the two are the pair candidates swap.
+            if (opts.alevel) {
+                if (!opts.narrow) {
+                    for (let i = 1; i <= DIVS; i += 1) g2.fillText(fmtMsShort(i * divMs), x0 + (i / DIVS) * W, bottom + 13);
+                    g2.textAlign = 'left'; g2.fillStyle = col.inkSoft;
+                    g2.fillText('Time (ms) →', x0 + 2, bottom + 13);
+                    g2.save(); g2.translate(x0 - 46, mid); g2.rotate(-Math.PI / 2); g2.textAlign = 'center'; g2.fillText('Voltage', 0, 0); g2.restore();
+                } else {
+                    g2.textAlign = 'left'; g2.fillStyle = col.inkSoft;
+                    g2.fillText('Time (ms) →', x0 + 2, bottom + 12);
+                }
+                const signX = x0 - (opts.narrow ? 19 : 21);
+                g2.textAlign = 'right'; g2.fillStyle = col.inkFaint;
+                g2.fillText('+', signX, mid - half + 4); g2.fillText('0', signX, mid + 4); g2.fillText('−', signX, mid + half + 4);
+                // Bottom time-axis accent in the sample-rate colour
                 g2.lineWidth = 2;
                 g2.strokeStyle = col.gold; g2.beginPath(); g2.moveTo(x0, bottom + 0.5); g2.lineTo(x1, bottom + 0.5); g2.stroke();
-                g2.strokeStyle = col.lilac; g2.beginPath(); g2.moveTo(x0 - 0.5, top); g2.lineTo(x0 - 0.5, bottom); g2.stroke();
                 g2.lineWidth = 1;
-                const tag = `bit depth ${s.bits} ↕ 2${sup(s.bits)} = ${fmtLevels(s.bits)} levels${gap < 3.2 ? ', too fine to draw' : ''}`;
-                g2.font = mono; g2.textAlign = 'right';
-                const tw = g2.measureText(tag).width;
-                const tx = gap >= 6 ? x1 - 30 : x1 - 8; // clear of the step bracket
-                g2.fillStyle = 'rgba(23, 23, 43, 0.82)'; g2.fillRect(tx - tw - 6, bottom - 22, tw + 12, 18);
-                g2.fillStyle = col.lilac; g2.fillText(tag, tx, bottom - 9);
+            } else {
+                if (!opts.compact) for (let i = 1; i <= DIVS; i += 1) g2.fillText(fmtMsShort(i * divMs), x0 + (i / DIVS) * W, bottom + 13);
+                else g2.fillText(`${fmtMsShort(pic.windowMs)} ms`, x1 - 14, bottom + 13);
+                g2.textAlign = 'left'; g2.fillStyle = col.inkSoft;
+                g2.fillText('Time (ms) →', x0 + 2, bottom + (opts.narrow ? 27 : 13));
+                g2.save(); g2.translate(x0 - 38, mid); g2.rotate(-Math.PI / 2); g2.textAlign = 'center'; g2.fillText('Voltage', 0, 0); g2.restore();
+                g2.textAlign = 'right'; g2.fillStyle = col.inkFaint;
+                g2.fillText('+', x0 - 6, mid - half + 4); g2.fillText('0', x0 - 6, mid + 4); g2.fillText('−', x0 - 6, mid + half + 4);
+            }
+            if (zm > 1) {
+                g2.textAlign = 'left'; g2.fillStyle = col.inkSoft;
+                g2.fillText(opts.alevel && opts.narrow ? `zoomed ×${zm}` : `zoomed ×${zm} to fit`, x0 + 6, bottom - 8);
+            }
+            if (opts.alevel) {
+                const lvlTxt = gap < 3.2
+                    ? `${fmtLevels(s.bits)} levels, too fine to draw`
+                    : `${fmtLevels(s.bits)} levels`;
+                g2.font = opts.narrow ? monoTiny : monoSmall; g2.textAlign = 'right';
+                const tw = g2.measureText(lvlTxt).width;
+                const tx = (gap >= 6 && !opts.narrow) ? x1 - 30 : x1 - 8;
+                const zoomW = zm > 1 ? g2.measureText(opts.narrow ? `zoomed ×${zm}` : `zoomed ×${zm} to fit`).width + 14 : 0;
+                if (tx - tw - 6 > x0 + zoomW) {
+                    g2.fillStyle = 'rgba(23, 23, 43, 0.82)'; g2.fillRect(tx - tw - 5, bottom - 19, tw + 10, 15);
+                    g2.fillStyle = col.lilac; g2.fillText(lvlTxt, tx, bottom - 8);
+                }
                 g2.font = monoSmall;
             } else if (gap < 3.2 && !opts.compact && !opts.narrow) {
                 g2.textAlign = 'right'; g2.fillStyle = col.lilac;
@@ -457,9 +559,98 @@ export default function ADCExplorer({ back }) {
             }
             g2.restore();
 
-            // the sample period, bracketed and draggable (Core and A-level)
+            // A-level: vertical quantisation ruler and ▲ ▼ grip on the left edge of the wave plot
             let handle = null;
-            if (opts.bracket && inside.length >= 2) {
+            let bitsHandle = null;
+            if (opts.alevel) {
+                const rx0 = x0 - (opts.narrow ? 14 : 16);
+                const rx1 = x0 - 2;
+                const rxMid = (rx0 + rx1) / 2;
+                g2.fillStyle = 'rgba(163, 149, 201, 0.08)';
+                g2.fillRect(rx0, top, rx1 - rx0, H);
+                if (gap >= 3.2) {
+                    g2.strokeStyle = withAlpha(col.lilac, 0.85); g2.lineWidth = 1;
+                    const n = 2 ** (s.bits - 1);
+                    const reach = Math.ceil(1.08 / (step * zm));
+                    for (let c = Math.max(-n, -reach); c <= Math.min(n - 1, reach); c += 1) {
+                        const y = Math.round(yOf(c * step)) + 0.5;
+                        if (y < top || y > bottom) continue;
+                        g2.beginPath(); g2.moveTo(rx0 + 1, y); g2.lineTo(rx1, y); g2.stroke();
+                    }
+                } else {
+                    g2.fillStyle = withAlpha(col.lilac, 0.2);
+                    g2.fillRect(rx0 + 1, top + 1, rx1 - rx0 - 1, H - 2);
+                    g2.strokeStyle = withAlpha(col.lilac, 0.34); g2.lineWidth = 1;
+                    g2.beginPath();
+                    for (let y = Math.ceil(top) + 1.5; y < bottom - 1; y += 2) {
+                        g2.moveTo(rx0 + 1, y); g2.lineTo(rx1, y);
+                    }
+                    g2.stroke();
+                }
+                g2.strokeStyle = col.lilac; g2.lineWidth = 1.5;
+                g2.beginPath(); g2.moveTo(x0 - 0.5, top); g2.lineTo(x0 - 0.5, bottom); g2.stroke();
+                g2.lineWidth = 1;
+                g2.font = opts.narrow ? monoTiny : monoSmall; g2.fillStyle = col.lilac; g2.textAlign = 'center';
+                g2.fillText(`${s.bits} bit`, rxMid, top - 5);
+                const ryTop = top + (opts.narrow ? 14 : 16);
+                const ryBot = bottom - (opts.narrow ? 14 : 16);
+                const bitFrac = (s.bits - BITS_MIN) / (BITS_MAX - BITS_MIN);
+                const bitY = ryBot - bitFrac * (ryBot - ryTop);
+                const bitVis = dragRef.current?.kind === 'bits' ? 'active' : hoverHandleRef.current === 'bits' ? 'hover' : 'idle';
+                drawGrip(g2, rxMid, bitY, 'ns', col.lilac, bitVis, opts.narrow);
+                bitsHandle = { x: rxMid, y: bitY, rx0, rx1, top, bottom, ryTop, ryBot };
+
+                // Sample-gap bracket and ◀ ▶ grip between two neighbouring samples, clear of the left ruler
+                if (inside.length >= 2) {
+                    const minX = x0 + (opts.narrow ? 44 : 56);
+                    let idx = inside.findIndex((sm, i) => i < inside.length - 1 && xOf(sm.t) >= minX);
+                    if (idx < 0) idx = 0;
+                    const sm0 = inside[idx];
+                    const sm1 = inside[idx + 1];
+                    const bx0 = xOf(sm0.t);
+                    const bx1 = xOf(sm1.t);
+                    const by = top + (opts.narrow ? 16 : 18);
+                    // Subtle guide lines connecting the bracket to the two neighbouring sample dots
+                    g2.save();
+                    g2.strokeStyle = withAlpha(col.gold, 0.35); g2.lineWidth = 1; g2.setLineDash([2, 3]);
+                    g2.beginPath();
+                    if (yOf(sm0.q) > by + 8) { g2.moveTo(bx0, by + 6); g2.lineTo(bx0, yOf(sm0.q)); }
+                    if (yOf(sm1.q) > by + 8) { g2.moveTo(bx1, by + 6); g2.lineTo(bx1, yOf(sm1.q)); }
+                    g2.stroke();
+                    g2.restore();
+                    // Two short vertical ticks joined by a bracket
+                    g2.strokeStyle = col.gold; g2.lineWidth = 1.8;
+                    g2.beginPath();
+                    g2.moveTo(bx0, by - 6); g2.lineTo(bx0, by + 6);
+                    g2.moveTo(bx0, by); g2.lineTo(bx1, by);
+                    g2.moveTo(bx1, by - 6); g2.lineTo(bx1, by + 6);
+                    g2.stroke();
+                    const gripW = opts.narrow ? 24 : 26;
+                    const wideGap = bx1 - bx0 >= gripW + 8;
+                    const gx = wideGap ? (bx0 + bx1) / 2 : bx1 + gripW / 2 + 4;
+                    if (!wideGap) {
+                        g2.beginPath(); g2.moveTo(bx1, by); g2.lineTo(gx - gripW / 2, by); g2.stroke();
+                    }
+                    g2.lineWidth = 1;
+                    const rateVis = dragRef.current?.kind === 'rate' ? 'active' : hoverHandleRef.current === 'rate' ? 'hover' : 'idle';
+                    drawGrip(g2, gx, by, 'ew', col.gold, rateVis, opts.narrow);
+                    g2.font = opts.narrow ? monoSmall : mono;
+                    const btxt = `${fmtKhz(s.rate)}: a sample every ${fmtMsShort(T)} ms`;
+                    const bw = g2.measureText(btxt).width;
+                    let lx = Math.max(bx1, gx + gripW / 2) + 8;
+                    let ly = by + 4;
+                    if (lx + bw + 6 > x1 - 4) {
+                        lx = Math.max(x0 + 6, x1 - bw - 8);
+                        if (lx < gx + gripW / 2 + 4) ly = by + 20;
+                    }
+                    g2.fillStyle = 'rgba(23, 23, 43, 0.86)';
+                    g2.fillRect(lx - 4, ly - 13, bw + 8, 17);
+                    g2.fillStyle = col.gold; g2.textAlign = 'left';
+                    g2.fillText(btxt, lx, ly);
+                    handle = { x: gx, y: by, bx0, bx1, msPerPx: pic.windowMs / W };
+                }
+            } else if (opts.bracket && inside.length >= 2) {
+                // the sample period, bracketed and draggable (Core)
                 const bx0 = xOf(0); const bx1 = xOf(T); const by = top + 12;
                 g2.strokeStyle = col.gold; g2.lineWidth = 1.5;
                 g2.beginPath(); g2.moveTo(bx0, by - 5); g2.lineTo(bx0, by + 5); g2.moveTo(bx0, by); g2.lineTo(bx1, by); g2.moveTo(bx1, by - 5); g2.lineTo(bx1, by + 5); g2.stroke();
@@ -476,7 +667,7 @@ export default function ADCExplorer({ back }) {
             }
             // one step (A-level), bracketed below the centre line at the right,
             // drawn last so the wave never covers it
-            if (opts.axes && gap >= 6) {
+            if (opts.alevel && gap >= 6 && !opts.narrow) {
                 const sx = x1 - 12; const y0 = yOf(0); const y1 = yOf(-step);
                 g2.strokeStyle = col.lilac; g2.lineWidth = 2;
                 g2.beginPath(); g2.moveTo(sx - 5, y0); g2.lineTo(sx + 5, y0); g2.moveTo(sx, y0); g2.lineTo(sx, y1); g2.moveTo(sx - 5, y1); g2.lineTo(sx + 5, y1); g2.stroke(); g2.lineWidth = 1;
@@ -485,87 +676,255 @@ export default function ADCExplorer({ back }) {
                 g2.fillStyle = 'rgba(23, 23, 43, 0.9)'; g2.fillRect(sx - lw - 14, ly2 - 9, lw + 8, 17);
                 g2.fillStyle = col.lilac; g2.fillText('one step', sx - 10, ly2 + 4);
             }
-            return { xOf, yOf, handle, half, mid };
+            return { xOf, yOf, handle, bitsHandle, half, mid };
         }
 
-        // ---- A-level: the paper's two numbers, beside the plot ----
-        function drawNumbers(g2, R, s, rdd) {
-            const { x0, x1, top, bottom } = R;
-            const W = x1 - x0;
-            const hB = Math.max(72, Math.min(96, Math.round((bottom - top) * 0.4)));
-            // (1) the frequency line: 0 to the rate, half of it marked, the
-            // source's top band on it: kept, cut by the filter, or folding
-            const A = { top, bottom: bottom - hB - 8 };
-            g2.strokeStyle = col.line; g2.strokeRect(x0 + 0.5, A.top + 0.5, W - 1, A.bottom - A.top - 1);
-            g2.font = monoSmall; g2.fillStyle = col.gold; g2.textAlign = 'left';
-            g2.fillText('SAMPLE RATE → HIGHEST FREQUENCY KEPT', x0 + 10, A.top + 16);
-            const maxK = Math.max(s.rate, 22);
-            const lx0 = x0 + 18; const lx1 = x1 - 18;
-            const ly = Math.round(Math.max(A.top + 64, Math.min(A.bottom - 36, A.top + (A.bottom - A.top) * 0.66)));
-            const xk = (k) => lx0 + (Math.min(k, maxK) / maxK) * (lx1 - lx0);
+        // ---- A-level: live spectrum with Nyquist brick wall, and bit-depth range bar beneath ----
+        function drawSpectrumAndRange(g2, S, B, s, rdd, specState, narrow) {
+            const SW = S.x1 - S.x0;
+            const SH = S.bottom - S.top;
+            g2.fillStyle = col.screen; g2.fillRect(S.x0, S.top, SW, SH);
+            g2.strokeStyle = col.line; g2.strokeRect(S.x0 + 0.5, S.top + 0.5, SW - 1, SH - 1);
+
+            if (!narrow) {
+                g2.font = monoSmall; g2.fillStyle = col.inkSoft; g2.textAlign = 'left';
+                g2.fillText('Spectrum of the sound going in', S.x0 + 10, S.top + 14);
+            }
+
+            const sx0 = S.x0 + (narrow ? 30 : 36);
+            const sx1 = S.x1 - (narrow ? 10 : 12);
+            const sw = Math.max(40, sx1 - sx0);
+            const st = S.top + (narrow ? 24 : 44);
+            const sb = S.bottom - (narrow ? 18 : 22);
+            const sh = Math.max(24, sb - st);
+            const fx = (hz) => specHzToX(hz, sx0, sw);
+            const dbY = (db) => st + sh * (1 - clamp((db - SPEC_DB_MIN) / (SPEC_DB_MAX - SPEC_DB_MIN), 0, 1));
+
+            // Horizontal dB grid lines and labels up the left side
+            const dbTicks = sh < 84 ? [0, -45, -90] : [0, -30, -60, -90];
+            g2.font = narrow ? monoTiny : monoSmall;
+            g2.textAlign = 'right';
+            dbTicks.forEach((db) => {
+                const y = Math.round(dbY(db)) + 0.5;
+                g2.strokeStyle = col.grid; g2.beginPath(); g2.moveTo(sx0, y); g2.lineTo(sx1, y); g2.stroke();
+                g2.fillStyle = col.inkFaint;
+                g2.fillText(db === 0 ? '0 dB' : `−${Math.abs(db)}`, sx0 - 5, y + 3.5);
+            });
+
+            // Vertical log frequency grid lines and ticks (100 Hz, 1k, 10k, 20k)
+            g2.strokeStyle = col.grid;
+            g2.beginPath();
+            [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach((f) => {
+                const gx = Math.round(fx(f)) + 0.5;
+                g2.moveTo(gx, st); g2.lineTo(gx, sb);
+            });
+            g2.stroke();
+            g2.strokeStyle = col.line;
+            g2.strokeRect(sx0 + 0.5, st + 0.5, sw - 1, sh - 1);
+
+            g2.font = narrow ? monoTiny : monoSmall; g2.fillStyle = col.inkFaint;
+            [[100, '100 Hz'], [1000, '1k'], [10000, '10k'], [20000, '20k']].forEach(([f, lbl]) => {
+                const tx = fx(f);
+                g2.textAlign = f === 20000 ? 'right' : 'center';
+                g2.fillText(lbl, f === 20000 ? Math.min(sx1, tx + 8) : tx, sb + (narrow ? 12 : 14));
+            });
+
+            // Source's named band bracket over the spectrum (e.g. "its hi-hats: 6 to 12 kHz")
+            const band = rdd.band;
+            const bandX0 = fx(band.lo * 1000);
+            const bandX1 = fx(band.hi * 1000);
+            g2.fillStyle = withAlpha(col.blue, 0.08);
+            g2.fillRect(bandX0, st + 1, Math.max(2, bandX1 - bandX0), sh - 2);
+            const brY = st - 5;
+            g2.strokeStyle = col.blue; g2.lineWidth = 1.5;
+            g2.beginPath();
+            g2.moveTo(bandX0, brY + 4); g2.lineTo(bandX0, brY);
+            g2.lineTo(bandX1, brY); g2.lineTo(bandX1, brY + 4);
+            g2.stroke(); g2.lineWidth = 1;
+            const bandTxt = `its ${band.name}: ${band.lo} to ${band.hi} kHz`;
+            g2.font = narrow ? monoTiny : monoSmall; g2.fillStyle = col.blue; g2.textAlign = 'left';
+            const bandW = g2.measureText(bandTxt).width;
+            const bandLx = clamp((bandX0 + bandX1) / 2 - bandW / 2, sx0, Math.max(sx0, sx1 - bandW));
+            g2.fillText(bandTxt, bandLx, brY - 4);
+
+            // Nyquist filter wall position
             const ny = nyquist(s.rate);
-            const band = Math.max(12, Math.min(26, ly - A.top - 44));
-            g2.fillStyle = 'rgba(127, 176, 196, 0.16)'; g2.fillRect(xk(0), ly - band, xk(ny) - xk(0), band);
-            g2.fillStyle = col.blue; g2.textAlign = 'center'; g2.font = monoSmall;
-            if (xk(ny) - xk(0) > 44) g2.fillText('kept', (xk(0) + xk(ny)) / 2, ly - band - 5);
-            if (ny < 20 && s.filter) {
-                g2.fillStyle = 'rgba(208, 138, 128, 0.18)'; g2.fillRect(xk(ny), ly - band, xk(20) - xk(ny), band);
-                g2.fillStyle = col.coral; g2.fillText('cut', (xk(ny) + xk(20)) / 2, ly - band - 5);
+            const nyHz = ny * 1000;
+            const wallX = fx(nyHz);
+            const cutVisible = nyHz < SPEC_FMAX - 50;
+
+            // Shaded region above the filter wall
+            if (cutVisible) {
+                g2.fillStyle = withAlpha(col.coral, 0.14);
+                g2.fillRect(wallX, st + 1, Math.max(0, sx1 - wallX - 1), sh - 2);
             }
-            // the source's top band, as a bar on the line
-            const sb = rdd.band;
-            g2.fillStyle = col.blue; g2.globalAlpha = 0.85;
-            g2.fillRect(xk(sb.lo), ly - 7, xk(sb.hi) - xk(sb.lo), 6); g2.globalAlpha = 1;
+            // Folded alias band when the anti-alias filter is off
             if (rdd.fold) {
-                // folding: the part above half the rate lands back below it
-                const xf = (xk(Math.max(sb.lo, ny)) + xk(sb.hi)) / 2;
-                const xa0 = xk(rdd.fold.lo); const xa1 = xk(rdd.fold.hi);
-                g2.fillStyle = col.coral; g2.fillRect(xa0, ly - 7, Math.max(2, xa1 - xa0), 6);
-                const xa = (xa0 + xa1) / 2;
-                g2.strokeStyle = col.coral; g2.lineWidth = 1.5;
-                const apex = Math.max(A.top + 26, ly - band - 16);
-                g2.beginPath(); g2.moveTo(xf, ly - 10); g2.quadraticCurveTo((xf + xa) / 2, 2 * apex - (ly - 10), xa, ly - 10); g2.stroke(); g2.lineWidth = 1;
-                g2.fillStyle = col.coral; g2.beginPath(); g2.moveTo(xa, ly - 8); g2.lineTo(xa - 5, ly - 17); g2.lineTo(xa + 5, ly - 17); g2.fill();
+                const fx0 = fx(Math.max(SPEC_FMIN, rdd.fold.lo * 1000));
+                const fx1 = fx(Math.max(SPEC_FMIN, rdd.fold.hi * 1000));
+                g2.fillStyle = withAlpha(col.coral, 0.65);
+                g2.fillRect(fx0, sb - 5, Math.max(3, fx1 - fx0), 4);
             }
-            g2.strokeStyle = col.inkSoft; g2.beginPath(); g2.moveTo(lx0, ly + 0.5); g2.lineTo(lx1, ly + 0.5); g2.stroke();
-            g2.strokeStyle = col.gold; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(xk(ny), ly - band - 4); g2.lineTo(xk(ny), ly + 4); g2.stroke(); g2.lineWidth = 1;
-            // row one under the line: 0, half the rate, the rate
-            g2.font = monoSmall; g2.fillStyle = col.inkFaint;
-            g2.textAlign = 'left'; g2.fillText('0', lx0 - 3, ly + 14);
-            const halfTxt = `half: ${fmtKhz(ny)}`;
-            const hw = g2.measureText(halfTxt).width;
-            const hx = Math.max(lx0 + 12 + hw / 2, Math.min(lx1 - hw / 2 - 40, xk(ny)));
-            if (xk(s.rate) - (hx + hw / 2) > 36 && s.rate <= maxK) { g2.textAlign = 'right'; g2.fillText(fmtKhz(s.rate), Math.min(lx1 + 3, xk(s.rate) + 12), ly + 14); }
-            g2.fillStyle = col.gold; g2.textAlign = 'center'; g2.fillText(halfTxt, hx, ly + 14);
-            // row two: what the band is, and where it went
-            g2.textAlign = 'left'; g2.fillStyle = col.blue;
-            const what = rdd.fold ? `${sb.name}, ${sb.lo} to ${sb.hi} kHz: fold to ${rdd.fold.lo < 0.1 ? 0 : fmtHzKhz(rdd.fold.lo).replace(' kHz', '')} to ${fmtHzKhz(rdd.fold.hi)}` : `${sb.name}, ${sb.lo} to ${sb.hi} kHz: ${sb.hi <= ny ? 'kept' : sb.lo < ny ? `cut above ${fmtKhz(ny)}` : 'cut by the filter'}`;
-            g2.fillStyle = rdd.fold ? col.coral : col.blue; g2.fillText(what, lx0 - 3, ly + 29);
-            // (2) the levels and the range: n bits, 2^n levels, about 6 dB a bit
-            const B = { top: bottom - hB, bottom };
-            g2.strokeStyle = col.line; g2.strokeRect(x0 + 0.5, B.top + 0.5, W - 1, B.bottom - B.top - 1);
-            g2.font = monoSmall; g2.fillStyle = col.lilac; g2.textAlign = 'left';
-            g2.fillText('BIT DEPTH → DYNAMIC RANGE', x0 + 10, B.top + 16);
-            g2.font = monoBig; g2.fillStyle = col.ink;
-            g2.fillText(`2${sup(s.bits)} = ${fmtLevels(s.bits)} levels`, x0 + 10, B.top + 36);
-            const bx0 = x0 + 12; const bx1 = x1 - 14; const byy = B.bottom - 20;
-            const xd = (db) => bx0 + (db / 144) * (bx1 - bx0);
-            g2.fillStyle = 'rgba(163, 149, 201, 0.22)'; g2.fillRect(bx0, byy - 9, bx1 - bx0, 9);
-            g2.fillStyle = col.lilac; g2.fillRect(bx0, byy - 9, xd(rdd.dynamicRange) - bx0, 9);
-            g2.font = monoSmall; g2.textAlign = 'center';
-            for (const [db, name] of [[48, '8 bit'], [96, '16'], [144, '24']]) {
-                g2.strokeStyle = col.inkFaint; g2.beginPath(); g2.moveTo(xd(db) + 0.5, byy - 12); g2.lineTo(xd(db) + 0.5, byy + 2); g2.stroke();
-                g2.fillStyle = col.inkFaint; g2.fillText(name, Math.min(bx1 - 10, xd(db)), byy + 13);
+
+            // Live (or last faded) spectrum curve from the AnalyserNode
+            if (specState.data) {
+                const arr = specState.data;
+                const binHz = specState.sr / (arr.length * 2);
+                const pts = [];
+                let curCol = -1;
+                let colMax = SPEC_DB_MIN;
+                let colX = sx0;
+                for (let i = 1; i < arr.length; i += 1) {
+                    const f = i * binHz;
+                    if (f < SPEC_FMIN) continue;
+                    if (f > SPEC_FMAX) break;
+                    const px = fx(f);
+                    const db = Number.isFinite(arr[i]) ? clamp(arr[i], SPEC_DB_MIN, SPEC_DB_MAX) : SPEC_DB_MIN;
+                    const colIdx = Math.floor(px / 1.5);
+                    if (colIdx !== curCol) {
+                        if (curCol >= 0) pts.push([colX, dbY(colMax)]);
+                        curCol = colIdx;
+                        colMax = db;
+                        colX = px;
+                    } else if (db > colMax) {
+                        colMax = db;
+                    }
+                }
+                if (curCol >= 0) pts.push([colX, dbY(colMax)]);
+
+                if (pts.length > 1) {
+                    const traceCurve = (close) => {
+                        g2.beginPath();
+                        pts.forEach(([px, py], i) => { if (i === 0) g2.moveTo(px, py); else g2.lineTo(px, py); });
+                        if (close) {
+                            g2.lineTo(pts[pts.length - 1][0], sb);
+                            g2.lineTo(pts[0][0], sb);
+                            g2.closePath();
+                        }
+                    };
+                    // Kept portion below the wall
+                    g2.save();
+                    g2.beginPath(); g2.rect(sx0, st, Math.max(0, wallX - sx0), sh); g2.clip();
+                    traceCurve(true);
+                    g2.fillStyle = withAlpha(col.blue, specState.faded ? 0.14 : 0.30);
+                    g2.fill();
+                    traceCurve(false);
+                    g2.strokeStyle = withAlpha(col.blue, specState.faded ? 0.46 : 0.92);
+                    g2.lineWidth = 1.6; g2.lineJoin = 'round'; g2.stroke();
+                    g2.restore();
+                    // Cut portion above the wall
+                    if (cutVisible) {
+                        g2.save();
+                        g2.beginPath(); g2.rect(wallX, st, Math.max(0, sx1 - wallX), sh); g2.clip();
+                        traceCurve(true);
+                        g2.fillStyle = withAlpha(col.coral, specState.faded ? 0.12 : 0.28);
+                        g2.fill();
+                        traceCurve(false);
+                        g2.strokeStyle = withAlpha(col.coral, specState.faded ? 0.42 : 0.72);
+                        g2.lineWidth = 1.3; g2.lineJoin = 'round'; g2.stroke();
+                        g2.restore();
+                    }
+                }
+            } else {
+                // No frame captured yet
+                g2.font = narrow ? monoTiny : monoSmall;
+                g2.fillStyle = col.inkFaint;
+                g2.textAlign = 'center';
+                const prompt = 'press Play to see the sound\'s spectrum';
+                const pw = g2.measureText(prompt).width;
+                const pxCenter = wallX - sx0 > pw + 24 ? (sx0 + wallX) / 2 : (sx0 + sx1) / 2;
+                const pyPrompt = wallX - sx0 > pw + 24 ? st + sh * 0.54 : st + sh * 0.78;
+                g2.fillText(prompt, pxCenter, pyPrompt);
             }
-            g2.textAlign = 'right'; g2.fillStyle = col.lilac; g2.font = monoBig;
-            g2.fillText(`${s.bits} × 6 ≈ ${rdd.dynamicRange} dB`, x1 - 10, B.top + 16);
+
+            // "kept" and "cut: above ..." labels inside top of spectrum
+            g2.font = narrow ? monoTiny : monoSmall;
+            const keptW = g2.measureText('kept').width;
+            if (wallX - sx0 >= keptW + 14) {
+                g2.fillStyle = col.blue; g2.textAlign = 'left';
+                g2.fillText('kept', sx0 + 6, st + 13);
+            }
+            // The Nyquist filter wall line and draggable ◀ ▶ grip
+            const wallXDraw = Math.round(wallX) + 0.5;
+            g2.save();
+            g2.strokeStyle = col.gold; g2.lineWidth = 2;
+            if (!s.filter) g2.setLineDash([4, 3]);
+            g2.beginPath(); g2.moveTo(wallXDraw, st); g2.lineTo(wallXDraw, sb); g2.stroke();
+            g2.restore();
+            // the cut label after the wall, so its backing covers the line where they cross
+            g2.font = narrow ? monoTiny : monoSmall;
+            if (cutVisible) {
+                const cutTxt = s.filter ? `cut: above ${fmtKhz(ny)}` : `aliases: above ${fmtKhz(ny)}`;
+                const cw = g2.measureText(cutTxt).width;
+                if (sx1 - wallX >= cw + 12) {
+                    g2.fillStyle = col.coral; g2.textAlign = 'left';
+                    g2.fillText(cutTxt, wallX + 6, st + 13);
+                } else if (sx1 - 6 - cw > sx0 + keptW + 18) {
+                    g2.fillStyle = 'rgba(23, 23, 43, 0.82)';
+                    g2.fillRect(sx1 - 6 - cw - 4, st + 3, cw + 8, 14);
+                    g2.fillStyle = col.coral; g2.textAlign = 'right';
+                    g2.fillText(cutTxt, sx1 - 6, st + 13);
+                } else if (sx1 - wallX >= 28) {
+                    g2.fillStyle = col.coral; g2.textAlign = 'center';
+                    g2.fillText('cut', (wallX + sx1) / 2, st + 13);
+                }
+            }
+
+            const gripX = clamp(wallX, sx0 + (narrow ? 12 : 13), sx1 - (narrow ? 6 : 7));
+            // below the 'cut: above' label (top 18px) on a short spectrum too: on a phone they met (13 Dec)
+            const wallY = Math.round(st + Math.max(sh * 0.55, 36));
+            const wallVis = dragRef.current?.kind === 'wall' ? 'active' : hoverHandleRef.current === 'wall' ? 'hover' : 'idle';
+            drawGrip(g2, gripX, wallY, 'ew', col.gold, wallVis, narrow);
+
+            // Label: "half the rate: 10 kHz"
+            const wallTxt = `half the rate: ${fmtKhz(ny)}`;
+            g2.font = narrow ? monoTiny : monoSmall;
+            const wt = g2.measureText(wallTxt).width;
+            const placeLeft = wallX - sx0 > wt + 18;
+            const wlx = placeLeft ? wallX - 8 : Math.min(sx1 - wt - 4, wallX + 8);
+            const wly = sb - 8;
+            g2.fillStyle = 'rgba(23, 23, 43, 0.86)';
+            g2.fillRect((placeLeft ? wlx - wt : wlx) - 4, wly - 11, wt + 8, 15);
+            g2.fillStyle = col.gold;
+            g2.textAlign = placeLeft ? 'right' : 'left';
+            g2.fillText(wallTxt, wlx, wly);
+
+            // Under the spectrum: one-line bit depth + levels + dynamic range with a thin 0 to 144 dB bar
+            const bW = B.x1 - B.x0;
+            const rangeTxt = `bit depth ${s.bits}: 2${sup(s.bits)} = ${fmtLevels(s.bits)} levels, about ${rdd.dynamicRange} dB of range`;
+            g2.font = mono;
+            if (g2.measureText(rangeTxt).width > bW) g2.font = monoSmall;
+            if (g2.measureText(rangeTxt).width > bW) g2.font = monoTiny;
+            g2.fillStyle = col.ink; g2.textAlign = 'left';
+            g2.fillText(rangeTxt, B.x0, B.top + (narrow ? 10 : 12));
+
+            const barY = B.top + (narrow ? 16 : 20);
+            const barH = 6;
+            const xd = (db) => B.x0 + (clamp(db, 0, 144) / 144) * bW;
+            g2.fillStyle = 'rgba(163, 149, 201, 0.22)';
+            g2.fillRect(B.x0, barY, bW, barH);
+            g2.fillStyle = col.lilac;
+            g2.fillRect(B.x0, barY, xd(rdd.dynamicRange) - B.x0, barH);
+            g2.font = monoTiny;
+            for (const [db, lbl] of [[0, '0'], [48, '48'], [96, '96'], [144, '144 dB']]) {
+                const tx = xd(db);
+                if (db > 0 && db < 144) {
+                    g2.strokeStyle = col.inkFaint;
+                    g2.beginPath(); g2.moveTo(Math.round(tx) + 0.5, barY - 1); g2.lineTo(Math.round(tx) + 0.5, barY + barH + 2); g2.stroke();
+                }
+                g2.fillStyle = col.inkFaint;
+                g2.textAlign = db === 0 ? 'left' : db === 144 ? 'right' : 'center';
+                g2.fillText(lbl, tx, barY + barH + (narrow ? 10 : 12));
+            }
+
+            return { x: gripX, y: wallY, wallX, sx0, sx1, st, sb };
         }
 
         // ---- A-level: the rounding error, beneath the plot ----
-        function drawError(g2, E, s, pic, plot) {
+        function drawError(g2, E, s, pic, plot, opts = {}) {
             const { x0, x1, top, bottom } = E;
             const mid = (top + bottom) / 2;
-            const halfH = (bottom - top) / 2 - 4;
+            const halfH = Math.max(4, (bottom - top) / 2 - 3);
             const halfStep = 0.5 / 2 ** (s.bits - 1);
             g2.fillStyle = col.screen; g2.fillRect(x0, top, x1 - x0, bottom - top);
             g2.strokeStyle = col.line; g2.strokeRect(x0 + 0.5, top + 0.5, x1 - x0 - 1, bottom - top - 1);
@@ -582,8 +941,8 @@ export default function ADCExplorer({ back }) {
                 const bw = Math.max(1.5, Math.min(6, spacing * 0.5));
                 g2.fillRect(x - bw / 2, Math.min(mid, mid - h), bw, Math.max(1, Math.abs(h)));
             });
-            g2.font = monoSmall; g2.textAlign = 'right'; g2.fillStyle = col.pink;
-            g2.fillText('ROUNDING ERROR: never more than half a step', x1, top - 5);
+            g2.font = opts.narrow ? monoTiny : monoSmall; g2.textAlign = 'right'; g2.fillStyle = col.pink;
+            g2.fillText('rounding error, never more than half a step', x1, top - (opts.narrow ? 4 : 5));
         }
 
         // ---- Extension: the converter opened, and the words it stores ----
@@ -722,12 +1081,49 @@ export default function ADCExplorer({ back }) {
             }
             g2.setTransform(dpr, 0, 0, dpr, 0, 0);
             g2.clearRect(0, 0, w, hgt);
-            const sr = graphRef.current?.sampleRate || 48000;
+            const gr = graphRef.current;
+            const sr = gr?.sampleRate || 48000;
             const sig = signalNow(s, sr);
             const legend = {};
             let handle = null;
+            let bitsHandle = null;
+            let wallHandle = null;
             let plot = null;
+            let waveRightX = w - 30;
             const narrow = w < 700;
+
+            // Live input spectrum for A-level (last frame held faded when stopped)
+            const specState = { data: null, faded: false, sr };
+            if (d === 'alevel') {
+                if (lastSpecSource !== s.source) {
+                    hasSpec = false;
+                    lastSpecSource = s.source;
+                }
+                if (playingRef.current && gr?.analyser) {
+                    gr.analyser.getFloatFrequencyData(specBuf);
+                    let pk = -Infinity;
+                    for (let i = 1; i < specBuf.length; i += 1) {
+                        const val = specBuf[i];
+                        if (Number.isFinite(val) && val > pk) pk = val;
+                    }
+                    if (pk > -84) {
+                        lastSpec.set(specBuf);
+                        lastSpecSr = sr;
+                        hasSpec = true;
+                        specState.data = specBuf;
+                        specState.sr = sr;
+                    } else if (hasSpec) {
+                        specState.data = pk > -96 ? specBuf : lastSpec;
+                        specState.faded = pk <= -96;
+                        specState.sr = pk > -96 ? sr : lastSpecSr;
+                    }
+                } else if (hasSpec) {
+                    specState.data = lastSpec;
+                    specState.faded = true;
+                    specState.sr = lastSpecSr;
+                }
+            }
+
             if (sig) {
                 const pic = picture({ signal: sig.signal, raw: sig.raw, windowMs: sig.windowMs, rateKhz: s.rate, bits: s.bits, points: Math.max(240, Math.min(900, Math.round(w))) });
                 // A recording is zoomed to what is there, in powers of two and
@@ -743,19 +1139,72 @@ export default function ADCExplorer({ back }) {
                 }
                 pic.zoom = zoomRef.current;
                 const top = narrow ? 118 : 66;
-                if (d === 'core' || narrow) {
+                let waveTop = top;
+                if (d === 'alevel') {
+                    // Measure the DOM overlays so the drawing clears the caption and legend on every screen size.
+                    const topPad = narrow ? 14 : 10;
+                    let safeTop = narrow ? 82 : 66;
+                    let safeBottom = hgt - (narrow ? 46 : 12);
+                    const parent = canvas.parentElement;
+                    if (parent) {
+                        const noteEl = parent.querySelector(`.${styles.stageNote}`);
+                        const legEl = parent.querySelector(`.${styles.stageLegend}`);
+                        if (noteEl) safeTop = Math.max(safeTop, Math.ceil(noteEl.offsetTop + noteEl.offsetHeight + topPad));
+                        if (legEl) {
+                            if (legEl.offsetTop < hgt / 2) safeTop = Math.max(safeTop, Math.ceil(legEl.offsetTop + legEl.offsetHeight + topPad));
+                            else safeBottom = Math.min(safeBottom, Math.floor(legEl.offsetTop - 6));
+                        }
+                    }
+                    waveTop = safeTop;
+                    const avail = Math.max(160, safeBottom - safeTop);
+                    if (!narrow) {
+                        // Desktop and short stage: wave ~62% left, live spectrum ~38% right.
+                        const waveX0 = 60;
+                        const waveX1 = Math.round(w * 0.62) - 10;
+                        const specX0 = waveX1 + 18;
+                        const specX1 = w - 18;
+                        const errH = Math.round(clamp(avail * 0.12, 34, 44));
+                        const errGap = avail < 280 ? 26 : 32;
+                        const P = { x0: waveX0, x1: waveX1, top: safeTop, bottom: safeBottom - errH - errGap };
+                        const E = { x0: waveX0, x1: waveX1, top: P.bottom + errGap, bottom: safeBottom };
+                        const bitH = avail < 280 ? 40 : 44;
+                        const B = { x0: specX0, x1: specX1, top: safeBottom - bitH, bottom: safeBottom };
+                        const S = { x0: specX0, x1: specX1, top: safeTop, bottom: B.top - 10 };
+                        plot = drawPlot(g2, P, s, pic, { legend, alevel: true, narrow: false });
+                        handle = plot.handle;
+                        bitsHandle = plot.bitsHandle;
+                        waveRightX = P.x1;
+                        drawError(g2, E, s, pic, plot, { narrow: false });
+                        wallHandle = drawSpectrumAndRange(g2, S, B, s, rdd, specState, false);
+                    } else {
+                        // Phone (390 px): stack the spectrum under the wave, full width.
+                        const waveX0 = 44;
+                        const waveX1 = w - 12;
+                        const specX0 = 12;
+                        const specX1 = w - 12;
+                        const bitH = avail < 230 ? 28 : 34;
+                        const errH = avail < 230 ? 20 : 26;
+                        const axisGap = 16;
+                        const midGap = 8;
+                        const bitGap = 6;
+                        const rem = Math.max(110, avail - bitH - errH - axisGap - midGap - bitGap);
+                        const waveH = Math.round(rem * 0.5);
+                        const specH = rem - waveH;
+                        const P = { x0: waveX0, x1: waveX1, top: safeTop, bottom: safeTop + waveH };
+                        const E = { x0: waveX0, x1: waveX1, top: P.bottom + axisGap, bottom: P.bottom + axisGap + errH };
+                        const S = { x0: specX0, x1: specX1, top: E.bottom + midGap, bottom: E.bottom + midGap + specH };
+                        const B = { x0: specX0, x1: specX1, top: S.bottom + bitGap, bottom: safeBottom };
+                        plot = drawPlot(g2, P, s, pic, { legend, alevel: true, narrow: true });
+                        handle = plot.handle;
+                        bitsHandle = plot.bitsHandle;
+                        waveRightX = P.x1;
+                        drawError(g2, E, s, pic, plot, { narrow: true });
+                        wallHandle = drawSpectrumAndRange(g2, S, B, s, rdd, specState, true);
+                    }
+                } else if (d === 'core' || narrow) {
                     const P = { x0: 56, x1: w - 22, top, bottom: hgt - (narrow ? 78 : 30) };
                     plot = drawPlot(g2, P, s, pic, { legend, bracket: true, narrow });
                     handle = plot.handle;
-                } else if (d === 'alevel') {
-                    const pw = Math.round(Math.max(250, Math.min(360, w * 0.3)));
-                    const avail = hgt - top - 30;
-                    const errH = Math.round(Math.max(46, Math.min(90, avail * 0.24)));
-                    const P = { x0: 56, x1: w - 22 - pw - 20, top, bottom: hgt - 14 - errH - 34 };
-                    plot = drawPlot(g2, P, s, pic, { legend, bracket: true, axes: true });
-                    handle = plot.handle;
-                    drawError(g2, { x0: P.x0, x1: P.x1, top: P.bottom + 34, bottom: hgt - 14 }, s, pic, plot);
-                    drawNumbers(g2, { x0: w - 22 - pw, x1: w - 22, top, bottom: hgt - 14 }, s, rdd);
                 } else {
                     const chainH = Math.round(Math.max(96, Math.min(180, (hgt - top - 30) * 0.4)));
                     drawChain(g2, { x0: 22, x1: w - 22, top, bottom: top + chainH }, s, pic, rdd, sr);
@@ -770,8 +1219,8 @@ export default function ADCExplorer({ back }) {
                     plot = drawPlot(g2, { x0: 56, x1: px1, top: lowTop, bottom: hgt - 30 }, s, zoom, { legend, numbers: 8, compact: true });
                     drawWords(g2, { x0: px1 + 22, x1: w - 22, top: lowTop - 8, bottom: hgt - 10 }, s, zoom);
                 }
-                // what happened, said on the stage where the eye is (Core and A-level)
-                if (plot && (d !== 'extension' || narrow)) {
+                // what happened, said on the stage where the eye is (Core and desktop A-level)
+                if (plot && (d === 'core' || (d === 'extension' && narrow) || (d === 'alevel' && !narrow))) {
                     let msg = null; let c = col.coral;
                     if (rdd.key === 'alias') msg = `filter off: the ${rdd.band.name} fold down as false tones`;
                     else if (rdd.key === 'swallowed') { msg = `${s.bits} bit: most of it rounds to silence`; c = col.pink; }
@@ -784,8 +1233,8 @@ export default function ADCExplorer({ back }) {
                         if (narrow && g2.measureText(msg).width > w - 44 && msg.includes(': ')) msg = msg.slice(msg.indexOf(': ') + 2);
                         const mw = g2.measureText(msg).width;
                         // on a phone the caption sits above the plot, clear of the waves
-                        const x1 = narrow ? 20 + mw : d === 'core' ? w - 30 : w - 22 - Math.round(Math.max(250, Math.min(360, w * 0.3))) - 28;
-                        const y = narrow ? top - 14 : top + (d === 'alevel' ? 36 : 16);
+                        const x1 = narrow ? 20 + mw : d === 'core' ? w - 30 : waveRightX - 8;
+                        const y = narrow ? top - 14 : (d === 'alevel' ? waveTop + 40 : top + 16);
                         g2.fillStyle = 'rgba(23, 23, 43, 0.82)'; g2.fillRect(x1 - mw - 6, y - 13, mw + 12, 19);
                         g2.fillStyle = c; g2.fillText(msg, narrow ? 20 : x1, y);
                     }
@@ -801,16 +1250,20 @@ export default function ADCExplorer({ back }) {
                 const txt = `\u00a0· up to ${fmtKhz(rdd.nyquist)}`;
                 if (readRef.current.textContent !== txt) readRef.current.textContent = txt;
             }
-            geomRef.current = { handle, plot };
+            geomRef.current = { handle, bitsHandle, wallHandle, plot };
             const handleTag = handle ? `${Math.round(handle.x)}:${Math.round(handle.y)}` : '';
             if (canvas.dataset.handle !== handleTag) canvas.dataset.handle = handleTag;
+            const bitsHandleTag = bitsHandle ? `${Math.round(bitsHandle.x)}:${Math.round(bitsHandle.y)}` : '';
+            if (canvas.dataset.handleBits !== bitsHandleTag) canvas.dataset.handleBits = bitsHandleTag;
+            const wallHandleTag = wallHandle ? `${Math.round(wallHandle.x)}:${Math.round(wallHandle.y)}` : '';
+            if (canvas.dataset.handleWall !== wallHandleTag) canvas.dataset.handleWall = wallHandleTag;
             const rateTag = String(s.rate);
             if (canvas.dataset.rate !== rateTag) canvas.dataset.rate = rateTag;
             if (canvas.dataset.bits !== String(s.bits)) canvas.dataset.bits = String(s.bits);
             const foldTag = rdd.fold ? `${rdd.fold.lo}-${rdd.fold.hi}` : '';
             if (canvas.dataset.fold !== foldTag) canvas.dataset.fold = foldTag;
             if (canvas.dataset.key !== rdd.key) canvas.dataset.key = rdd.key;
-            const stageTag = narrow ? 'samples' : stageOf(d);
+            const stageTag = d === 'alevel' ? stageOf(d) : (narrow ? 'samples' : stageOf(d));
             if (canvas.dataset.stage !== stageTag) canvas.dataset.stage = stageTag;
             raf = requestAnimationFrame(draw);
         }
@@ -818,37 +1271,123 @@ export default function ADCExplorer({ back }) {
         return () => cancelAnimationFrame(raf);
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // The sample-period bracket's end is dragged: the rate follows the
-    // length, to the nearest step on the dial.
+    // Stage hit-testing and drag:
+    // - Core keeps the existing sample-period bracket drag unchanged.
+    // - A-level has three handles: the sample-gap grip (ew-resize), the bit-depth
+    //   ruler grip (ns-resize), and the spectrum's Nyquist filter wall (ew-resize).
     const nearHandle = (px, py) => {
         const h = geomRef.current?.handle;
         return Boolean(h && Math.hypot(h.x - px, h.y - py) <= 12);
     };
+    const hitAlevel = (px, py) => {
+        const gm = geomRef.current;
+        if (!gm) return null;
+        const rh = gm.handle;
+        if (rh) {
+            const onGrip = Math.abs(px - rh.x) <= 18 && Math.abs(py - rh.y) <= 16;
+            const onBracket = rh.bx0 != null && px >= rh.bx0 - 6 && px <= rh.bx1 + 6 && Math.abs(py - rh.y) <= 12;
+            if (onGrip || onBracket) return { kind: 'rate', h: rh, cursor: 'ew-resize' };
+        }
+        const bh = gm.bitsHandle;
+        if (bh) {
+            const onGrip = Math.abs(px - bh.x) <= 16 && Math.abs(py - bh.y) <= 18;
+            const onRuler = px >= bh.rx0 - 6 && px <= bh.rx1 + 6 && py >= bh.top && py <= bh.bottom;
+            if (onGrip || onRuler) return { kind: 'bits', h: bh, onGrip, cursor: 'ns-resize' };
+        }
+        const wh = gm.wallHandle;
+        if (wh) {
+            const onGrip = Math.abs(px - wh.x) <= 18 && Math.abs(py - wh.y) <= 18;
+            const onLine = Math.abs(px - wh.wallX) <= 12 && py >= wh.st - 4 && py <= wh.sb + 4;
+            if (onGrip || onLine) return { kind: 'wall', h: wh, cursor: 'ew-resize' };
+        }
+        return null;
+    };
     const onStageDown = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const px = e.clientX - rect.left; const py = e.clientY - rect.top;
+        if (depthRef.current === 'alevel') {
+            const hit = hitAlevel(px, py);
+            if (!hit) return;
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            hoverHandleRef.current = hit.kind;
+            e.currentTarget.style.cursor = hit.cursor;
+            if (hit.kind === 'rate') {
+                dragRef.current = { kind: 'rate', startPx: px, startT: 1 / stateRef.current.rate, msPerPx: hit.h.msPerPx };
+                touch('rate');
+            } else if (hit.kind === 'bits') {
+                const dy = hit.onGrip ? py - hit.h.y : 0;
+                dragRef.current = { kind: 'bits', ryTop: hit.h.ryTop, ryBot: hit.h.ryBot, dy };
+                if (!hit.onGrip) {
+                    const frac = clamp((hit.h.ryBot - py) / Math.max(1, hit.h.ryBot - hit.h.ryTop), 0, 1);
+                    setState((s) => setBits(s, Math.round(BITS_MIN + frac * (BITS_MAX - BITS_MIN))));
+                }
+                touch('bits');
+            } else if (hit.kind === 'wall') {
+                const sw = hit.h.sx1 - hit.h.sx0;
+                const dx = hit.h.wallX < hit.h.sx1 - 1 ? clamp(px - hit.h.wallX, -14, 14) : 0;
+                dragRef.current = { kind: 'wall', sx0: hit.h.sx0, sw, dx };
+                const hz = specXToHz(px - dx, hit.h.sx0, sw);
+                setState((s) => setRate(s, rateFromPeriod(1000 / (2 * hz))));
+                touch('rate');
+            }
+            return;
+        }
         if (!nearHandle(px, py)) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
         const h = geomRef.current.handle;
         const plot = geomRef.current.plot;
-        dragRef.current = { x0: h.x0, perPx: (h.x - h.x0) > 0 ? (1 / stateRef.current.rate) / (h.x - h.x0) : 0, plot };
+        dragRef.current = { kind: 'coreRate', x0: h.x0, perPx: (h.x - h.x0) > 0 ? (1 / stateRef.current.rate) / (h.x - h.x0) : 0, plot };
         touch('rate');
     };
     const onStageMove = (e) => {
         const dr = dragRef.current;
         const rect = e.currentTarget.getBoundingClientRect();
         const px = e.clientX - rect.left; const py = e.clientY - rect.top;
-        e.currentTarget.style.cursor = dr || nearHandle(px, py) ? 'ew-resize' : '';
-        if (!dr || !dr.perPx) return;
-        const ms = Math.max(1 / RATES[RATES.length - 1], (px - dr.x0) * dr.perPx);
-        const next = rateFromPeriod(ms);
-        setState((s) => setRate(s, next));
+        if (dr) {
+            if (dr.kind === 'rate') {
+                e.currentTarget.style.cursor = 'ew-resize';
+                if (!dr.msPerPx) return;
+                const ms = Math.max(1 / RATES[RATES.length - 1], dr.startT + (px - dr.startPx) * dr.msPerPx);
+                setState((s) => setRate(s, rateFromPeriod(ms)));
+                return;
+            }
+            if (dr.kind === 'bits') {
+                e.currentTarget.style.cursor = 'ns-resize';
+                const frac = clamp((dr.ryBot - (py - dr.dy)) / Math.max(1, dr.ryBot - dr.ryTop), 0, 1);
+                setState((s) => setBits(s, Math.round(BITS_MIN + frac * (BITS_MAX - BITS_MIN))));
+                return;
+            }
+            if (dr.kind === 'wall') {
+                e.currentTarget.style.cursor = 'ew-resize';
+                const hz = specXToHz(px - dr.dx, dr.sx0, dr.sw);
+                setState((s) => setRate(s, rateFromPeriod(1000 / (2 * hz))));
+                return;
+            }
+            e.currentTarget.style.cursor = 'ew-resize';
+            if (!dr.perPx) return;
+            const ms = Math.max(1 / RATES[RATES.length - 1], (px - dr.x0) * dr.perPx);
+            const next = rateFromPeriod(ms);
+            setState((s) => setRate(s, next));
+            return;
+        }
+        if (depthRef.current === 'alevel') {
+            const hit = hitAlevel(px, py);
+            hoverHandleRef.current = hit ? hit.kind : null;
+            e.currentTarget.style.cursor = hit ? hit.cursor : '';
+            return;
+        }
+        hoverHandleRef.current = null;
+        e.currentTarget.style.cursor = nearHandle(px, py) ? 'ew-resize' : '';
     };
     const onStageUp = (e) => {
         if (!dragRef.current) return;
         dragRef.current = null;
         try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* gone */ }
+    };
+    const onStageLeave = () => {
+        if (!dragRef.current) hoverHandleRef.current = null;
     };
 
     // ---- drawer content ----
@@ -1069,12 +1608,13 @@ export default function ADCExplorer({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={depth === 'core' ? 'The converter: the wave in, the samples, the levels and the wave the DAC gives back' : depth === 'alevel' ? 'The samples, the rounding error, and the highest frequency kept and the dynamic range' : 'Inside the converter, and every sample as a binary word'}
+                aria-label={depth === 'core' ? 'The converter: the wave in, the samples, the levels and the wave the DAC gives back' : depth === 'alevel' ? 'The converter wave with sample-gap and bit-depth handles to drag, the rounding error, and a live spectrum with the filter wall at half the sample rate to drag' : 'Inside the converter, and every sample as a binary word'}
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
                 onPointerUp={onStageUp}
                 onPointerCancel={onStageUp}
+                onPointerLeave={onStageLeave}
             />
             <div className={styles.stageNote}>
                 <b>{fmtKhz(state.rate)} · {state.bits} bit<span ref={readRef} style={{ '--read': '16ch' }} /></b>

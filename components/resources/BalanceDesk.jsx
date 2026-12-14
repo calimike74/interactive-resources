@@ -39,6 +39,7 @@ import {
     fmtSend,
     deltaWord,
 } from '@/lib/bench/balance-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Balance Desk (1.13), fifth bench to the Bench Standard. Five stems of
 // one song arrive the way the exam supplies them: each file trimmed to a
@@ -48,21 +49,26 @@ import {
 // on the same beat. Three jobs (lib/bench/balance-depth.js): Core shows the
 // mix as a plan, A-level judges it the way the paper does over the live
 // spectrum, Extension opens the ladder of what the examiner did to each
-// file. The block on the plan is the fader (law 20).
+// file. The dot in the stereo picture is the fader and the pan (law 20).
 
-const CODE = '1.13 Balance';
+const CODE = topicLabel('balance-and-blend'); // the topic's one name, lib/naming.json
 const TITLE = 'Balance Desk';
 const SONG = SONGS.kites;
 const FILES = SONG.files;
 const LOOP_BPM = 240 / SONG.loopSec; // one scheduler bar is the whole loop
 const FADER_SCALE = [12, 0, -10, -20, -40, -60];
+const LV_FAR = -28; // ear-weighted dB at the back line (quieter parts)
+const LV_NEAR = 2; // ear-weighted dB at the front line (louder parts, near the listener)
 const ORIENTS = {
-    core: 'Each block is a part: taller is louder for the ear, shifted sideways by its pan, raised by its send. Drag one up for its fader, sideways for its pan.',
-    alevel: "The plan above; below it, every part's live spectrum on one axis. Where two curves ride together, the shaded region is masking.",
-    extension: 'Below the plan, the ladder: each file as it was, the trim it was given, your fader, and what you hear, weighted for the ear. Mono is in the More row.',
+    core: 'Sideways is pan, nearer you is louder, a halo is reverb. Drag any dot to mix.',
+    alevel: "Drag a dot: sideways is pan, nearer you is louder as you hear it. Below, each part's spectrum: shaded is masking.",
+    extension: 'Stereo picture above; below, each file, its trim, your fader and what you hear.',
 };
 const MONO_OPTIONS = [{ id: 'stereo', label: 'Stereo' }, { id: 'mono', label: 'Mono' }];
 const dbToGain = (db) => (db <= FLOOR ? 0 : 10 ** (db / 20));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const snapFader = (db) => clamp(Math.round(db * 2) / 2, FADER_MIN, FADER_MAX);
+const snapPan = (p) => clamp(Math.round(p * 20) / 20, -1, 1);
 
 // ---- the graph ------------------------------------------------------------
 // Five strips: source -> the examiner's trim -> fader -> pan -> the bus, with
@@ -283,6 +289,8 @@ export default function BalanceDesk({ back }) {
     const dragRef = useRef(null);
     const depthRef = useRef(depth);
     depthRef.current = depth;
+    const noteRef = useRef(null);
+    const noteBottomRef = useRef(0);
     const legendRef = useRef(null);
     const legendWRef = useRef(0);
     const frameRef = useRef(0);
@@ -290,13 +298,33 @@ export default function BalanceDesk({ back }) {
     const liveRef = useRef(Object.fromEntries(STEM_IDS.map((id) => [id, 0])));
     const barRef = useRef(null);
     const stageOf = (d) => (d === 'core' ? 'plan' : d === 'alevel' ? 'spectrum' : 'ladder');
-    const geom = (w, h2, d) => {
-        const padL = 30; const padR = 22; const top = 54; const bottom = h2 - 22;
-        const base = { w, h: h2, top, bottom, settingY: top - 10 };
+    const geom = (w, h2, d, noteBottom) => {
+        const narrow = w < 560;
+        const short = !narrow && h2 < 300;
+        const padL = narrow ? 12 : 26;
+        const padR = narrow ? 12 : 22;
+        const top = narrow ? Math.max(58, Math.round(noteBottom) + 18) : short ? 50 : 54;
+        const settingY = narrow ? top - 6 : top - 10;
+        const bottom = h2 - (short ? 16 : 20);
+        const base = { w, h: h2, top, bottom, settingY, narrow, short, padL, padR };
         if (d === 'core') return { ...base, plan: { x0: padL, x1: w - padR, top, bottom }, lower: null };
-        const gap = 34;
-        const planH = Math.round((bottom - top - gap) * 0.5);
-        return { ...base, plan: { x0: padL, x1: w - padR, top, bottom: top + planH }, lower: { x0: padL + 30, x1: w - padR, top: top + planH + gap, bottom } };
+        const gap = narrow ? 20 : short ? 22 : 30;
+        const avail = Math.max(120, bottom - top - gap);
+        let planH;
+        if (narrow) {
+            const minLower = d === 'alevel' ? 88 : 96;
+            planH = avail >= 200 + minLower
+                ? Math.max(200, Math.round(avail * 0.62))
+                : Math.max(Math.min(200, avail - 72), Math.round(avail * 0.64));
+        } else {
+            planH = Math.round(avail * (d === 'alevel' ? 0.54 : 0.5));
+        }
+        const lowerX0 = narrow ? 30 : padL + 30;
+        return {
+            ...base,
+            plan: { x0: padL, x1: w - padR, top, bottom: top + planH },
+            lower: { x0: lowerX0, x1: w - padR, top: top + planH + gap, bottom },
+        };
     };
 
     useEffect(() => {
@@ -314,14 +342,198 @@ export default function BalanceDesk({ back }) {
             coral: v('--gen-6', '#d08a80'),
             goldBright: v('--gold-bright', '#f0d48a'),
             white: '#ffffff',
+            stage: v('--stage', '#17172b'),
             inkSoft: 'rgba(255, 255, 255, 0.62)',
             inkFaint: 'rgba(255, 255, 255, 0.38)',
             grid: 'rgba(255, 255, 255, 0.08)',
             line: 'rgba(255, 255, 255, 0.22)',
+            monitor: 'rgba(255, 255, 255, 0.36)',
         };
-        const monoFace = v('--sans', 'sans-serif');
-        const mono = `11.5px ${monoFace}`;
-        const monoSmall = `10px ${monoFace}`;
+        const sansFace = v('--sans', 'sans-serif');
+        const uiFont = `11.5px ${sansFace}`;
+        const uiSmall = `10px ${sansFace}`;
+        const dotFont = `500 11px ${sansFace}`;
+        const dotFontSmall = `500 10px ${sansFace}`;
+        const withAlpha = (c, a) => {
+            if (c[0] === '#') {
+                const hex = c.length === 4 ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.slice(1);
+                const n = parseInt(hex, 16);
+                return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+            }
+            if (c.startsWith('rgb(')) return c.replace('rgb(', 'rgba(').replace(')', `, ${a})`);
+            return c.replace(/,\s*[\d.]+\)$/, `, ${a})`);
+        };
+        const roundRectPath = (ctx, x, y, rw, rh, rad) => {
+            const rr = Math.min(rad, rw / 2, rh / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rr, y);
+            ctx.arcTo(x + rw, y, x + rw, y + rh, rr);
+            ctx.arcTo(x + rw, y + rh, x, y + rh, rr);
+            ctx.arcTo(x, y + rh, x, y, rr);
+            ctx.arcTo(x, y, x + rw, y, rr);
+            ctx.closePath();
+        };
+        const drawSpeaker = (ctx, cx, cy, sw, sh, sideLabel, narrow) => {
+            const x = cx - sw / 2;
+            const y = cy - sh / 2;
+            ctx.save();
+            roundRectPath(ctx, x, y, sw, sh, 4);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.fill();
+            ctx.strokeStyle = col.monitor;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+            // tweeter dot in upper third
+            ctx.beginPath();
+            ctx.arc(cx, y + sh * 0.27, Math.max(1.8, sw * 0.1), 0, Math.PI * 2);
+            ctx.fillStyle = col.monitor;
+            ctx.fill();
+            // woofer circle in lower two-thirds
+            const wr = sw * 0.28;
+            const wy = y + sh * 0.67;
+            ctx.beginPath();
+            ctx.arc(cx, wy, wr, 0, Math.PI * 2);
+            ctx.strokeStyle = col.monitor;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, wy, Math.max(1.2, wr * 0.24), 0, Math.PI * 2);
+            ctx.fillStyle = col.inkFaint;
+            ctx.fill();
+            // subtle L / R beside the monitor
+            ctx.fillStyle = col.inkFaint;
+            ctx.font = uiSmall;
+            ctx.textBaseline = 'middle';
+            if (sideLabel === 'L') {
+                ctx.textAlign = 'right';
+                ctx.fillText('L', x - (narrow ? 4 : 6), cy);
+            } else {
+                ctx.textAlign = 'left';
+                ctx.fillText('R', x + sw + (narrow ? 4 : 6), cy);
+            }
+            ctx.restore();
+        };
+        const drawListener = (ctx, cx, cy, rx, ry) => {
+            ctx.save();
+            // nose pointer facing up toward the monitors
+            ctx.beginPath();
+            ctx.moveTo(cx - 3.2, cy - ry + 0.5);
+            ctx.lineTo(cx, cy - ry - 3.5);
+            ctx.lineTo(cx + 3.2, cy - ry + 0.5);
+            ctx.closePath();
+            ctx.fillStyle = col.monitor;
+            ctx.fill();
+            // left and right ears
+            ctx.strokeStyle = col.monitor;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.ellipse(cx - rx - 0.8, cy, 2.2, 3.6, 0, Math.PI * 0.5, Math.PI * 1.5);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(cx + rx + 0.8, cy, 2.2, 3.6, 0, -Math.PI * 0.5, Math.PI * 0.5);
+            ctx.stroke();
+            // head seen from above
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fillStyle = col.stage;
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.fill();
+            ctx.strokeStyle = col.monitor;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+            ctx.restore();
+        };
+        // Lay out the five part dots in the stereo field, keeping every pair at least
+        // 30 px apart so hit-testing and labels stay clean when parts share pan and level.
+        const layoutDots = (st, P, stereo, dragId) => {
+            const { midX, halfSpan, yFar, yNear, r } = stereo;
+            const minX = P.x0 + r + 5;
+            const maxX = P.x1 - r - 5;
+            const depthPx = Math.max(20, yNear - yFar);
+            const dots = STEM_IDS.map((id, idx) => {
+                const muted = st.fader[id] <= FLOOR;
+                const lv = stemLevel(st.song, id, st.fader[id]);
+                const t = muted ? 0 : clamp((lv - LV_FAR) / (LV_NEAR - LV_FAR), 0, 1);
+                const xRaw = clamp(midX + st.pan[id] * halfSpan, minX, maxX);
+                const yRaw = yFar + t * depthPx;
+                return { id, idx, muted, lv, send: st.send[id], xRaw, yRaw, x: xRaw, y: yRaw };
+            });
+            // Every dot sits at its true pan and level (cold walk, 13 Dec: nudging dots
+            // sideways drew Drums left and Synth right at pan C, read as a pan fault).
+            // Only dots on top of each other are spread, by at most MAX px, less than
+            // one pan step, so all five stay visible and grabbable.
+            const MAX = 8;
+            const minSep = 2 * r + 2;
+            for (let iter = 0; iter < 24; iter += 1) {
+                let moved = false;
+                for (let i = 0; i < dots.length; i += 1) {
+                    for (let j = i + 1; j < dots.length; j += 1) {
+                        const a = dots[i];
+                        const b = dots[j];
+                        let dx = b.x - a.x;
+                        let dy = b.y - a.y;
+                        let dist = Math.hypot(dx, dy);
+                        if (dist >= minSep) continue;
+                        if (dist < 0.001) { const ang = (j * 2.4) % (Math.PI * 2); dx = Math.cos(ang); dy = Math.sin(ang); dist = 1; }
+                        const push = (minSep - dist) / 2;
+                        const ux = dx / dist;
+                        const uy = dy / dist;
+                        const wa = a.id === dragId ? 0 : 1;
+                        const wb = b.id === dragId ? 0 : 1;
+                        const ax = clamp(a.x - ux * push * wa, a.xRaw - MAX, a.xRaw + MAX);
+                        const ay = clamp(a.y - uy * push * wa, a.yRaw - MAX, a.yRaw + MAX);
+                        const bx = clamp(b.x + ux * push * wb, b.xRaw - MAX, b.xRaw + MAX);
+                        const by = clamp(b.y + uy * push * wb, b.yRaw - MAX, b.yRaw + MAX);
+                        if (ax !== a.x || ay !== a.y || bx !== b.x || by !== b.y) moved = true;
+                        a.x = ax; a.y = ay; b.x = bx; b.y = by;
+                    }
+                }
+                if (!moved) break;
+            }
+            return dots;
+        };
+        // Pick a non-overlapping label spot beside each dot ("Vocal", "Bass", etc.)
+        const placeLabels = (ctx, dots, P, r, obstacles) => {
+            const placed = [];
+            const lh = 13;
+            const gap = r + 5;
+            const overlapsRect = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+            const hitsDot = (rect, selfId) => dots.some((pt) => {
+                if (pt.id === selfId) return false;
+                const cx = clamp(pt.x, rect.x0, rect.x1);
+                const cy = clamp(pt.y, rect.y0, rect.y1);
+                return Math.hypot(pt.x - cx, pt.y - cy) < r + 3;
+            });
+            const sorted = [...dots].sort((a, b) => (b.y - a.y) || (a.idx - b.idx));
+            for (const d2 of sorted) {
+                const name = STEMS[d2.id].short;
+                const tw = ctx.measureText(name).width;
+                const preferLeft = d2.x < d2.xRaw - 2 || d2.x + gap + tw > P.x1 - 4;
+                const candidates = [
+                    { side: 'right', x: d2.x + gap, y: d2.y, align: 'left', rect: { x0: d2.x + gap - 1, x1: d2.x + gap + tw + 1, y0: d2.y - lh / 2, y1: d2.y + lh / 2 } },
+                    { side: 'left', x: d2.x - gap, y: d2.y, align: 'right', rect: { x0: d2.x - gap - tw - 1, x1: d2.x - gap + 1, y0: d2.y - lh / 2, y1: d2.y + lh / 2 } },
+                    { side: 'above', x: d2.x, y: d2.y - r - 8, align: 'center', rect: { x0: d2.x - tw / 2 - 1, x1: d2.x + tw / 2 + 1, y0: d2.y - r - 8 - lh / 2, y1: d2.y - r - 8 + lh / 2 } },
+                    { side: 'below', x: d2.x, y: d2.y + r + 8, align: 'center', rect: { x0: d2.x - tw / 2 - 1, x1: d2.x + tw / 2 + 1, y0: d2.y + r + 8 - lh / 2, y1: d2.y + r + 8 + lh / 2 } },
+                ];
+                if (preferLeft) { const tmp = candidates[0]; candidates[0] = candidates[1]; candidates[1] = tmp; }
+                let best = candidates[0];
+                let bestScore = Infinity;
+                for (let k = 0; k < candidates.length; k += 1) {
+                    const c = candidates[k];
+                    let score = k * 2;
+                    if (c.rect.x0 < P.x0 + 2 || c.rect.x1 > P.x1 - 2) score += 100;
+                    if (c.rect.y0 < P.top + 14 || c.rect.y1 > P.bottom - 2) score += 100;
+                    for (const ob of obstacles) { if (overlapsRect(c.rect, ob)) score += 60; }
+                    if (hitsDot(c.rect, d2.id)) score += 40;
+                    for (const pr of placed) { if (overlapsRect(c.rect, pr)) score += 50; }
+                    if (score < bestScore) { bestScore = score; best = c; }
+                }
+                d2.label = { text: name, x: best.x, y: best.y, align: best.align };
+                placed.push({ x0: best.rect.x0 - 2, x1: best.rect.x1 + 2, y0: best.rect.y0 - 1, y1: best.rect.y1 + 1 });
+            }
+        };
+
         let weights = null;
         let weightsDb = null;
         let weightsSr = 0;
@@ -371,77 +583,276 @@ export default function BalanceDesk({ back }) {
                 canvas.width = Math.round(w * dpr);
                 canvas.height = Math.round(hgt * dpr);
             }
+            if (frameRef.current % 20 === 0) {
+                if (legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
+                if (noteRef.current) {
+                    const cr = canvas.getBoundingClientRect();
+                    const nr = noteRef.current.getBoundingClientRect();
+                    noteBottomRef.current = Math.max(36, nr.bottom - cr.top);
+                }
+            }
+            frameRef.current += 1;
+
             g2.setTransform(dpr, 0, 0, dpr, 0, 0);
             g2.clearRect(0, 0, w, hgt);
-            const g = geom(w, hgt, d);
+            const g = geom(w, hgt, d, noteBottomRef.current);
             liveLevels();
             const live = liveRef.current;
             for (const id of STEM_IDS) {
                 const el = meterRefs.current[id];
                 if (el) el.style.setProperty('--fill', live[id].toFixed(3));
             }
-            g2.font = mono; g2.lineWidth = 1;
+            g2.font = uiFont; g2.lineWidth = 1;
 
-            // ---- the plan: a lane per part; height is level, a sideways shift
-            // is the pan, the base rises with the send ----
+            // ---- the stereo picture seen from above ----
+            // Two monitors at top-left and top-right, listener at bottom centre,
+            // faint stereo triangle. Left/right = pan, near/far = ear-weighted
+            // level, halo = reverb send, hollow ring = muted.
             const P = g.plan;
-            const pw = P.x1 - P.x0; const ph = P.bottom - P.top;
-            const laneW = pw / STEM_IDS.length;
-            g2.strokeStyle = col.line; g2.strokeRect(P.x0 + 0.5, P.top + 0.5, pw, ph);
-            g2.strokeStyle = col.grid;
-            for (let i = 1; i < STEM_IDS.length; i += 1) { const x = Math.round(P.x0 + i * laneW) + 0.5; g2.beginPath(); g2.moveTo(x, P.top); g2.lineTo(x, P.bottom); g2.stroke(); }
-            g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left';
-            g2.fillText('back', P.x0 + 6, P.top + 12);
-            g2.fillText('front', P.x0 + 6, P.bottom - 22);
-            const blockW = Math.max(48, Math.min(96, laneW * 0.46));
-            const shift = laneW / 2 - blockW / 2 - 6;
-            const usable = ph - 40;
-            const hOf = (lv) => Math.max(0.05, Math.min(1, (lv + 40) / 40)) * usable + 6;
-            const layout = (st) => STEM_IDS.map((id, i) => {
-                const lv = stemLevel(st.song, id, st.fader[id]);
-                const bh = st.fader[id] <= FLOOR ? 4 : hOf(lv);
-                const cx = P.x0 + i * laneW + laneW / 2 + st.pan[id] * shift;
-                const base = P.bottom - 18 - st.send[id] * Math.max(0, ph - bh - 30);
-                return { id, lv, x: cx - blockW / 2, y: base - bh, w: blockW, h: bh, base, send: st.send[id], cx, laneX: P.x0 + i * laneW };
-            });
-            const cur = layout(s);
-            const blocks = [];
-            g2.font = monoSmall;
-            for (const b of cur) {
-                // the lane's own centre tick and the part's name along the bottom
-                g2.strokeStyle = col.line; g2.beginPath(); g2.moveTo(Math.round(b.laneX + laneW / 2) + 0.5, P.bottom - 14); g2.lineTo(Math.round(b.laneX + laneW / 2) + 0.5, P.bottom - 8); g2.stroke();
-                g2.fillStyle = col[b.id]; g2.textAlign = 'center';
-                g2.fillText(STEMS[b.id].short.toUpperCase(), b.laneX + laneW / 2, P.bottom - 5);
-                g2.fillStyle = col.inkFaint; g2.textAlign = 'left'; g2.fillText('L', b.laneX + 5, P.bottom - 5);
-                g2.textAlign = 'right'; g2.fillText('R', b.laneX + laneW - 5, P.bottom - 5);
-                g2.save();
-                g2.globalAlpha = s.fader[b.id] <= FLOOR ? 0.3 : 0.5;
-                g2.fillStyle = col[b.id];
-                g2.fillRect(b.x, b.y, b.w, b.h);
-                g2.globalAlpha = 1;
-                g2.strokeStyle = col[b.id]; g2.lineWidth = 1.5;
-                g2.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
-                // the live meter inside the block
-                const mh = live[b.id] * (b.h - 4);
-                if (mh > 0.5) { g2.globalAlpha = 0.9; g2.fillRect(b.x + b.w * 0.3, b.base - 2 - mh, b.w * 0.4, mh); g2.globalAlpha = 1; }
-                g2.restore();
-                blocks.push(b);
+            const pw = P.x1 - P.x0;
+            const ph = P.bottom - P.top;
+            const compact = ph < 120;
+            const r = compact ? 7 : 8;
+            const spkW = compact ? 18 : 22;
+            const spkH = compact ? 22 : 28;
+            const spkTop = g.narrow ? P.top + 16 : P.top + 4;
+            const spkY = spkTop + spkH / 2;
+            const headRx = compact ? 8 : 10;
+            const headRy = compact ? 6.5 : 8;
+            const listenerY = P.bottom - headRy - (compact ? 3 : 5);
+            const yFar = Math.min(spkTop + spkH + 2, P.top + Math.round(ph * 0.28));
+            const yNear = Math.max(yFar + 24, listenerY - headRy - (compact ? 9 : 11));
+            const midX = (P.x0 + P.x1) / 2;
+            const edgePad = g.narrow ? 28 : 54;
+            const maxHalf = Math.max(76, pw / 2 - edgePad);
+            const halfSpan = g.narrow ? maxHalf : Math.min(maxHalf, Math.max(150, ph * 1.4)); // a listening triangle, not a sliver: speakers about as far apart as the field is deep (13 Dec)
+            const leftX = midX - halfSpan;
+            const rightX = midX + halfSpan;
+            const depthPx = Math.max(20, yNear - yFar);
+            const stereo = { midX, leftX, rightX, halfSpan, yFar, yNear, depthPx, r };
+
+            // subtle recessed field panel
+            g2.fillStyle = 'rgba(0, 0, 0, 0.14)';
+            g2.fillRect(P.x0, P.top, pw, ph);
+            g2.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+            g2.strokeRect(P.x0 + 0.5, P.top + 0.5, pw - 1, ph - 1);
+
+            // faint stereo triangle lines + speaker baseline + dashed centre line
+            g2.save();
+            g2.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+            g2.lineWidth = 1;
+            g2.beginPath();
+            g2.moveTo(leftX, spkY);
+            g2.lineTo(midX, listenerY);
+            g2.lineTo(rightX, spkY);
+            g2.stroke();
+            g2.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+            g2.beginPath();
+            g2.moveTo(leftX + spkW / 2, spkY);
+            g2.lineTo(rightX - spkW / 2, spkY);
+            g2.stroke();
+            g2.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            g2.setLineDash([3, 4]);
+            g2.beginPath();
+            g2.moveTo(Math.round(midX) + 0.5, spkY);
+            g2.lineTo(Math.round(midX) + 0.5, listenerY - headRy - 4);
+            g2.stroke();
+            g2.setLineDash([]);
+            g2.restore();
+
+            // speakers top-left and top-right, listener bottom centre
+            drawSpeaker(g2, leftX, spkY, spkW, spkH, 'L', g.narrow);
+            drawSpeaker(g2, rightX, spkY, spkW, spkH, 'R', g.narrow);
+            drawListener(g2, midX, listenerY, headRx, headRy);
+
+            const dragId = dragRef.current ? dragRef.current.id : null;
+            const hoverId = hoverRef.current ? hoverRef.current.id : null;
+            const dots = layoutDots(s, P, stereo, dragId);
+
+            // verdict line in the top-right corner
+            const verdictText = isHeld ? 'the reference, dashed' : hh.vocalOnTop ? 'vocal on top' : `${STEMS[hh.top].short.toLowerCase()} on top, not the vocal`;
+            g2.font = uiSmall;
+            const verdictW = g2.measureText(verdictText).width;
+            const verdictBox = { x0: P.x1 - 8 - verdictW - 4, x1: P.x1 - 4, y0: P.top + 2, y1: P.top + 18 };
+
+            // A-level masking overlap: when two parts share a region on the spectrum,
+            // bridge them in the same shared coral colour.
+            if (d === 'alevel' && fg && fg.bands.length) {
+                const da = dots.find((pt) => pt.id === fg.a);
+                const db = dots.find((pt) => pt.id === fg.b);
+                if (da && db) {
+                    g2.save();
+                    g2.strokeStyle = withAlpha(col.coral, 0.2);
+                    g2.lineWidth = r * 2 + 12;
+                    g2.lineCap = 'round';
+                    g2.beginPath();
+                    g2.moveTo(da.x, da.y);
+                    g2.lineTo(db.x, db.y);
+                    g2.stroke();
+                    g2.strokeStyle = withAlpha(col.coral, 0.72);
+                    g2.lineWidth = 1.4;
+                    g2.setLineDash([3, 3]);
+                    for (const pt of [da, db]) {
+                        g2.beginPath();
+                        g2.arc(pt.x, pt.y, r + 4.5, 0, Math.PI * 2);
+                        g2.stroke();
+                    }
+                    g2.setLineDash([]);
+                    g2.restore();
+                }
             }
-            // the reference, only while it is being heard
+
+            // reverb send halos (dry = no halo)
+            for (const pt of dots) {
+                if (pt.muted || pt.send <= 0.005) continue;
+                const haloR = r + 5 + pt.send * (compact ? 18 : 26);
+                g2.save();
+                const grad = g2.createRadialGradient(pt.x, pt.y, r * 0.8, pt.x, pt.y, haloR);
+                grad.addColorStop(0, withAlpha(col[pt.id], 0.3));
+                grad.addColorStop(0.55, withAlpha(col[pt.id], 0.1));
+                grad.addColorStop(1, withAlpha(col[pt.id], 0));
+                g2.fillStyle = grad;
+                g2.beginPath();
+                g2.arc(pt.x, pt.y, haloR, 0, Math.PI * 2);
+                g2.fill();
+                g2.strokeStyle = withAlpha(col[pt.id], 0.18);
+                g2.lineWidth = 1;
+                g2.beginPath();
+                g2.arc(pt.x, pt.y, haloR, 0, Math.PI * 2);
+                g2.stroke();
+                g2.restore();
+            }
+
+            // reference positions as dashed rings while "hold: reference" is held
             if (isHeld) {
-                const rb = layout(ref);
+                const refDots = layoutDots(ref, P, stereo, null);
                 g2.save();
-                g2.setLineDash([4, 3]); g2.strokeStyle = col.white; g2.lineWidth = 1.2; g2.globalAlpha = 0.85;
-                for (const b of rb) g2.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
-                g2.setLineDash([]);
+                for (const rb of refDots) {
+                    const cur = dots.find((pt) => pt.id === rb.id);
+                    if (cur && Math.hypot(rb.x - cur.x, rb.y - cur.y) > 4) {
+                        g2.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                        g2.lineWidth = 1;
+                        g2.setLineDash([2, 3]);
+                        g2.beginPath();
+                        g2.moveTo(cur.x, cur.y);
+                        g2.lineTo(rb.x, rb.y);
+                        g2.stroke();
+                    }
+                    g2.setLineDash([3, 2.5]);
+                    g2.strokeStyle = col.white;
+                    g2.lineWidth = 1.5;
+                    g2.globalAlpha = 0.9;
+                    g2.beginPath();
+                    g2.arc(rb.x, rb.y, r + 2, 0, Math.PI * 2);
+                    g2.stroke();
+                    g2.setLineDash([]);
+                    g2.fillStyle = col[rb.id];
+                    g2.globalAlpha = 0.85;
+                    g2.beginPath();
+                    g2.arc(rb.x, rb.y, 2.5, 0, Math.PI * 2);
+                    g2.fill();
+                }
                 g2.restore();
             }
-            // what is on top, in the plan's corner
-            g2.font = monoSmall; g2.textAlign = 'right';
+
+            // faint guide crosshair while dragging a dot
+            if (dragId) {
+                const active = dots.find((pt) => pt.id === dragId);
+                if (active) {
+                    g2.save();
+                    g2.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+                    g2.lineWidth = 1;
+                    g2.setLineDash([2, 3]);
+                    g2.beginPath();
+                    g2.moveTo(active.x, spkY);
+                    g2.lineTo(active.x, active.y);
+                    g2.moveTo(midX, active.y);
+                    g2.lineTo(active.x, active.y);
+                    g2.stroke();
+                    g2.setLineDash([]);
+                    g2.restore();
+                }
+            }
+
+            // draw dots back-to-front (dragged/hovered dot on top)
+            const drawOrder = [...dots].sort((a, b) => {
+                if (a.id === dragId) return 1;
+                if (b.id === dragId) return -1;
+                if (a.id === hoverId) return 1;
+                if (b.id === hoverId) return -1;
+                return a.y - b.y;
+            });
+            for (const pt of drawOrder) {
+                const isHot = pt.id === dragId || pt.id === hoverId;
+                g2.save();
+                if (pt.muted) {
+                    g2.beginPath();
+                    g2.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+                    g2.fillStyle = col.stage;
+                    g2.fill();
+                    g2.strokeStyle = isHot ? col.white : col[pt.id];
+                    g2.globalAlpha = isHot ? 0.95 : 0.72;
+                    g2.lineWidth = 2;
+                    g2.stroke();
+                } else {
+                    const lvLive = live[pt.id];
+                    if (lvLive > 0.03) {
+                        g2.beginPath();
+                        g2.arc(pt.x, pt.y, r + 2 + lvLive * (compact ? 4 : 6), 0, Math.PI * 2);
+                        g2.strokeStyle = withAlpha(col[pt.id], 0.18 + lvLive * 0.45);
+                        g2.lineWidth = 1.5;
+                        g2.stroke();
+                    }
+                    if (isHot) {
+                        g2.beginPath();
+                        g2.arc(pt.x, pt.y, r + 4, 0, Math.PI * 2);
+                        g2.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+                        g2.lineWidth = 1.5;
+                        g2.stroke();
+                    }
+                    g2.beginPath();
+                    g2.arc(pt.x, pt.y, isHot ? r + 1 : r, 0, Math.PI * 2);
+                    g2.fillStyle = col[pt.id];
+                    g2.fill();
+                    g2.strokeStyle = isHot ? col.white : 'rgba(255, 255, 255, 0.38)';
+                    g2.lineWidth = isHot ? 2 : 1;
+                    g2.stroke();
+                    // subtle centre pin so each dot reads as a grabbable handle
+                    g2.beginPath();
+                    g2.arc(pt.x, pt.y, 2, 0, Math.PI * 2);
+                    g2.fillStyle = 'rgba(23, 23, 43, 0.45)';
+                    g2.fill();
+                }
+                g2.restore();
+            }
+
+            // part names in normal case beside each dot
+            const labelObstacles = [
+                verdictBox,
+                { x0: leftX - spkW / 2 - 14, x1: leftX + spkW / 2 + 2, y0: spkY - spkH / 2 - 2, y1: spkY + spkH / 2 + 2 },
+                { x0: rightX - spkW / 2 - 2, x1: rightX + spkW / 2 + 14, y0: spkY - spkH / 2 - 2, y1: spkY + spkH / 2 + 2 },
+                { x0: midX - headRx - 5, x1: midX + headRx + 5, y0: listenerY - headRy - 5, y1: listenerY + headRy + 3 },
+            ];
+            g2.font = compact || g.narrow ? dotFontSmall : dotFont;
+            placeLabels(g2, dots, P, r, labelObstacles);
+            g2.textBaseline = 'middle';
+            for (const pt of dots) {
+                const isHot = pt.id === dragId || pt.id === hoverId;
+                g2.fillStyle = pt.muted ? col.inkFaint : isHot ? col.white : col[pt.id];
+                g2.textAlign = pt.label.align;
+                g2.fillText(pt.label.text, pt.label.x, pt.label.y);
+            }
+            g2.textBaseline = 'alphabetic';
+
+            // what is on top, in the stereo picture's top-right corner
+            g2.font = uiSmall;
+            g2.textAlign = 'right';
             g2.fillStyle = hh.vocalOnTop ? col.goldBright : col.coral;
-            g2.fillText(isHeld ? 'the reference, dashed' : hh.vocalOnTop ? 'vocal on top' : `${STEMS[hh.top].short.toLowerCase()} on top, not the vocal`, P.x1 - 8, P.top + 12);
-            const vb = blocks.find((b) => b.id === 'vocal');
-            const hx = vb ? vb.x + vb.w / 2 : P.x0; const hy = vb ? vb.y + Math.min(10, vb.h / 2) : P.top;
+            g2.fillText(verdictText, P.x1 - 8, P.top + 12);
+
+            const vdDot = dots.find((pt) => pt.id === 'vocal');
+            const hx = vdDot ? vdDot.x : midX;
+            const hy = vdDot ? vdDot.y : (yFar + yNear) / 2;
 
             // ---- A-level: the spectrum ----
             if (d === 'alevel' && g.lower) {
@@ -450,7 +861,7 @@ export default function BalanceDesk({ back }) {
                 const fMin = 40; const fMax = 16000;
                 const xOfF = (f) => S.x0 + (Math.log(f / fMin) / Math.log(fMax / fMin)) * sw;
                 g2.strokeStyle = col.line; g2.beginPath(); g2.moveTo(S.x0, S.bottom + 0.5); g2.lineTo(S.x1, S.bottom + 0.5); g2.stroke();
-                g2.strokeStyle = col.grid; g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'center';
+                g2.strokeStyle = col.grid; g2.fillStyle = col.inkFaint; g2.font = uiSmall; g2.textAlign = 'center';
                 for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
                     const x = Math.round(xOfF(f)) + 0.5;
                     g2.beginPath(); g2.moveTo(x, S.top); g2.lineTo(x, S.bottom); g2.stroke();
@@ -463,10 +874,10 @@ export default function BalanceDesk({ back }) {
                     g2.fillStyle = col.coral; g2.globalAlpha = 0.14;
                     g2.fillRect(xOfF(lo), S.top, xOfF(hi) - xOfF(lo), sh);
                     g2.globalAlpha = 1;
-                    g2.fillStyle = col.coral; g2.textAlign = 'left'; g2.font = mono;
+                    g2.fillStyle = col.coral; g2.textAlign = 'left'; g2.font = uiFont;
                     g2.fillText(`${STEMS[fg.a].short} and ${STEMS[fg.b].short} share ${bandWords(fg.bands)}`, Math.max(S.x0 + 4, Math.min(xOfF(lo) + 4, S.x1 - 240)), S.top + 12);
                 } else {
-                    g2.fillStyle = col.inkFaint; g2.textAlign = 'left'; g2.font = mono;
+                    g2.fillStyle = col.inkFaint; g2.textAlign = 'left'; g2.font = uiFont;
                     g2.fillText('no region shared beyond the release', S.x0 + 4, S.top + 12);
                 }
                 const gr = graphRef.current;
@@ -508,7 +919,7 @@ export default function BalanceDesk({ back }) {
                         g2.stroke();
                         g2.globalAlpha = 1; g2.lineWidth = 1;
                     }
-                    g2.fillStyle = col.inkFaint; g2.textAlign = 'right'; g2.font = monoSmall;
+                    g2.fillStyle = col.inkFaint; g2.textAlign = 'right'; g2.font = uiSmall;
                     g2.fillText('press Play for the live spectrum', S.x1 - 4, S.top + 12);
                 }
             }
@@ -519,7 +930,7 @@ export default function BalanceDesk({ back }) {
                 const sw = S.x1 - S.x0 - 300; const sh = S.bottom - S.top;
                 const dbMin = -50; const dbMax = 6;
                 const xOfDb = (db) => S.x0 + (Math.max(dbMin, Math.min(dbMax, db)) - dbMin) / (dbMax - dbMin) * sw;
-                g2.strokeStyle = col.grid; g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'center';
+                g2.strokeStyle = col.grid; g2.fillStyle = col.inkFaint; g2.font = uiSmall; g2.textAlign = 'center';
                 for (const db of [-50, -40, -30, -20, -10, 0]) {
                     const x = Math.round(xOfDb(db)) + 0.5;
                     g2.beginPath(); g2.moveTo(x, S.top + 8); g2.lineTo(x, S.bottom - 12); g2.stroke();
@@ -540,7 +951,7 @@ export default function BalanceDesk({ back }) {
                     bar(afterTrim, heard, col.white, 3);
                     g2.beginPath(); g2.arc(xOfDb(file), y, 4, 0, Math.PI * 2); g2.fillStyle = '#17172b'; g2.fill(); g2.strokeStyle = col[id]; g2.lineWidth = 1.5; g2.stroke(); g2.lineWidth = 1;
                     g2.beginPath(); g2.arc(xOfDb(heard), y, 4.5, 0, Math.PI * 2); g2.fillStyle = col[id]; g2.fill();
-                    g2.fillStyle = col[id]; g2.font = monoSmall; g2.textAlign = 'right'; g2.fillText(STEMS[id].short.toUpperCase(), S.x0 - 6, y + 4);
+                    g2.fillStyle = col[id]; g2.font = uiSmall; g2.textAlign = 'right'; g2.fillText(STEMS[id].short.toUpperCase(), S.x0 - 6, y + 4);
                     g2.fillStyle = col.inkSoft; g2.textAlign = 'left';
                     g2.fillText(`${fmtDb(file).replace(' dB', '')} · ${fmtDb(trim).replace(' dB', '')} · ${fmtDb(s.fader[id]).replace(' dB', '')} · heard ${fmtDb(heard)}`, S.x0 + sw + 12, y + 4);
                 });
@@ -552,10 +963,8 @@ export default function BalanceDesk({ back }) {
             if (s.mono) segs.push('mono');
             if (d !== 'core') segs.push(vd.band === 3 ? 'balanced and blended' : vd.band === 2 ? 'a few misjudgements' : vd.band === 1 ? 'one part off' : 'a part missing');
             if (d === 'extension') segs.push(`trims hidden at unity: ${STEM_IDS.map((id) => `${STEMS[id].short} ${fmtDb(SONG.supplied[id])}`).join(', ')}`);
-            g2.fillStyle = col.goldBright; g2.font = mono; g2.textAlign = 'left';
-            if (frameRef.current % 20 === 0 && legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
-            frameRef.current += 1;
-            const room = w - 18 - legendWRef.current - 16 - (P.x0 + 6);
+            g2.fillStyle = col.goldBright; g2.font = g.narrow ? uiSmall : uiFont; g2.textAlign = 'left';
+            const room = w - g.padR - (legendWRef.current > 0 ? legendWRef.current + 16 : 0) - P.x0;
             let label = segs.join(' · ');
             while (segs.length > 2 && g2.measureText(label).width > room) { segs.pop(); label = segs.join(' · '); }
             g2.fillText(label, P.x0, g.settingY);
@@ -568,12 +977,17 @@ export default function BalanceDesk({ back }) {
                 if (barRef.current.textContent !== txt) barRef.current.textContent = txt;
             }
 
-            geomRef.current = { g, blocks, hx, hy, blockW, usable, shift };
+            geomRef.current = { g, dots, hx, hy, stereo };
             // what this frame drew, told to the DOM for check-bench (laws 18 and 20)
             const faderTag = String(s.fader.vocal);
             if (canvas.dataset.fader !== faderTag) canvas.dataset.fader = faderTag;
             const handle = `${Math.round(hx)}:${Math.round(hy)}`;
             if (canvas.dataset.handle !== handle) canvas.dataset.handle = handle;
+            const dotsTag = STEM_IDS.map((id) => {
+                const pt = dots.find((x) => x.id === id);
+                return `${id}:${Math.round(pt.x)}:${Math.round(pt.y)}`;
+            }).join(',');
+            if (canvas.dataset.dots !== dotsTag) canvas.dataset.dots = dotsTag;
             const stageTag = stageOf(d);
             if (canvas.dataset.stage !== stageTag) canvas.dataset.stage = stageTag;
             const bandTag = String(vd.band);
@@ -587,24 +1001,33 @@ export default function BalanceDesk({ back }) {
         return () => cancelAnimationFrame(raf);
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // Drag a block: up and down is its fader, left and right is its pan.
-    const hitBlock = (px, py) => {
+    // Drag a dot: left and right changes its pan, up and down changes its fader.
+    const hitDot = (px, py) => {
         const gm = geomRef.current;
-        if (!gm) return null;
-        // front parts sit on top of back ones: test in reverse draw order
-        const list = [...gm.blocks].reverse();
-        return list.find((b) => px >= b.x && px <= b.x + b.w && py >= b.y - 6 && py <= b.base + 2) || null;
+        if (!gm || !gm.dots) return null;
+        let best = null;
+        let bestDist = 18;
+        for (const pt of gm.dots) {
+            const dist = Math.hypot(px - pt.x, py - pt.y);
+            if (dist <= bestDist) { bestDist = dist; best = pt; }
+        }
+        return best;
     };
     const onStageDown = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const px = e.clientX - rect.left; const py = e.clientY - rect.top;
-        const b = hitBlock(px, py);
-        e.currentTarget.dataset.drag = b ? b.id : '';
-        if (!b) return;
+        const pt = hitDot(px, py);
+        e.currentTarget.dataset.drag = pt ? pt.id : '';
+        if (!pt) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
+        e.currentTarget.style.cursor = 'grabbing';
+        setHover(null);
         const st = stateRef.current;
-        dragRef.current = { id: b.id, x0: px, y0: py, fader0: st.fader[b.id], pan0: st.pan[b.id], moved: null };
+        const fader0 = st.fader[pt.id];
+        const baseLv = pt.lv - fader0;
+        const effectiveLv0 = pt.muted ? LV_FAR : clamp(pt.lv, LV_FAR, LV_NEAR);
+        dragRef.current = { id: pt.id, x0: px, y0: py, fader0, pan0: st.pan[pt.id], baseLv, effectiveLv0, moved: null };
     };
     const onStageMove = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -612,26 +1035,45 @@ export default function BalanceDesk({ back }) {
         const gm = geomRef.current;
         const dg = dragRef.current;
         if (dg && gm) {
-            const dy = dg.y0 - py; const dx = px - dg.x0;
-            const dbPerPx = 40 / gm.usable;
-            const panPerPx = 1 / gm.shift;
-            const nextFader = dg.fader0 + dy * dbPerPx;
-            const nextPan = dg.pan0 + dx * panPerPx;
-            setState((s) => setPan(setFader(s, dg.id, nextFader), dg.id, nextPan));
-            const kind = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'pan' : 'fader';
-            if (dg.moved !== kind) { dg.moved = kind; touch(`${kind}:${dg.id}`); }
+            e.currentTarget.style.cursor = 'grabbing';
+            const dx = px - dg.x0;
+            const dy = py - dg.y0;
+            const rawPan = dg.pan0 + dx / gm.stereo.halfSpan;
+            const nextPan = snapPan(rawPan);
+            // down (positive dy) moves nearer the listener = louder; up = quieter
+            const nextLv = dg.effectiveLv0 + (dy / gm.stereo.depthPx) * (LV_NEAR - LV_FAR);
+            const rawFader = nextLv >= LV_FAR
+                ? nextLv - dg.baseLv
+                : (LV_FAR - dg.baseLv) - (LV_FAR - nextLv) * 3.5;
+            const nextFader = snapFader(rawFader);
+            const prev = stateRef.current;
+            const fChanged = nextFader !== prev.fader[dg.id];
+            const pChanged = nextPan !== prev.pan[dg.id];
+            if (fChanged || pChanged) {
+                setState((s) => {
+                    let next = s;
+                    if (fChanged) next = setFader(next, dg.id, nextFader);
+                    if (pChanged) next = setPan(next, dg.id, nextPan);
+                    return next;
+                });
+                const kind = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'pan' : 'fader';
+                if (dg.moved !== kind) { dg.moved = kind; touch(`${kind}:${dg.id}`); }
+            }
             return;
         }
-        if (!teach) { if (hover) setHover(null); return; }
-        const b = hitBlock(px, py);
-        if (!b) { if (hover) setHover(null); return; }
-        if (hover && hover.id === b.id) return;
-        setHover({ id: b.id, x: b.x + b.w / 2, y: b.y, stageW: rect.width, stageH: rect.height });
+        const pt = hitDot(px, py);
+        e.currentTarget.style.cursor = pt ? 'grab' : 'default';
+        if (!pt) { if (hover) setHover(null); return; }
+        if (hover && hover.id === pt.id && Math.hypot(hover.x - pt.x, hover.y - pt.y) < 2) return;
+        setHover({ id: pt.id, x: pt.x, y: pt.y, stageW: rect.width, stageH: rect.height });
     };
     const onStageUp = (e) => {
         if (!dragRef.current) return;
         dragRef.current = null;
         try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* gone */ }
+        const rect = e.currentTarget.getBoundingClientRect();
+        const pt = hitDot(e.clientX - rect.left, e.clientY - rect.top);
+        e.currentTarget.style.cursor = pt ? 'grab' : 'default';
     };
 
     // ---- drawer content ----
@@ -807,12 +1249,12 @@ export default function BalanceDesk({ back }) {
             />
 
             {STEM_IDS.map((id) => (
-                <div key={id} className={`${styles.sec} ${styles.secStrip}`} data-teach={teach || undefined} data-stem={id} style={{ '--stem': STEMS[id].colour }}>
+                <div key={id} className={`${styles.sec} ${styles.secStrip}`} data-teach={teach || undefined} data-stem={id} style={{ '--stem': STEMS[id].colour, padding: '8px 12px', gap: 4 }}>
                     <div className={styles.secHead}>
                         <span className={styles.stripName}><i aria-hidden="true" />{STEMS[id].short}</span>
                         <span className={styles.value} data-tone={id === 'vocal' && h.vocalOnTop ? 'green' : undefined}>{fmtDb(state.fader[id])}</span>
                     </div>
-                    <div className={styles.stripBody}>
+                    <div className={styles.stripBody} style={{ flex: '1 1 auto', height: 'auto', minHeight: 168 }}>
                         <Fader
                             label={`${STEMS[id].label} fader`}
                             value={state.fader[id]}
@@ -823,12 +1265,12 @@ export default function BalanceDesk({ back }) {
                             colour={STEMS[id].colour}
                             scale={FADER_SCALE}
                             onChange={(v) => fader(id, v)}
-                            title={`${STEMS[id].label}: drag up for louder. The block on the stage is the same fader`}
+                            title={`${STEMS[id].label}: drag up for louder. The dot on the stage moves the same fader`}
                         />
                         <div className={styles.meter} ref={(el) => { meterRefs.current[id] = el; }} aria-hidden="true"><i /></div>
-                        <div className={styles.stripDials}>
-                            <div className={styles.stripDial}>
-                                <small>Pan</small>
+                        <div className={styles.stripDials} style={{ justifyContent: 'space-evenly', gap: 6 }}>
+                            <div className={styles.stripDial} style={{ gap: 0 }}>
+                                <small style={{ lineHeight: 1.1, marginBottom: 11 }}>Pan</small>
                                 <Dial
                                     label={`${STEMS[id].label} pan`}
                                     value={Math.round(state.pan[id] * 100)}
@@ -840,12 +1282,12 @@ export default function BalanceDesk({ back }) {
                                     pointer={STEMS[id].colour}
                                     pixels={150}
                                     onChange={(v2) => panTo(id, v2 / 100)}
-                                    title="Left to right. Drag the block on the stage sideways for the same thing"
+                                    title="Left to right. Drag the dot on the stage sideways for the same thing"
                                 />
-                                <span className={styles.readout}>{fmtPan(state.pan[id])}</span>
+                                <span className={styles.readout} style={{ lineHeight: 1.1, marginTop: 8 }}>{fmtPan(state.pan[id])}</span>
                             </div>
-                            <div className={styles.stripDial}>
-                                <small>Send</small>
+                            <div className={styles.stripDial} style={{ gap: 0 }}>
+                                <small style={{ lineHeight: 1.1, marginBottom: 11 }}>Send</small>
                                 <Dial
                                     label={`${STEMS[id].label} send`}
                                     value={Math.round(state.send[id] * 100)}
@@ -859,7 +1301,7 @@ export default function BalanceDesk({ back }) {
                                     onChange={(v2) => sendTo(id, v2 / 100)}
                                     title="How much of this part goes to the shared reverb: further back, not quieter"
                                 />
-                                <span className={styles.readout}>{fmtSend(state.send[id])}</span>
+                                <span className={styles.readout} style={{ lineHeight: 1.1, marginTop: 8 }}>{fmtSend(state.send[id])}</span>
                             </div>
                         </div>
                     </div>
@@ -904,34 +1346,48 @@ export default function BalanceDesk({ back }) {
         <>
             <canvas
                 ref={canvasRef}
-                aria-label={maths ? (ext ? 'The mix as a plan, and the ladder of what was done to each file' : 'The mix as a plan, and the live spectrum of every part with the shared region marked') : 'The mix as a plan: pan across, level up, depth back'}
+                aria-label={
+                    maths
+                        ? (ext
+                            ? 'The stereo picture seen from above with draggable part dots, and below it the ladder showing each file, its trim, your fader and what you hear'
+                            : 'The stereo picture seen from above with draggable part dots, and below it the live spectrum of every part with any shared masking region marked')
+                        : 'The stereo picture seen from above, with two speakers at the top and a listener at the bottom. Drag any part dot sideways to pan or up and down to change its level'
+                }
                 role="img"
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
                 onPointerUp={onStageUp}
                 onPointerCancel={onStageUp}
-                onPointerLeave={() => { if (!dragRef.current) setHover(null); }}
+                onPointerLeave={(e) => {
+                    if (!dragRef.current) {
+                        setHover(null);
+                        e.currentTarget.style.cursor = 'default';
+                    }
+                }}
             />
-            <div className={styles.stageNote}>
+            <div ref={noteRef} className={styles.stageNote}>
                 <b>{SONG.title} · {SONG.bpm} bpm<span ref={barRef} style={{ '--read': '13ch' }} /></b>
                 <span>{ORIENTS[depth] || ORIENTS.core}</span>
             </div>
             <div ref={legendRef} className={`${styles.stageLegend} ${styles.legendTop}`} aria-hidden="true">
-                {STEM_IDS.map((id) => <span key={id}><i style={{ background: STEMS[id].colour }} />{STEMS[id].short.toLowerCase()}</span>)}
-                <span><i style={{ background: 'transparent', border: '1.5px dashed #fff', borderRadius: 0 }} />reference</span>
+                {STEM_IDS.map((id) => <span key={id}><i style={{ background: STEMS[id].colour, borderRadius: '50%' }} />{STEMS[id].short}</span>)}
+                <span><i style={{ background: 'transparent', border: '1.5px dashed #fff', borderRadius: '50%' }} />reference</span>
                 {depth === 'alevel' ? <span><i style={{ background: 'var(--gen-6)', opacity: 0.5 }} />shared</span> : null}
             </div>
-            {hover && teach ? (
+            {hover ? (
                 <div
                     className={styles.tip}
                     style={{
-                        left: Math.max(12, Math.min(hover.stageW - 290, hover.x - 135)),
-                        top: Math.max(44, Math.min(hover.stageH - 120, hover.y + 22)),
+                        width: teach ? Math.min(270, Math.max(190, hover.stageW - 24)) : 'auto',
+                        maxWidth: Math.min(270, Math.max(190, hover.stageW - 24)),
+                        left: Math.max(12, Math.min(hover.stageW - (teach ? Math.min(270, hover.stageW - 24) : 196) - 12, hover.x - 98)),
+                        top: hover.y + 100 > hover.stageH ? Math.max(44, hover.y - 84) : Math.max(44, hover.y + 18),
                     }}
                 >
                     <i>{STEMS[hover.id].label} · {fmtDb(state.fader[hover.id])}</i>
                     <p>
-                        {cap(deltaWord(delta(state, hover.id)))} for the ear, {fmtPan(state.pan[hover.id]) === 'C' ? 'in the centre' : `panned ${fmtPan(state.pan[hover.id])}`}{state.send[hover.id] > 0.05 ? `, ${Math.round(state.send[hover.id] * 100)}% to the room` : ''}. Drag up or down for the fader, sideways for the pan.
+                        Pan {fmtPan(state.pan[hover.id])} · Send {fmtSend(state.send[hover.id])}
+                        {teach ? `. ${cap(deltaWord(delta(state, hover.id)))} for the ear. Drag sideways for pan, nearer or further for level.` : ''}
                     </p>
                 </div>
             ) : null}

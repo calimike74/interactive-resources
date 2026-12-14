@@ -11,6 +11,7 @@ import { hasReviseContent } from '@/lib/questions';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
 import h from '../../explore-home.module.css';
 import s from './topic.module.css';
+import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
 
 // Explore's own practice and exam sets, checked 13 Dec 2026 against the member Revise
 // questions (gemini-jobs/explore-vs-revise-questions, reviewed): on twelve topics the member
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }) {
 
     const hasAnyContent = toolsFor(topic).length > 0 || hasLearnContent(topicId) || hasReviseContent(topicId);
     return {
-        title: `${topic.name} (${topic.specRef}): Explore`,
+        title: topic.specRef ? `${topic.name} (${topic.specRef}): Explore` : `${topic.name}: Explore`,
         description: topic.description,
         alternates: { canonical: `/topic/${topicId}` },
         // Placeholder topics have nothing to show yet: keep them out of search indexes
@@ -79,7 +80,7 @@ export default async function TopicPage({ params }) {
                 <div className={s.body}>
                     <section aria-labelledby="tools-h" className={s.main}>
                         <h2 id="tools-h" className={`${h.display} ${s.head}`}>
-                            {tools.length ? `${tools.length} ${tools.length === 1 ? 'tool' : 'tools'}` : 'No bench yet'}
+                            {tools.length ? `${tools.length} ${tools.length === 1 ? 'bench' : 'benches'}` : 'No bench yet'}
                         </h2>
                         {tools.length ? (
                             <ul className={s.tools}>
@@ -99,7 +100,7 @@ export default async function TopicPage({ params }) {
                             </ul>
                         ) : (
                             <p className={s.none}>
-                                The tools for this topic are still being built.
+                                The benches for this topic are still being built.
                                 {chapter ? <> The <a href={chapter}>chapters</a> are already free to read.</> : null}
                                 {nearest ? <> Meanwhile, try <a href={`/topic/${nearest.id}`}>{nearest.name}</a>.</> : null}
                             </p>
@@ -110,8 +111,8 @@ export default async function TopicPage({ params }) {
                                 More practice on Explore:{' '}
                                 {[
                                     walkthrough && <a key="w" href={`/learn/${topic.id}`}>Walkthrough</a>,
-                                    quiz && <a key="p" href={`/revise/${topic.id}`}>Practice questions</a>,
-                                    quiz && <a key="e" href={`/exam/${topic.id}`}>Exam mode</a>,
+                                    quiz && <span key="p"><a href={`/revise/${topic.id}`}>Practice questions<MembersWord /></a><MembersTag /></span>,
+                                    quiz && <span key="e"><a href={`/exam/${topic.id}`}>Exam mode<MembersWord /></a><MembersTag /></span>,
                                 ].filter(Boolean).reduce((acc, el, i) => (i ? [...acc, ' · ', el] : [el]), [])}
                             </p>
                         ) : null}

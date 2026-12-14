@@ -46,6 +46,7 @@ import {
     movingBars,
     UNITY,
 } from '@/lib/bench/lane-model';
+import { topicLabel } from '@/lib/naming';
 
 // The Automation Lane (1.8), sixth bench to the Bench Standard. One loop
 // of one song; one part carries one lane on one target, drawn the way a
@@ -57,7 +58,7 @@ import {
 // against the stem's own shape, Extension opens the channel and records a
 // move by hand. The point on the lane is the control (law 21).
 
-const CODE = '1.8 Automation';
+const CODE = topicLabel('automation'); // the topic's one name, lib/naming.json
 const TITLE = 'Automation Lane';
 const FILES = SONG.files;
 const LOOP_BPM = 240 / SONG.loopSec; // one scheduler bar is the whole loop

@@ -5,6 +5,7 @@ import styles from './bench.module.css';
 import { benchSans, benchSerif } from './fonts';
 import { BenchDrawer, DrawerHandle } from './BenchDrawer';
 import { DepthToggle, ModeToggle } from './BenchBits';
+import { memberSlugForLabel } from '@/lib/naming';
 
 // The viewport grid every bench lives in (Mike's pick from Claude Design,
 // 21 Aug 2026, "3A the explorable bench" with 3B's depth switch):
@@ -26,13 +27,9 @@ import { DepthToggle, ModeToggle } from './BenchBits';
 
 // The topic code in the head opens that topic's free chapters (Gemini review, 7 Nov:
 // "1.9 Dynamics" was plain text, so a student could not get from the bench to the reading).
+// 13 Dec 2026: each bench's code is topicLabel(<topic id>) from lib/naming.js, and the member
+// slug comes from the same file, so the words and the link cannot drift from the member site.
 const MEMBER_TOPICS = 'https://member.musictechstudio.co.uk/member/topics/';
-const CODE_TOPIC = {
-    '1.3 Synthesis': 'synthesis', '1.5 Sequencing': 'sequencing', '1.6 Editing': 'audio-editing',
-    '1.8 Automation': 'automation', '1.9 Dynamics': 'dynamic-processing', '1.11 EQ': 'eq-filters',
-    '1.12 Delay': 'delay', '1.12 Reverb': 'reverb', '1.13 Balance': 'balance-blend',
-    '2.1 Acoustics': 'acoustics', '2.4 Digital and Analogue': 'digital-analogue', '2.5 Numeracy': 'numeracy',
-};
 
 export default function BenchFrame({
     code,
@@ -59,8 +56,8 @@ export default function BenchFrame({
             <div className={styles.frame}>
                 <header className={styles.head}>
                     {back ? <a className={styles.back} href={back.href}>{back.label}</a> : null}
-                    {CODE_TOPIC[code]
-                        ? <a className={styles.code} href={MEMBER_TOPICS + CODE_TOPIC[code]} title="Read this topic's chapters">{code}</a>
+                    {memberSlugForLabel(code)
+                        ? <a className={styles.code} href={MEMBER_TOPICS + memberSlugForLabel(code)} title="Read this topic's chapters">{code}</a>
                         : <span className={styles.code}>{code}</span>}
                     <span className={styles.title}>{title}</span>
                     <div className={styles.headRight}>

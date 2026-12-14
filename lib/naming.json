@@ -1,0 +1,70 @@
+{
+  "_note": "One name for each Music Tech Studio topic and one meaning for each word, on every address (13 Dec 2026). Names are the spec's own topic headings (Pearson 9MT0, Component 3 and 4 subject content), written in sentence case with 'and', never '&'. 1.12 Effects is split into its four effects, as Mike's teaching folders split it. Copy this file into a site or read it at build time; never retype a name. The human version is naming.md beside it. Slugs never change: they are the addresses and the keys in the database.",
+  "topicAddress": "https://member.musictechstudio.co.uk/member/topics/{slug}",
+  "chapterAnchor": "#chapter-{n}",
+  "areas": [
+    { "n": 1, "name": "Making and shaping sound" },
+    { "n": 2, "name": "How sound works" },
+    { "n": 3, "name": "How recording evolved" }
+  ],
+  "topics": [
+    { "slug": "software-hardware", "spec": "1.1", "area": 1, "name": "Software and hardware", "explore": "software-hardware" },
+    { "slug": "microphones", "spec": "1.2", "area": 1, "name": "Capture of sound", "explore": "microphones" },
+    { "slug": "synthesis", "spec": "1.3", "area": 1, "name": "Synthesis", "explore": "synthesis" },
+    { "slug": "sampling", "spec": "1.4", "area": 1, "name": "Sampling", "explore": "sampling" },
+    { "slug": "sequencing", "spec": "1.5", "area": 1, "name": "Sequencing", "explore": "midi" },
+    { "slug": "audio-editing", "spec": "1.6", "area": 1, "name": "Audio editing", "explore": "audio-editing" },
+    { "slug": "pitch-correction", "spec": "1.7", "area": 1, "name": "Pitch and rhythm correction", "explore": "pitch-rhythm-correction" },
+    { "slug": "automation", "spec": "1.8", "area": 1, "name": "Automation", "explore": "automation" },
+    { "slug": "dynamic-processing", "spec": "1.9", "area": 1, "name": "Dynamic processing", "explore": "dynamics" },
+    { "slug": "stereo", "spec": "1.10", "area": 1, "name": "Stereo", "explore": "stereo" },
+    { "slug": "eq-filters", "spec": "1.11", "area": 1, "name": "EQ", "explore": "eq" },
+    { "slug": "delay", "spec": "1.12", "area": 1, "name": "Delay", "explore": "delay" },
+    { "slug": "reverb", "spec": "1.12", "area": 1, "name": "Reverb", "explore": "reverb" },
+    { "slug": "distortion", "spec": "1.12", "area": 1, "name": "Distortion", "explore": "distortion" },
+    { "slug": "modulation", "spec": "1.12", "area": 1, "name": "Modulation", "explore": "modulation" },
+    { "slug": "balance-blend", "spec": "1.13", "area": 1, "name": "Balance and blend", "explore": "balance-and-blend" },
+    { "slug": "mastering", "spec": "1.14", "area": 1, "name": "Mastering", "explore": "mastering" },
+    { "slug": "acoustics", "spec": "2.1", "area": 2, "name": "Acoustics", "explore": "acoustics" },
+    { "slug": "monitor-speakers", "spec": "2.2", "area": 2, "name": "Monitor speakers", "explore": "monitor-speakers" },
+    { "slug": "signals", "spec": "2.3", "area": 2, "name": "Leads and signals", "explore": "leads-and-signals" },
+    { "slug": "digital-analogue", "spec": "2.4", "area": 2, "name": "Digital and analogue", "explore": "digital-analogue" },
+    { "slug": "numeracy", "spec": "2.5", "area": 2, "name": "Numeracy", "explore": "numeracy" },
+    { "slug": "levels", "spec": "2.6", "area": 2, "name": "Levels", "explore": "levels" },
+    { "slug": "digital-recording", "spec": "3.1", "area": 3, "name": "Digital recording", "explore": null },
+    { "slug": "analogue-recording", "spec": "3.2", "area": 3, "name": "Analogue recording", "explore": null },
+    { "slug": "five-eras", "spec": "Area 3", "area": 3, "name": "The five eras", "explore": null },
+    { "slug": "era-1", "spec": "Area 3", "area": 3, "name": "Era 1: direct to tape, mono", "explore": null },
+    { "slug": "era-2", "spec": "Area 3", "area": 3, "name": "Era 2: early multitrack", "explore": null }
+  ],
+  "notASpecTopic": [
+    { "explore": "general", "name": "Exam skills", "rule": "No spec number: it is not a spec topic (it was shown as '1.0 General Skills')." }
+  ],
+  "words": {
+    "learn": "The topic pages, to read. In the bar, Learn opens the list of all the topics; on a topic page, the Learn band holds that topic's chapters.",
+    "lessons": "The step-by-step lessons with sound, listed on musictechstudio.co.uk/lessons by topic; each plays at lessons.musictechstudio.co.uk.",
+    "explore": "Things you play. In the bar, Explore opens the shelf of every bench (resources.musictechstudio.co.uk); on a topic page, the Explore band holds that topic's benches, rooms and machines.",
+    "revise": "Exam-style practice for one topic, in the Revise band of its topic page. (Explore's older practice quiz and timed exam still say Revise in their address: Mike's call, held.)",
+    "bench": "A page on Explore where you play one machine for one topic: the EQ bench, the Dynamics bench. Counted from Explore's own list. Never used for anything on the workshops address.",
+    "room": "One of the ten 3D rooms you walk round (the amp, the vocal booth, the live room...). The Map Room, the Library and the Reading Room keep their own names, but are not listed under 'rooms'.",
+    "machine": "A 3D machine taken apart on the workshops address (Inside the Microphone, the Tape Machine, Pitch Repair, Inside the Lead...). Not a bench and not a room.",
+    "workshop": "Not a place name for visitors. workshops.musictechstudio.co.uk is only the address that serves the rooms, the machines and the members' figures; visitors meet them as Explore and Figures.",
+    "chapter": "A numbered reading section in a topic's Learn band on the member site, with its own address: <topic address>#chapter-<n>. Nothing else is called a chapter: Explore's step-throughs number their parts 'Part 1, Part 2'.",
+    "figure": "One of the drawn machines, Fig 1 to Fig 20. There is no Fig 3: it was retired, and the numbers stay so that every page naming a figure still points at the right one."
+  },
+  "counts": {
+    "topics": "len(topics) in this file: 28.",
+    "lessons": "The main site's pages.py LESSONS list, counted on every build (148 on 13 Dec).",
+    "lessonOfN": "A course's numbered lessons in studio-lab public/courses/courses.js (`lessons`). What the course lists after it (`after`) is shown, but not numbered and not counted.",
+    "benches": "Explore's hands-on resources (interactive-resources lib/resources + isHandsOn), as the Explore home already counts them (15 on 12 topics on 13 Dec).",
+    "rooms": "The ten 3D rooms (_sandbox/_rooms-site/build.py TOPIC table).",
+    "figures": "len(FIGS) in the main site's pages.py (19 on 13 Dec, numbered 1 to 20 with no Fig 3)."
+  },
+  "footer": {
+    "_rule": "Every address ends with the same footer, in this order: the bar's five sections (bar-links.json `links`), then Sign in, then these two.",
+    "links": [
+      { "key": "terms", "label": "Terms and contact", "href": "https://member.musictechstudio.co.uk/terms" },
+      { "key": "privacy", "label": "Privacy", "href": "https://member.musictechstudio.co.uk/privacy" }
+    ]
+  }
+}

@@ -95,7 +95,7 @@
     {
       "id": "leads-and-signals-num-01",
       "type": "numeric",
-      "question": "On the chapter's signal-level ladder, microphone level sits at approximately −50 dBu and line level sits at +4 dBu. How many dB of gain must a preamp add to bring a mic-level signal up to line level?",
+      "question": "On the walkthrough's signal-level ladder, microphone level sits at approximately −50 dBu and line level sits at +4 dBu. How many dB of gain must a preamp add to bring a mic-level signal up to line level?",
       "answer": 54,
       "tolerance": 0,
       "unit": "dB",
