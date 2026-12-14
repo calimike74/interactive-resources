@@ -72,7 +72,9 @@ test('masking: the synth pushed up shares the low mids with the vocal; panning t
     const extra = maskingExtra(st);
     assert.ok(extra > TOL.maskExtra, `extra masking ${extra}`);
     const w = pairOf(st, 'synth');
-    assert.ok(w.score > pairOf(referenceState(song), 'synth').score, 'the synth fights harder than on the release');
+    // the same pair on the release, not the release's own first synth pair
+    const was = masking(referenceState(song)).pairs.find((p) => p.a === w.a && p.b === w.b) || { score: 0 };
+    assert.ok(w.score > was.score, 'the synth fights harder than on the release');
     assert.ok(w.bands.length > 0);
     assert.ok(/mids/.test(bandWords(w.bands)), bandWords(w.bands));
     const apart = setPan(setPan(st, 'synth', 0.8), 'bvox', -0.6);

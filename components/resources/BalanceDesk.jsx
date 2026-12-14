@@ -966,7 +966,7 @@ export default function BalanceDesk({ back }) {
             const segs = [`${SONG.bars} bars · five stems`];
             segs.push(isHeld ? 'hearing the reference' : s.presetId ? PRESETS.find((p) => p.id === s.presetId)?.name.toLowerCase() : 'your balance');
             if (s.mono) segs.push('mono');
-            if (d !== 'core') segs.push(vd.band === 3 ? 'balanced and blended' : vd.band === 2 ? 'some levels off' : vd.band === 1 ? 'one part off' : 'a part missing');
+            if (d !== 'core') segs.push(vd.band === 3 ? 'balanced and blended' : vd.band === 2 ? 'some levels off' : vd.band === 1 ? 'one part buried or too loud' : 'a part missing');
             if (d === 'extension') segs.push(`trims hidden at unity: ${STEM_IDS.map((id) => `${STEMS[id].short} ${fmtDb(SONG.supplied[id])}`).join(', ')}`);
             g2.fillStyle = col.goldBright; g2.font = g.narrow ? uiSmall : uiFont; g2.textAlign = 'left';
             const room = w - g.padR - (legendWRef.current > 0 ? legendWRef.current + 16 : 0) - P.x0;
@@ -1239,7 +1239,9 @@ export default function BalanceDesk({ back }) {
     const verdictP = held ? band(reference) : verdict;
     const fightP = held ? (maskingExtra(reference) > TOL.maskExtra ? maskingAdded(reference).worst : null) : fight;
     const pairText = fightP ? `${STEMS[fightP.a].short} · ${STEMS[fightP.b].short}` : 'none';
-    const lineWord = verdictP.band === 3 ? 'balanced' : verdictP.band === 2 ? 'some levels off' : verdictP.band === 1 ? 'one part off' : 'a part missing';
+    // band 1 names its part: "one part off" read as mild beside a vocal twelve dB under
+    const worst = verdictP.band === 1 ? verdictP.faults.find((f) => f.kind === 'dominant' || f.kind === 'buried' || f.kind === 'under') : null;
+    const lineWord = verdictP.band === 3 ? 'balanced' : verdictP.band === 2 ? 'some levels off' : worst ? `${STEMS[worst.stem].short.toLowerCase()} ${worst.kind === 'dominant' ? 'too loud' : 'buried'}` : verdictP.band === 1 ? 'one part off' : 'a part missing';
 
     const consoleSlot = (
         <>
@@ -1321,7 +1323,7 @@ export default function BalanceDesk({ back }) {
                 <div className={styles.secHead}><span className={styles.eyebrow}>What you should hear</span></div>
                 <div className={styles.stats} aria-live="polite">
                     <div><b>{STEMS[hP.top].short}</b><span>loudest, for the ear</span></div>
-                    <div><b>{hP.vocalOnTop ? 'yes' : 'no'}</b><span>vocal on top</span></div>
+                    <div><b>{hP.vocalOnTop ? 'yes' : 'no'}</b><span>vocal on top, drums aside</span></div>
                     <div><b>{pairText}</b><span>{fightP ? `share ${bandWords(fightP.bands)}` : 'share a region'}</span></div>
                     {maths
                         ? <div><b>{lineWord}</b><span>balance check{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
@@ -1362,6 +1364,7 @@ export default function BalanceDesk({ back }) {
                         : 'The stereo picture seen from above, with two speakers at the top and a listener at the bottom. Drag any part dot sideways to pan or up and down to change its level'
                 }
                 role="img"
+                style={{ touchAction: 'none' }}
                 onPointerDown={onStageDown}
                 onPointerMove={onStageMove}
                 onPointerUp={onStageUp}
