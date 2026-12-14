@@ -39,7 +39,7 @@ const TITLE = 'Oscilloscope';
 const FILES = Object.fromEntries(SOURCE_IDS.filter((id) => SOURCES[id].kind === 'file').map((id) => [id, SOURCES[id].file]));
 const ORIENTS = {
     core: 'The sound against time in ms. Drag the bracket\'s end to stretch or squeeze the wave.',
-    alevel: 'Under the screen, the calculation ladder: the period in ms and in s, the frequency and the pitch. Drag the bracket\'s end and they all move.',
+    alevel: 'Under the screen, the ladder: period in ms and s, frequency, pitch. Drag the bracket\'s end and they all move.',
     extension: 'The trace as the samples a converter keeps, dots at the file\'s sample rate; beneath it the file as bytes a second.',
 };
 const OSC_GAIN = { sine: 0.35, triangle: 0.42, square: 0.25, sawtooth: 0.42 }; // measured 30 Aug: every waveform within a decibel of the recordings
@@ -308,7 +308,7 @@ export default function Oscilloscope({ back }) {
                 if (s.lfo !== 'off') cells.push(['LFO', `${(60 / BPM / LFOS[s.lfo].perBeat).toFixed(2)} s, ${lfoHz(s.lfo)} Hz`]);
                 const stemLines = [];
                 if (s.task && TASKS[s.task]) {
-                    g2.font = monoSmall;
+                    g2.font = narrowW ? mono : monoSmall;
                     const maxW = w - (narrowW ? 40 : 68) - 20;
                     let lineTxt = '';
                     for (const wd of `Task: ${TASKS[s.task].stem}`.split(' ')) {
@@ -318,8 +318,9 @@ export default function Oscilloscope({ back }) {
                     if (lineTxt) stemLines.push(lineTxt);
                 }
                 const rows = narrowW ? Math.ceil(cells.length / 2) : 1;
-                const stemH = stemLines.length ? stemLines.length * 13 + 8 : 0;
-                meterSpec = { cells, stemLines, rows, stemH, extraH: stemH + (rows - 1) * 22 };
+                const stemLead = narrowW ? 15 : 13;
+                const stemH = stemLines.length ? stemLines.length * stemLead + 8 : 0;
+                meterSpec = { cells, stemLines, stemLead, rows, stemH, extraH: stemH + (rows - 1) * 22 };
             }
             if (frameRef.current % 20 === 0 && noteRef.current) noteHRef.current = noteRef.current.getBoundingClientRect().height;
             const g = geom(w, hgt, d, meterSpec ? meterSpec.extraH : 0, noteHRef.current);
@@ -352,17 +353,16 @@ export default function Oscilloscope({ back }) {
                 g2.beginPath(); g2.moveTo(S.x0, y); g2.lineTo(S.x1, y); g2.stroke();
             }
             g2.strokeStyle = col.line; g2.strokeRect(S.x0 + 0.5, S.top + 0.5, W - 1, H - 1);
-            g2.fillStyle = pcol; g2.font = monoSmall; g2.textAlign = 'right';
-            g2.fillText(`CH1  ${tb.label}/div`, S.x1 - 8, S.bottom - 8);
             // the paper's axis labels
             g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'center';
             for (let i = 1; i <= DIVS; i += 1) g2.fillText(`${i * tb.ms}`, xOfMs(i * tb.ms), S.bottom + 13);
-            g2.textAlign = 'left'; g2.fillText('Time (ms)', S.x0 + 4, S.bottom + 13);
+            g2.textAlign = 'left'; g2.fillText(g.narrow ? 'ms' : 'Time (ms)', S.x0 + 4, S.bottom + 13);
             g2.save(); g2.translate(S.x0 - (g.narrow ? 22 : 40), mid); g2.rotate(-Math.PI / 2); g2.textAlign = 'center'; g2.fillText('Displacement', 0, 0); g2.restore();
             g2.textAlign = 'right'; g2.fillText('+', S.x0 - 5, S.top + 10); g2.fillText('0', S.x0 - 5, mid + 3.5); g2.fillText('−', S.x0 - 5, S.bottom - 3);
 
             // ---- the trace ----
             let handle = null;
+            let bottomNote = false; // a note along the screen's foot: the CH1 badge gives way to it
             const roll = rollRef.current;
             if (live) {
                 const buf = gr.frame();
@@ -407,6 +407,7 @@ export default function Oscilloscope({ back }) {
                             }
                         } else {
                             g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left';
+                            bottomNote = true;
                             g2.fillText(`${Math.round(dots).toLocaleString('en-GB')} samples across the screen at ${s.rate} kHz: too many to dot; set a shorter time base`, S.x0 + 8, S.bottom - 8);
                         }
                     }
@@ -439,7 +440,8 @@ export default function Oscilloscope({ back }) {
                     for (let i = pts.length - 1; i >= 0; i -= 1) { const p = pts[i]; const x = S.x1 - ((now - p.t) / span) * W; g2.lineTo(x, mid - Math.max(-1.05, p.lo) * half); }
                     g2.closePath(); g2.fill(); g2.globalAlpha = 1;
                     g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left';
-                    g2.fillText(`${span} ms rolling by: each cycle is ${fmtMs(heardMs)}, too short to bracket here; the envelope shows the LFO`, S.x0 + 8, S.bottom - 8);
+                    bottomNote = true;
+                    g2.fillText(g.narrow ? `${span} ms rolling by: the envelope shows the LFO` : `${span} ms rolling by: each cycle is ${fmtMs(heardMs)}, too short to bracket here; the envelope shows the LFO`, S.x0 + 8, S.bottom - 8);
                     if (s.lfo !== 'off' && !isHeld) {
                         const lms = 1000 / lfoHz(s.lfo);
                         const bx1 = S.x1 - 8; const bx0 = Math.max(S.x0, bx1 - (lms / span) * W); const by = S.top + 16;
@@ -455,15 +457,20 @@ export default function Oscilloscope({ back }) {
                 roll.length = 0;
             }
 
+            if (!bottomNote) {
+                g2.fillStyle = pcol; g2.font = monoSmall; g2.textAlign = 'right';
+                g2.fillText(`CH1  ${tb.label}/div`, S.x1 - 8, S.bottom - 8);
+            }
+
             // ---- A-level: the ladder as the scope's own readout under the screen ----
             if (g.meter && meterSpec) {
                 const M = g.meter;
-                const { cells, stemLines, stemH } = meterSpec;
+                const { cells, stemLines, stemLead, stemH } = meterSpec;
                 g2.fillStyle = col.screen; g2.fillRect(M.x0, M.top, M.x1 - M.x0, M.bottom - M.top);
                 g2.strokeStyle = col.line; g2.strokeRect(M.x0 + 0.5, M.top + 0.5, M.x1 - M.x0 - 1, M.bottom - M.top - 1);
                 // the question first, then the rungs that answer it
-                g2.fillStyle = col.inkSoft; g2.font = monoSmall; g2.textAlign = 'left';
-                stemLines.forEach((l, i) => g2.fillText(l, M.x0 + 10, M.top + 16 + i * 13));
+                g2.fillStyle = col.inkSoft; g2.font = g.narrow ? mono : monoSmall; g2.textAlign = 'left';
+                stemLines.forEach((l, i) => g2.fillText(l, M.x0 + 10, M.top + 16 + i * stemLead));
                 const cellTop = M.top + stemH;
                 const drawCell = (k, val, x, y) => {
                     g2.fillStyle = col.inkFaint; g2.font = monoSmall; g2.textAlign = 'left'; g2.fillText(k, x, y);
@@ -531,7 +538,7 @@ export default function Oscilloscope({ back }) {
 
             if (readRef.current) {
                 // the setting's period is known at rest too, so the slot always reads
-                const txt = ` · one cycle ${fmtMs(heardMs)}${d !== 'core' ? ` · ${fmtHz(heardHz)}` : ''}`; // d, not the render's maths: the draw closure is older than the level
+                const txt = `\u00a0· one cycle ${fmtMs(heardMs)}${d !== 'core' ? ` · ${fmtHz(heardHz)}` : ''}`; // d, not the render's maths: the draw closure is older than the level
                 if (readRef.current.textContent !== txt) readRef.current.textContent = txt;
             }
 
@@ -672,7 +679,7 @@ export default function Oscilloscope({ back }) {
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>Read the period</b>, switch to A-level, and cover the ladder with your hand. Read the period off the grid, write it in seconds, then the frequency; uncover and check each rung.</li>
-                        {octaveHeld ? null : <li>Press <b>294 Hz, an octave up</b>, then Octave up. Say what happened to the bracket before you say what happened to the number.</li>}
+                        {octaveHeld ? null : <li>Press <b>294 Hz, an octave up</b>, then Up under Pitch. Say what happened to the bracket before you say what happened to the number.</li>}
                         <li>Press <b>An octave lower</b> and build the target trace using the source and octave controls. Then say why height is flexible on a shape-and-octave task while a DC offset matters on a centred drawing.</li>
                         <li>Press <b>Louder</b>, turn Level to +6 dB, and say which of the two numbers on the screen changed.</li>
                         <li>Press <b>The LFO</b>, then Quaver in the More row, and count the swells across half a second.</li>
