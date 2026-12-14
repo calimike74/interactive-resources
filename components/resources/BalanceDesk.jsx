@@ -57,8 +57,10 @@ const SONG = SONGS.kites;
 const FILES = SONG.files;
 const LOOP_BPM = 240 / SONG.loopSec; // one scheduler bar is the whole loop
 const FADER_SCALE = [12, 0, -10, -20, -40, -60];
-const LV_FAR = -28; // ear-weighted dB at the back line (quieter parts)
-const LV_NEAR = 2; // ear-weighted dB at the front line (louder parts, near the listener)
+// The field spans 22 dB, not 30 (14 Dec 2026): every part in every preset sits
+// between about -21 and -5, so a wider field only made the drag steep.
+const LV_FAR = -24; // ear-weighted dB at the back line (quieter parts)
+const LV_NEAR = -2; // ear-weighted dB at the front line (louder parts, near the listener)
 const ORIENTS = {
     core: 'Sideways is pan, nearer you is louder, a halo is reverb. Drag any dot to mix.',
     alevel: "Drag a dot: sideways is pan, nearer you is louder as you hear it. Below, each part's spectrum: shaded is masking.",
@@ -199,6 +201,9 @@ export default function BalanceDesk({ back }) {
     const graphRef = useRef(null);
     const offsetRef = useRef(0);
     const reference = useMemo(() => referenceState(state.song), [state.song]);
+    // While the reference is held the console shows it too: faders, pans and sends
+    // move to the released balance and come back when it is let go.
+    const shown = held ? reference : state;
 
     const onSchedule = useCallback((tick) => {
         const g = graphRef.current;
@@ -1229,8 +1234,12 @@ export default function BalanceDesk({ back }) {
         bvox: 'The support. Often left loud as it came, and living in the same region as the lead: the first choice for a pan apart or a send back.',
         synth: 'The pad. Leaving a loud synth sitting over the vocal is a common mix fault: a sustained part sharing the lead\'s frequency region. Ease it down, pan it, or set it back.',
     };
-    const pairText = fight ? `${STEMS[fight.a].short} · ${STEMS[fight.b].short}` : 'none';
-    const lineWord = verdict.band === 3 ? 'balanced' : verdict.band === 2 ? 'some levels off' : verdict.band === 1 ? 'one part off' : 'a part missing';
+    // the panel reads whatever is playing: the reference while it is held
+    const hP = held ? hierarchy(reference) : h;
+    const verdictP = held ? band(reference) : verdict;
+    const fightP = held ? (maskingExtra(reference) > TOL.maskExtra ? maskingAdded(reference).worst : null) : fight;
+    const pairText = fightP ? `${STEMS[fightP.a].short} · ${STEMS[fightP.b].short}` : 'none';
+    const lineWord = verdictP.band === 3 ? 'balanced' : verdictP.band === 2 ? 'some levels off' : verdictP.band === 1 ? 'one part off' : 'a part missing';
 
     const consoleSlot = (
         <>
@@ -1251,12 +1260,12 @@ export default function BalanceDesk({ back }) {
                 <div key={id} className={`${styles.sec} ${styles.secStrip}`} data-teach={teach || undefined} data-stem={id} style={{ '--stem': STEMS[id].colour, padding: '8px 12px', gap: 4 }}>
                     <div className={styles.secHead}>
                         <span className={styles.stripName}><i aria-hidden="true" />{STEMS[id].short}</span>
-                        <span className={styles.value} data-tone={id === 'vocal' && h.vocalOnTop ? 'green' : undefined}>{fmtDb(state.fader[id])}</span>
+                        <span className={styles.value} data-tone={id === 'vocal' && h.vocalOnTop && !held ? 'green' : undefined}>{fmtDb(shown.fader[id])}</span>
                     </div>
                     <div className={styles.stripBody} style={{ flex: '1 1 auto', height: 'auto', minHeight: 168 }}>
                         <Fader
                             label={`${STEMS[id].label} fader`}
-                            value={state.fader[id]}
+                            value={shown.fader[id]}
                             min={FADER_MIN}
                             max={FADER_MAX}
                             step={0.5}
@@ -1272,7 +1281,7 @@ export default function BalanceDesk({ back }) {
                                 <small style={{ lineHeight: 1.1, marginBottom: 11 }}>Pan</small>
                                 <Dial
                                     label={`${STEMS[id].label} pan`}
-                                    value={Math.round(state.pan[id] * 100)}
+                                    value={Math.round(shown.pan[id] * 100)}
                                     min={-100}
                                     max={100}
                                     step={5}
@@ -1283,13 +1292,13 @@ export default function BalanceDesk({ back }) {
                                     onChange={(v2) => panTo(id, v2 / 100)}
                                     title="Left to right. Drag the dot on the stage sideways for the same thing"
                                 />
-                                <span className={styles.readout} style={{ lineHeight: 1.1, marginTop: 8 }}>{fmtPan(state.pan[id])}</span>
+                                <span className={styles.readout} style={{ lineHeight: 1.1, marginTop: 8 }}>{fmtPan(shown.pan[id])}</span>
                             </div>
                             <div className={styles.stripDial} style={{ gap: 0 }}>
                                 <small style={{ lineHeight: 1.1, marginBottom: 11 }}>Send</small>
                                 <Dial
                                     label={`${STEMS[id].label} send`}
-                                    value={Math.round(state.send[id] * 100)}
+                                    value={Math.round(shown.send[id] * 100)}
                                     min={0}
                                     max={100}
                                     step={5}
@@ -1300,7 +1309,7 @@ export default function BalanceDesk({ back }) {
                                     onChange={(v2) => sendTo(id, v2 / 100)}
                                     title="How much of this part goes to the shared reverb: further back, not quieter"
                                 />
-                                <span className={styles.readout} style={{ lineHeight: 1.1, marginTop: 8 }}>{fmtSend(state.send[id])}</span>
+                                <span className={styles.readout} style={{ lineHeight: 1.1, marginTop: 8 }}>{fmtSend(shown.send[id])}</span>
                             </div>
                         </div>
                     </div>
@@ -1311,9 +1320,9 @@ export default function BalanceDesk({ back }) {
             <div className={`${styles.sec} ${styles.secHear}`} data-teach={teach || undefined} data-desk="true">
                 <div className={styles.secHead}><span className={styles.eyebrow}>What you should hear</span></div>
                 <div className={styles.stats} aria-live="polite">
-                    <div><b>{STEMS[h.top].short}</b><span>loudest, for the ear</span></div>
-                    <div><b>{h.vocalOnTop ? 'yes' : 'no'}</b><span>vocal on top</span></div>
-                    <div><b>{pairText}</b><span>{fight ? `share ${bandWords(fight.bands)}` : 'share a region'}</span></div>
+                    <div><b>{STEMS[hP.top].short}</b><span>loudest, for the ear</span></div>
+                    <div><b>{hP.vocalOnTop ? 'yes' : 'no'}</b><span>vocal on top</span></div>
+                    <div><b>{pairText}</b><span>{fightP ? `share ${bandWords(fightP.bands)}` : 'share a region'}</span></div>
                     {maths
                         ? <div><b>{lineWord}</b><span>balance check{ext ? <span className={styles.ext}>EXT</span> : null}</span></div>
                         : <div><b>{held ? 'reference' : 'yours'}</b><span>what is playing</span></div>}
