@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     COLS, SQUARES, ROWS, QUESTIONS, stateAt, read, marksFor, scoreOf, verdict, coachOf,
-    squaresIn, saySquares, squareMs, detectPeriod,
+    squaresIn, saySquares, squareMs, detectPeriod, snapToCorner, ruleLine,
 } from '../lib/bench/paper-model.js';
 
 // Hand drawings, the way a student's pointer leaves them: straight strokes
@@ -142,4 +142,20 @@ test('full marks are praised in one short line, and every line is in the house s
             assert.ok(!/\b20\d\d\b/.test(line), `a year: ${line}`);
         }
     }
+});
+
+test('the ruler: a tap near a corner goes to it, and corner to corner builds a square that scores', () => {
+    assert.deepEqual(snapToCorner(4.8, 10.2), { x: 5, y: 10 });
+    assert.deepEqual(snapToCorner(4.5, 9.5), { x: 4.5, y: 9.5 }, 'half way along a square stays where it was put');
+    assert.deepEqual(snapToCorner(6.4, 8.6, 1.7), { x: 5, y: 10 }, 'on a phone the heavier lines catch a fingertip');
+    // ruled: up to 0.5, along to 0.5 ms, straight down, along to 1 ms, straight up ... for five cycles
+    const colOf = (xs) => Math.round((xs / 50) * COLS - 0.5);
+    let s = q(2); let from = null;
+    const pts = [[0, 10]];
+    for (let c = 0; c < 5; c += 1) { const a = c * 10; pts.push([a + 5, 10], [a + 5, -10], [a + 10, -10], [a + 10, 10]); }
+    for (const [xs, ys] of pts) { const to = { col: Math.min(COLS - 1, colOf(xs)), y: ys / 20 }; s = ruleLine(s, from, to); from = to; }
+    const r = read(s);
+    assert.equal(r.shape, 'square');
+    assert.equal(r.periodMs, 1);
+    assert.equal(scoreOf(s).got, 2);
 });

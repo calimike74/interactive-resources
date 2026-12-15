@@ -567,7 +567,8 @@ export default function SquaredPaper({ back }) {
         const box = answerBoxRef.current;
         const xs = (p.px - box.x0) / box.sq;
         const ys = p.y * HALF_ROWS;
-        const s = snapToCorner(xs, ys);
+        // a fingertip on a phone's small squares: the heavier lines catch it first
+        const s = snapToCorner(xs, ys, box.sq < 9 ? Math.min(2, 10 / box.sq) : 0);
         const col = Math.max(0, Math.min(COLS - 1, Math.round((s.x / ACROSS) * COLS - 0.5)));
         return { col, y: Math.max(-1, Math.min(1, s.y / HALF_ROWS)) };
     };
