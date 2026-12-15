@@ -1261,27 +1261,27 @@ export default function DoubleTrackingExplorer() {
 
                 {/* Key Rules - Always visible */}
                 <div style={{ padding: '0 1.5rem 1.5rem 1.5rem' }}>
-                    <div style={{ padding: '1.5rem', background: 'linear-gradient(135deg, rgba(167, 139, 250, 0.1) 0%, #101218 100%)', borderRadius: '16px', border: '1px solid rgba(167, 139, 250, 0.3)' }}>
+                    <div style={{ padding: '1.5rem', background: '#101218', borderRadius: '16px', border: '1px solid #ffffff14' }}>
                         <h3 style={{ fontSize: '1rem', fontWeight: '600', color: '#DCC892', marginBottom: '1rem' }}>Key Rules to Remember</h3>
                         <div style={{ display: 'grid', gap: '0.75rem' }}>
                             <div style={{ display: 'flex', gap: '1rem', padding: '0.75rem', background: '#16181f', borderRadius: '8px' }}>
-                                <span style={{ color: '#ef4444', fontSize: '1.25rem', fontWeight: '700' }}>1</span>
+                                <span style={{ color: '#DCC892', fontSize: '1.25rem', fontWeight: '700' }}>1</span>
                                 <div>
-                                    <div style={{ fontWeight: '600', color: '#f8f9fa' }}>COPYING = LOUDER, NOT DOUBLED</div>
+                                    <div style={{ fontWeight: '600', color: '#f8f9fa' }}>Copying the take makes it louder, not doubled</div>
                                     <div style={{ fontSize: '0.85rem', color: '#8b909a' }}>Identical waveforms sum = constructive interference</div>
                                 </div>
                             </div>
                             <div style={{ display: 'flex', gap: '1rem', padding: '0.75rem', background: '#16181f', borderRadius: '8px' }}>
-                                <span style={{ color: '#22c55e', fontSize: '1.25rem', fontWeight: '700' }}>2</span>
+                                <span style={{ color: '#DCC892', fontSize: '1.25rem', fontWeight: '700' }}>2</span>
                                 <div>
-                                    <div style={{ fontWeight: '600', color: '#f8f9fa' }}>TIMING + PITCH VARIATION = THE KEY</div>
+                                    <div style={{ fontWeight: '600', color: '#f8f9fa' }}>Timing and pitch both have to vary</div>
                                     <div style={{ fontSize: '0.85rem', color: '#8b909a' }}>Both must vary to create double-tracking effect</div>
                                 </div>
                             </div>
                             <div style={{ display: 'flex', gap: '1rem', padding: '0.75rem', background: '#16181f', borderRadius: '8px' }}>
                                 <span style={{ color: '#DCC892', fontSize: '1.25rem', fontWeight: '700' }}>3</span>
                                 <div>
-                                    <div style={{ fontWeight: '600', color: '#f8f9fa' }}>ADT: DELAY 10-40ms + PITCH +/-5-20 cents</div>
+                                    <div style={{ fontWeight: '600', color: '#f8f9fa' }}>ADT: delay of 10-40 ms plus pitch moved by 5-20 cents</div>
                                     <div style={{ fontSize: '0.85rem', color: '#8b909a' }}>Short delay (Haas zone) + subtle pitch modulation</div>
                                 </div>
                             </div>

@@ -546,15 +546,10 @@ export default function ImageExplorer({ imageSrc, imageAlt, hotspots, title, ins
                                         </svg>
                                         {/* Level label */}
                                         <span style={{
-                                            fontSize: '10px',
-                                            fontWeight: typography.weight.semibold,
+                                            fontSize: '12px',
+                                            fontWeight: typography.weight.medium,
                                             fontFamily: typography.fontFamily,
-                                            textTransform: 'uppercase',
-                                            letterSpacing: '0.06em',
-                                            color: isFoundation ? '#166534' : '#9A3412',
-                                            background: isFoundation ? '#F0FDF4' : '#FFF7ED',
-                                            padding: '2px 10px',
-                                            borderRadius: '8px',
+                                            color: t.text.secondary,
                                             marginTop: 2,
                                             whiteSpace: 'nowrap',
                                         }}>
@@ -592,8 +587,6 @@ export default function ImageExplorer({ imageSrc, imageAlt, hotspots, title, ins
                         display: 'flex',
                         animation: 'fadeSlideIn 0.3s ease-out',
                     }}>
-                        {/* Colour accent stripe */}
-                        <div style={{ width: 5, flexShrink: 0, background: hotspot.color }} />
                         <div style={{ flex: 1, padding: spacing[5] }}>
                             {/* Header */}
                             <div style={{
@@ -631,15 +624,10 @@ export default function ImageExplorer({ imageSrc, imageAlt, hotspots, title, ins
                                     {hotspot.name}
                                 </h3>
                                 <span style={{
-                                    fontSize: '10px',
-                                    fontWeight: typography.weight.semibold,
+                                    fontSize: '12px',
+                                    fontWeight: typography.weight.medium,
                                     fontFamily: typography.fontFamily,
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.05em',
-                                    padding: '3px 10px',
-                                    borderRadius: '10px',
-                                    background: isFoundation ? '#F0FDF4' : '#FFF7ED',
-                                    color: isFoundation ? '#166534' : '#9A3412',
+                                    color: t.text.tertiary,
                                 }}>
                                     {isFoundation ? 'Foundation' : 'Advanced'}
                                 </span>
@@ -957,17 +945,11 @@ export default function ImageExplorer({ imageSrc, imageAlt, hotspots, title, ins
                                     {hotspot.name}
                                 </span>
                                 <span style={{
-                                    fontSize: '9px',
-                                    fontWeight: typography.weight.semibold,
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                    padding: '1px 6px',
-                                    borderRadius: '8px',
-                                    background: isFoundation ? '#F0FDF4' : '#FFF7ED',
-                                    color: isFoundation ? '#166534' : '#9A3412',
+                                    fontSize: '11px',
+                                    color: t.text.tertiary,
                                     flexShrink: 0,
                                 }}>
-                                    {isFoundation ? 'F' : 'A'}
+                                    {isFoundation ? 'Foundation' : 'Advanced'}
                                 </span>
                                 <span
                                     data-close="true"
