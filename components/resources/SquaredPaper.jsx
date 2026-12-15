@@ -374,6 +374,24 @@ function RulerArt() {
     );
 }
 
+// The scale of the grid on this question, drawn as it is counted: ten small
+// squares bracketed as one division.
+function ScaleKey({ span }) {
+    const per = span / DIVS;
+    const cells = [];
+    for (let i = 0; i < SQUARES; i += 1) cells.push(<rect key={i} x={4 + i * 16} y="18" width="16" height="16" fill={i % 2 ? '#fff4c4' : '#ffe98a'} stroke="#b5b5b5" strokeWidth="1" />);
+    return (
+        <figure className={styles.key} aria-label={`On this grid, ten small squares are ${sayMs(per)}`}>
+            <svg viewBox="0 0 168 40" aria-hidden="true" className={styles.keyArt}>
+                <path d="M4 14 V9 H164 V14" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="1.4" />
+                {cells}
+                <line x1="84" y1="18" x2="84" y2="34" stroke="#7d7d7d" strokeWidth="1.4" />
+            </svg>
+            <figcaption>Ten small squares = {sayMs(per)} on this grid. One small square = {sayMs(squareMs(span))}.</figcaption>
+        </figure>
+    );
+}
+
 export default function SquaredPaper({ back }) {
     const [state, setState] = useState(INITIAL);
     const [drawing, setDrawing] = useState(false);
@@ -489,8 +507,11 @@ export default function SquaredPaper({ back }) {
         const bare = Boolean(q.blankAxes);
         // on a wide screen the grid stops at the screen's height, less the
         // question above it, so the whole grid can be drawn on without scrolling
+        // measured from where the grid starts on the page, so the whole grid
+        // is in view at the top of the page
         const wide = typeof window !== 'undefined' && window.innerWidth >= 980;
-        const maxH = wide && viewH ? Math.max(320, viewH - (figure ? 150 : 190)) : Infinity;
+        const top = (answerWrapRef.current?.getBoundingClientRect().top || 0) + window.scrollY;
+        const maxH = wide && viewH ? Math.max(380, viewH - top - 20) : Infinity;
         const box = gridBoxForWidth(availW, { bare, maxH });
         answerBoxRef.current = box;
         const showAnswer = state.checked && answer && !answer.anyPeriod;
@@ -752,6 +773,7 @@ export default function SquaredPaper({ back }) {
                             <span>Ruler</span>
                         </button>
                     </div>
+                    {state.checked || q.blankAxes ? null : <ScaleKey span={span} />}
                     <p className={styles.hint} aria-live="polite">{state.checked ? 'Draw again and the marking goes, ready to check again.' : hint}</p>
 
                     <div className={styles.actions} role="group" aria-label="The questions" data-drawing={drawing || undefined}>
