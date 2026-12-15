@@ -23,7 +23,6 @@ const AREAS = [
 ];
 
 const ROOMS = [
-    { name: 'The Map Room', href: '/map-room', desc: 'The whole of Component 4 drawn as one map, every idea in its place.', members: true },
     { name: 'The Library', href: 'https://member.musictechstudio.co.uk/the-library', desc: 'Every book behind the course, with the reading list as a shelf.' },
     { name: 'The Reading Room', href: 'https://member.musictechstudio.co.uk/reading-room', desc: 'Take a volume down from the shelf and turn it over.' },
 ];
