@@ -341,8 +341,47 @@ const marked = await sheet();
 if (marked.verdict === 'full') fail(`a sine wave at 1.25 ms scored full marks on question ${marked.q}`);
 else if (!marked.marks.some((m) => m.tick === '✗')) fail('a lost mark is not crossed in the margin');
 else if (!marked.marks.every((m) => m.words && m.note)) fail('a mark line is missing the scheme\'s wording or what the page measured');
-else if (!marked.report) fail('no examiner line under a question with a mark lost');
-else ok(`a wrong answer is crossed in the scheme's own words, with the examiner's line (${marked.score})`);
+else if (marked.report) fail(`the common-slip line shows under a slip the student did not make (${marked.report})`);
+else ok(`a wrong answer is crossed in the scheme's own words, and the common-slip line stays away (${marked.score})`);
+
+// ---- 5b: the common slip, when it is the slip made ----
+// Question 2 wants a square at 1 ms; a square at 2 ms is the slip the line names.
+{
+    await page.getByRole('button', { name: 'Question 2', exact: true }).click();
+    await page.waitForTimeout(200);
+    const on2 = await sheet();
+    const c2 = page.locator('canvas[data-question]');
+    await c2.scrollIntoViewIfNeeded();
+    const b2 = await c2.boundingBox();
+    const [x0, y0, w0, h0] = on2.grid.split(':').map(Number);
+    await page.mouse.move(b2.x + x0 + 2, b2.y + y0 + h0 * 0.25);
+    await page.mouse.down();
+    for (let i = 1; i <= 240; i += 1) {
+        const t = i / 240;
+        const ms = t * on2.span * 0.8;
+        const hi = Math.floor(ms / 1) % 2 === 0;
+        await page.mouse.move(b2.x + x0 + 2 + (w0 - 4) * 0.8 * t, b2.y + y0 + h0 * (hi ? 0.25 : 0.75));
+    }
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    await btn('Check').click();
+    await page.waitForTimeout(250);
+    const slipped = await sheet();
+    if (!/2 ms/.test(slipped.report || '')) fail(`a square at ${slipped.period} ms on question 2 shows no 2 ms slip line (${slipped.report || 'none'})`);
+    else ok(`the 2 ms slip on question 2 brings its common-slip line (${slipped.period} ms, ${slipped.score})`);
+
+    // a stroke begun in the margin, just left of the axis, still draws
+    await btn('Clear').click();
+    await page.waitForTimeout(150);
+    await page.mouse.move(b2.x + x0 - 14, b2.y + y0 + h0 * 0.5);
+    await page.mouse.down();
+    for (let i = 1; i <= 60; i += 1) await page.mouse.move(b2.x + x0 - 14 + (w0 * 0.5) * (i / 60), b2.y + y0 + h0 * (0.5 - 0.3 * Math.sin(i / 6)));
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    const margin = await sheet();
+    if (margin.verdict === 'blank') fail('a stroke begun in the margin, 14 px left of the axis, was dropped');
+    else ok(`a stroke begun in the margin draws on the grid (${margin.verdict})`);
+}
 
 
 // ---- 12: Mike's own square wave, drawn by hand, is read ----

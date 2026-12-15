@@ -345,7 +345,7 @@ test('a mark that is lost says what the page measured, in its own margin', () =>
     const blank = at(13);
     assert.match(marksFor(blank).find((m) => m.id === 'shape').note, /nothing drawn yet/);
     const quiet = put(at(11), { shape: 'square', periodMs: 2, amp: 0.45 });
-    assert.match(marksFor(quiet)[0].note, /on the figure: the same height/);
+    assert.match(marksFor(quiet)[0].note, /the same height as Figure 1/);
     for (const q of QUESTIONS.filter((x) => x.want)) {
         for (const m of marksFor(stateAt(q.n - 1))) noDash(m.note);
     }

@@ -6,7 +6,7 @@ import { benchSans } from '@/components/bench/fonts';
 import {
     DIVS, COLS, SQUARES, ROWS, MID_EVERY, SHAPES, divisionsOf, QUESTIONS,
     INITIAL, stateAt, questionOf, figureOf, isBlank, totalMarks, tagOf, COUNT,
-    drawAt, clearLine, setLine, setChecked, setLabel, stepQuestion, canStep, nextWord, spanOf,
+    drawAt, clearLine, setLine, slipFor, setChecked, setLabel, stepQuestion, canStep, nextWord, spanOf,
     read, answerOf, marksFor, scoreOf, verdict, shapeAt, coachOf,
     snapToCorner, ruleLine, squaresIn, saySquares, sayMs, squareMs,
     fmtHz, fmtS,
@@ -425,6 +425,7 @@ export default function SquaredPaper({ back }) {
     const score = scoreOf(state);
     const answer = answerOf(state);
     const lost = state.checked && score.got < score.total;
+    const slip = lost ? slipFor(state) : null;
     const coach = state.checked ? coachOf(state) : null;
     stateRef.current = state;
     const wantMs = q.want && typeof q.want.periodMs === 'number' ? q.want.periodMs : null;
@@ -554,7 +555,9 @@ export default function SquaredPaper({ back }) {
         const px = (e.clientX - r.left) * (box.canvasW / r.width);
         const py = (e.clientY - r.top) * (box.canvasH / r.height);
         if (!clampOutside) {
-            if (px < box.x0 - 8 || px > box.x0 + box.w + 8) return null;
+            // a stroke begun in the margin, left of the axis, starts on it:
+            // students often put the pencil down just outside the grid
+            if (px < box.x0 - Math.max(24, box.sq * 4) || px > box.x0 + box.w + 12) return null;
             if (py < box.y0 - 10 || py > box.y0 + box.h + 10) return null;
         }
         const colW = box.w / COLS;
@@ -875,7 +878,7 @@ export default function SquaredPaper({ back }) {
                                         ))}
                                         {rd.periodMs ? <p className={styles.ladder}>T = {sayMs(rd.periodMs)} = {fmtS(rd.periodMs / 1000)}, f = 1 ÷ T = {fmtHz(1000 / rd.periodMs)}</p> : null}
                                         {q.accept ? <p className={styles.accept}>{q.accept}</p> : null}
-                                        {lost && q.report ? <p className={styles.report}>{q.report}</p> : null}
+                                        {lost && slip ? <p className={styles.report}>{slip}</p> : null}
                                     </div>
                                 )}
                             </div>

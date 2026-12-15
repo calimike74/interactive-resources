@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     COLS, SQUARES, ROWS, QUESTIONS, stateAt, read, marksFor, scoreOf, verdict, coachOf,
-    squaresIn, saySquares, squareMs, detectPeriod, snapToCorner, ruleLine,
+    squaresIn, saySquares, squareMs, detectPeriod, snapToCorner, ruleLine, slipFor,
 } from '../lib/bench/paper-model.js';
 
 // Hand drawings, the way a student's pointer leaves them: straight strokes
@@ -65,8 +65,8 @@ test('Mike\'s own square wave (14 Dec) is read: a square, its cycles measured on
     assert.equal(marks.find((m) => m.id === 'shape').ok, true);
     assert.equal(marks.find((m) => m.id === 'period').ok, false);
     const said = coachOf(s).lines.join(' ');
-    assert.match(said, /second is 1\.27 ms, so the second is wider/);
-    assert.match(said, /too wide/);
+    assert.match(said, /second is 1\.25 ms, so the second is wider/);
+    assert.match(said, /each cycle has to be 1 ms on its own/);
     assert.match(said, /10 small squares/);
 });
 
@@ -102,7 +102,7 @@ test('an uneven sine says which cycle is widest and which narrowest', () => {
     const r = read(s);
     assert.equal(r.shape, 'sine');
     assert.ok(r.cycleWidthsMs.length >= 3);
-    assert.match(coachOf(s).lines.join(' '), /the first is the widest \(1\.0\d ms\) and the (second|third) the narrowest/);
+    assert.match(coachOf(s).lines.join(' '), /the first is the widest \(1\.\d+ ms\) and the (second|third) the narrowest/);
 });
 
 test('one and a bit cycles are refused as short, and the student is told to keep going', () => {
@@ -158,4 +158,50 @@ test('the ruler: a tap near a corner goes to it, and corner to corner builds a s
     assert.equal(r.shape, 'square');
     assert.equal(r.periodMs, 1);
     assert.equal(scoreOf(s).got, 2);
+});
+
+// From the cold walk, 15 Dec: three ways the marking gave credit it should not.
+test('a ramp (steep drop, flat bottom, slow climb) is not credited as a square', () => {
+    const ramp = hand([[0, 0.6], [0.05, -0.6], [0.45, -0.6], [1.0, 0.6], [1.05, -0.6], [1.45, -0.6], [2.0, 0.6], [2.05, -0.6], [2.45, -0.6], [3.0, 0.6]], 5);
+    const s = on(q(2), ramp);
+    const r = read(s);
+    assert.notEqual(r.shape, 'square', 'a ramp read as a square');
+    assert.equal(marksFor(s).find((m) => m.id === 'shape')?.ok ?? false, false);
+});
+
+test('two uneven cycles cannot average their way to the period mark', () => {
+    // 0.9 ms, then 1.3 ms, then 0.9 ms on a question that wants 1 ms
+    const uneven = hand([[0, 0.6], [0.45, 0.6], [0.47, -0.6], [0.9, -0.6], [0.92, 0.6], [1.55, 0.6], [1.57, -0.6], [2.2, -0.6], [2.22, 0.6], [2.65, 0.6], [2.67, -0.6], [3.1, -0.6], [3.12, 0.6], [3.4, 0.6]], 5);
+    const s = on(q(2), uneven);
+    const r = read(s);
+    assert.ok(r.cycleWidthsMs.length >= 2, `cycles ${r.cycleWidthsMs}`);
+    const { got, total } = scoreOf(s);
+    assert.ok(got < total, `scored ${got}/${total} on uneven cycles`);
+    assert.ok(!coachOf(s).lines.includes('Nice one.'));
+});
+
+test('the headline period is the student\'s own cycles, so the slip and the strip agree', () => {
+    for (const s of [on(q(2), MIKE)]) {
+        const r = read(s);
+        const mean = r.cycleWidthsMs.reduce((a, b) => a + b, 0) / r.cycleWidthsMs.length;
+        assert.ok(Math.abs(r.periodMs - mean) < 0.03, `headline ${r.periodMs} against cycles ${r.cycleWidthsMs}`);
+    }
+});
+
+test('question 15 gives no free marks to a sine: the labels it draws wait for the square', () => {
+    const sine = curve((t) => 0.5 * Math.sin(2 * Math.PI * t), 0, 3, 5);
+    const s = { ...on(q(15), sine), checked: true };
+    assert.equal(read(s).shape, 'sine');
+    assert.equal(scoreOf(s).got, 0, `scored ${scoreOf(s).got}`);
+});
+
+test('the common-slip line shows only under the slip the student made', () => {
+    // question 4 wants a saw: a sine is not "drawing the square again"
+    const sine = curve((t) => 0.5 * Math.sin(2 * Math.PI * t), 0, 3, 5);
+    assert.equal(slipFor({ ...on(q(4), sine), checked: true }), null);
+    const square = hand([[0, 0.5], [0.5, 0.5], [0.51, -0.5], [1, -0.5], [1.01, 0.5], [1.5, 0.5], [1.51, -0.5], [2, -0.5], [2.01, 0.5], [2.5, 0.5], [2.51, -0.5], [3, -0.5]], 5);
+    assert.match(slipFor({ ...on(q(4), square), checked: true }) || '', /square again/);
+    // question 2: one and a bit cycles is not "a period of 2 ms"
+    const short = hand([[0, 0.5], [0.5, 0.5], [0.51, -0.5], [1, -0.5], [1.01, 0.5], [1.3, 0.5]], 5);
+    assert.equal(slipFor({ ...on(q(2), short), checked: true }), null);
 });

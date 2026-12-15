@@ -434,6 +434,8 @@
 }
 
 @media (max-width: 640px) {
+    /* all seventeen tabs in view on a phone: two rows, no hidden scroll */
+    .tabs { flex-wrap: wrap; overflow: visible; }
     .desk { padding: 0 12px 28px; }
     .head { padding: 12px 0 10px; gap: 10px; }
     .sheet { padding: 14px 12px 16px; }
