@@ -1,20 +1,27 @@
-/* Squared Paper (2.5): the exam page on a dark desk.
-   No stage, no console, no drawer, no sound. A sheet of the paper's own
-   squared graph on a dark desk, the question above it, and a plain row of
-   buttons inside the bottom of the card. */
+/* Squared Paper (2.5): the exam page on a dark desk, a pencil and a ruler
+   beside it, and the marking coming back on a slip of its own. On a wide
+   screen the paper sits left and the desk things right; on a phone they
+   stack, paper first. */
 
 .desk {
     --ink: #16161d;
     --ink-2: #4b5060;
     --ink-3: #6c7280;
-    --rule: #d9d9d9;
-    --grid: #dcdcdc;
+    --rule: #dedbd2;
+    --grid-fine: #e3e3e3;
+    --grid-mid: #b5b5b5;
     --axis: #16161d;
     --paper: #ffffff;
+    --slip: #fffdf7;
     --desk-bg: #17172b;
+    --desk-line: rgba(255, 255, 255, 0.16);
+    --desk-ink: rgba(255, 255, 255, 0.9);
+    --desk-ink-2: rgba(255, 255, 255, 0.62);
     --pencil: #3f4450;
     --pen: #c0392b;
-    --pen-soft: rgba(192, 57, 43, 0.1);
+    --pen-soft: rgba(192, 57, 43, 0.12);
+    --highlighter: rgba(245, 205, 48, 0.55);
+    --highlighter-edge: #a7810f;
     --sans: var(--bench-sans), 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     min-height: 100dvh;
@@ -24,10 +31,7 @@
     font-family: var(--sans);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0 16px 36px;
+    padding: 0 24px 40px;
 }
 
 .desk,
@@ -35,20 +39,20 @@
     box-sizing: border-box;
 }
 
-/* ---- the desk header: way home, topic code, page name ---- */
+/* ---- the desk header: way home, topic, page name, the question numbers ---- */
 .head {
-    width: 100%;
-    max-width: 680px;
+    max-width: 1320px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 16px 2px 14px;
-    color: rgba(255, 255, 255, 0.65);
+    padding: 16px 0 14px;
+    color: var(--desk-ink-2);
     font-size: 13px;
 }
 .back {
     flex: none;
-    color: rgba(255, 255, 255, 0.86);
+    color: var(--desk-ink);
     text-decoration: none;
     border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 6px;
@@ -58,106 +62,114 @@
     line-height: 1.2;
     white-space: nowrap;
 }
-.back:hover {
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.48);
-}
-.back:focus-visible {
-    outline: 2px solid #f0d48a;
-    outline-offset: 2px;
-}
+.back:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.48); }
+.back:focus-visible { outline: 2px solid #f0d48a; outline-offset: 2px; }
 .code {
     flex: none;
-    font-family: var(--sans);
     font-size: 13px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--desk-ink-2);
     white-space: nowrap;
 }
 .name {
     font-size: 15px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.94);
+    color: var(--desk-ink);
     white-space: nowrap;
+}
+
+/* the question numbers, the way a paper's questions run along its top */
+.tabs {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+    flex: none;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--desk-ink-2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.tab:hover { color: #ffffff; border-color: var(--desk-line); }
+.tab[aria-current='true'] { background: var(--paper); color: var(--ink); }
+.tab:focus-visible { outline: 2px solid #f0d48a; outline-offset: 1px; }
+
+/* ---- the two sides ---- */
+.layout {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 28px;
+    align-items: start;
 }
 
 /* ---- the sheet ---- */
 .sheet {
-    width: 100%;
-    max-width: 680px;
+    min-width: 0;
     background: var(--paper);
     border-radius: 4px;
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4), 0 2px 0 rgba(0, 0, 0, 0.2);
-    padding: 24px 36px 24px;
-    position: relative;
+    padding: 18px 32px 22px;
 }
 .sheetHead {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     border-bottom: 1px solid var(--rule);
-    font-family: var(--sans);
     font-size: 13px;
     color: var(--ink-3);
 }
-.sheetHead b {
-    color: var(--ink-2);
-    font-weight: 600;
+.sheetHead b { color: var(--ink-2); font-weight: 600; font-size: 13px; }
+.turn { display: flex; gap: 6px; }
+.turnBtn {
+    font-family: var(--sans);
     font-size: 13px;
-}
-
-/* the figure the paper prints, and its caption */
-.figure {
-    margin: 0 0 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-.figureWrap {
-    width: 100%;
-    max-width: 380px;
-    min-width: 0;
-}
-.figureCanvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    /* the figure's shape before it first paints (25 by 20 squares plus its
-       margins), so the answer grid under it never jumps once it draws */
-    aspect-ratio: 1.2;
-}
-.figCaption {
-    font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid #cfd2d8;
+    background: var(--paper);
     color: var(--ink);
-    margin-top: 4px;
+    cursor: pointer;
+    white-space: nowrap;
 }
+.turnBtn:hover:not(:disabled) { border-color: var(--ink-2); background: #f5f5f6; }
+.turnBtn:disabled { opacity: 0.35; cursor: default; }
+.turnBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* the question: the stem fills the sheet, the marks sit at the right */
+/* the question: the stem, Figure 1 beside it where the paper prints one,
+   and the marks in brackets at the right */
 .question {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px 20px;
+    margin-bottom: 12px;
 }
-.stemCol {
-    flex: 1 1 auto;
-    min-width: 0;
+.question[data-figure] {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 330px) auto;
 }
-.stem {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--ink);
-}
-.bullets {
-    margin: 8px 0 0;
-    padding: 0;
-    list-style: none;
-}
+.stemCol { min-width: 0; }
+.stem { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.bullets { margin: 8px 0 0; padding: 0; list-style: none; }
 .bullets li {
     display: flex;
     align-items: baseline;
@@ -167,22 +179,10 @@
     line-height: 1.5;
     padding: 2px 0;
 }
-.bullets li::before {
-    content: '\2022';
-    margin-right: 10px;
-    color: var(--ink);
-}
-.bullets span {
-    flex: 1 1 auto;
-}
-.bullets i {
-    font-style: normal;
-    font-weight: 700;
-    color: var(--ink-3);
-    font-size: 14px;
-}
+.bullets li::before { content: '\2022'; margin-right: 10px; color: var(--ink); }
+.bullets span { flex: 1 1 auto; }
+.bullets i { font-style: normal; font-weight: 700; color: var(--ink-3); font-size: 14px; }
 .marks {
-    flex: none;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -190,29 +190,23 @@
     font-size: 14px;
     font-weight: 700;
     color: var(--ink-3);
-    padding-top: 20px;
+    padding-top: 2px;
 }
 .score {
-    font-family: var(--sans);
     font-size: 16px;
     line-height: 22px;
-    min-height: 22px; /* the line is kept before Check, so the grid does not jump */
+    min-height: 22px; /* kept before Check, so the grid does not jump */
     color: var(--pen);
 }
 
+.figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.figureWrap { width: 100%; min-width: 0; }
+.figureCanvas { display: block; width: 100%; height: auto; aspect-ratio: 1.18; }
+.figCaption { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
 /* ---- the grid the student draws on ---- */
-.grid {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin: 0 0 8px;
-}
-.canvasWrap {
-    width: 100%;
-    min-width: 0;
-}
-/* the question that asks the student to label the axes prints a bare grid
-   with two text boxes: beside the vertical axis and under the horizontal */
+.grid { width: 100%; display: flex; justify-content: center; }
+.canvasWrap { width: 100%; min-width: 0; display: flex; justify-content: center; }
 .grid[data-labelled] {
     display: grid;
     grid-template-columns: 104px minmax(0, 1fr);
@@ -221,10 +215,7 @@
     column-gap: 10px;
     row-gap: 8px;
 }
-.grid[data-labelled] .canvasWrap {
-    grid-column: 2;
-    grid-row: 1;
-}
+.grid[data-labelled] .canvasWrap { grid-column: 2; grid-row: 1; }
 .axisBox {
     font-family: var(--sans);
     font-size: 13px;
@@ -232,230 +223,236 @@
     background: transparent;
     border: 0;
     border-bottom: 1px solid var(--ink-3);
-    padding: 4px 4px;
+    padding: 4px;
     width: 100%;
     text-align: center;
 }
-.axisBox::placeholder {
-    color: #9da2ae;
-    font-style: italic;
-}
-.axisBox:focus {
-    outline: none;
-    border-bottom-color: var(--ink);
-    background: #f6f7f9;
-}
-.axisY {
-    grid-column: 1;
-    grid-row: 1;
-}
-.axisX {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: center;
-    width: 128px;
-}
+.axisBox::placeholder { color: #9da2ae; font-style: italic; }
+.axisBox:focus { outline: none; border-bottom-color: var(--ink); background: #f6f7f9; }
+.axisY { grid-column: 1; grid-row: 1; }
+.axisX { grid-column: 2; grid-row: 2; justify-self: center; width: 128px; }
 .grid canvas {
     display: block;
-    width: 100%;
+    max-width: 100%;
     height: auto;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
 }
-.answerCanvas {
-    cursor: crosshair;
-}
-.hint {
-    text-align: center;
-    font-size: 13px;
-    color: var(--ink-3);
-    margin: 0 0 4px;
-}
+.answerCanvas { cursor: crosshair; }
+.answerCanvas[data-tool='ruler'] { cursor: cell; }
 
-/* ---- the marking, in red pen, the way a script comes back ---- */
-.marking {
-    margin-top: 20px;
-    border-top: 1px solid var(--rule);
-    padding-top: 16px;
-}
-.markLine {
-    display: grid;
-    grid-template-columns: 24px 1fr;
-    gap: 2px 6px;
-    margin-bottom: 12px;
-}
-.tick {
-    font-family: var(--sans);
-    font-size: 17px;
-    line-height: 1.2;
-    color: var(--pen);
-    text-align: center;
-}
-.words {
-    font-size: 14.5px;
-    line-height: 1.45;
-    color: var(--pen);
-}
-.measured {
-    grid-column: 2;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--ink-3);
-}
-.ladder {
-    font-family: var(--sans);
-    font-size: 13px;
-    color: var(--pen);
-    margin: 14px 0 0;
-}
-.accept {
-    font-size: 13px;
-    color: var(--ink-3);
-    margin: 14px 0 0;
-}
-.report {
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: var(--ink-2);
-    background: var(--pen-soft);
-    border: 1px solid rgba(192, 57, 43, 0.45);
-    border-radius: 4px;
-    padding: 9px 12px;
-    margin: 14px 0 0;
-}
-.reading {
-    font-size: 14.5px;
-    line-height: 1.5;
-    color: var(--ink);
-    margin: 0;
-}
+/* ---- the desk side: pencil and ruler, the buttons, the slip ---- */
+.side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 
-/* ---- plain row of buttons inside the foot of the white card ---- */
-.actions {
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tool {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 8px;
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--rule);
+    padding: 16px 12px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--desk-line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--desk-ink-2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
+.tool:hover { border-color: rgba(255, 255, 255, 0.34); color: var(--desk-ink); }
+.tool[aria-pressed='true'] {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #ffffff;
+}
+.tool[aria-pressed='true'] .toolArt { transform: translateY(-3px) rotate(-4deg); filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); }
+.tool:focus-visible { outline: 2px solid #f0d48a; outline-offset: 2px; }
+.tool:active { transform: scale(0.98); }
+.toolArt { width: 100%; max-width: 150px; height: 24px; transition: transform 0.2s ease, filter 0.2s ease; }
+
+.hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--desk-ink-2); min-height: 38px; }
+
+.actions { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; }
 .btn {
     font-family: var(--sans);
     font-size: 14px;
-    font-weight: 500;
-    height: 40px;
+    font-weight: 600;
+    height: 44px;
     padding: 0 16px;
-    border-radius: 6px;
-    border: 1px solid #c9cdd4;
-    background: var(--paper);
-    color: var(--ink);
+    border-radius: 7px;
+    border: 1px solid var(--desk-line);
+    background: transparent;
+    color: var(--desk-ink);
     cursor: pointer;
     white-space: nowrap;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+.btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.45); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.34; cursor: default; }
+.btn:focus-visible { outline: 2px solid #f0d48a; outline-offset: 2px; }
+.btnCheck { background: var(--paper); border-color: var(--paper); color: var(--ink); font-size: 15px; }
+.btnCheck:hover:not(:disabled) { background: #eceef2; border-color: #eceef2; }
+
+/* ---- the slip: the marking, in red pen, the way a script comes back ---- */
+.slip {
+    background: var(--slip);
+    border-radius: 4px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    padding: 16px 18px 18px;
+}
+.marking { display: flex; flex-direction: column; }
+.slipHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+.slipScore { font-size: 26px; font-weight: 700; color: var(--pen); line-height: 1; }
+.slipQ { font-size: 12px; color: var(--ink-3); }
+
+.readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.readout {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #f2f1ec;
+    color: var(--pencil);
+}
+.readout b { font-size: 22px; font-weight: 700; line-height: 1.15; color: var(--ink); }
+.readout span:last-child { font-size: 13px; font-weight: 600; }
+.readName { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.readoutAnswer { background: var(--pen-soft); color: var(--pen); }
+.readoutAnswer b { color: var(--pen); }
+.readoutAnswer .readName { color: var(--pen); }
+
+/* the cycles drawn, each as wide as it was drawn */
+.cycleStrip { display: flex; gap: 3px; margin-bottom: 10px; }
+.cycleCell {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid #d8d4c6;
+    background: #ffffff;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.cycleCell[aria-current='true'] { background: var(--highlighter); border-color: var(--highlighter-edge); color: var(--ink); }
+.cycleCell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.coach { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.coach p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+
+.count {
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+    margin-bottom: 12px;
+}
+.countLine { margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; font-weight: 600; }
+.countYours { color: var(--ink); background: linear-gradient(transparent 55%, var(--highlighter) 55%); align-self: flex-start; padding: 0 2px; }
+.countAnswer { color: var(--pen); }
+.countNote { margin: 4px 0 8px; font-size: 12.5px; color: var(--ink-3); }
+.countBtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btnSmall {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid #cfcbbd;
+    background: #ffffff;
+    color: var(--ink);
+    cursor: pointer;
+}
+.btnSmall:hover { border-color: var(--ink-2); }
+.btnSmall:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.hear { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--rule); padding-top: 10px; margin-bottom: 12px; }
+.hearBtn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-}
-.btn:hover:not(:disabled) {
-    background: #f3f4f6;
-    border-color: var(--ink-2);
-}
-.btn:disabled {
-    opacity: 0.36;
-    cursor: default;
-}
-.btn:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-}
-.btnBack {
-    margin-right: auto;
-}
-.btnNext {
-    margin-left: auto;
-}
-.btnCheck {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
+    gap: 7px;
+    font-family: var(--sans);
+    font-size: 13px;
     font-weight: 600;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 17px;
+    border: 1px solid #cfcbbd;
+    background: #ffffff;
+    color: var(--ink);
+    cursor: pointer;
 }
-.btnCheck:hover:not(:disabled) {
-    background: #2b2c3c;
-    border-color: #2b2c3c;
-    color: var(--paper);
+.hearBtn i { font-style: normal; font-weight: 500; color: var(--ink-3); }
+.hearBtn:hover { border-color: var(--ink-2); }
+.hearBtn[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+.hearBtn[aria-pressed='true'] i { color: rgba(255, 255, 255, 0.7); }
+.hearBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hearDot { width: 10px; height: 10px; border-radius: 50%; background: var(--pencil); }
+.hearDot[data-who='answer'] { background: var(--pen); }
+
+.scheme { border-top: 1px solid var(--rule); padding-top: 10px; }
+.markLine { display: grid; grid-template-columns: 22px 1fr; gap: 1px 6px; margin-bottom: 9px; }
+.tick { font-size: 16px; line-height: 1.25; color: var(--pen); text-align: center; }
+.words { font-size: 14px; line-height: 1.4; color: var(--pen); }
+.measured { grid-column: 2; font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.ladder { font-size: 13px; color: var(--pen); margin: 10px 0 0; }
+.accept { font-size: 12.5px; color: var(--ink-3); margin: 8px 0 0; }
+.report {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    background: var(--pen-soft);
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin: 10px 0 0;
+}
+
+/* ---- narrower: the desk side goes under the paper ---- */
+@media (max-width: 979px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 760px; }
+    .head { flex-wrap: wrap; max-width: 760px; }
+    .tabs { margin-left: 0; width: 100%; order: 4; }
+    .side { gap: 12px; }
 }
 
 @media (max-width: 640px) {
-    .desk {
-        padding: 0 12px 24px;
-    }
-    .head {
-        padding: 14px 2px 12px;
-        gap: 10px;
-    }
-    .sheet {
-        padding: 16px 14px 18px;
-    }
-    .sheetHead {
-        margin-bottom: 14px;
-    }
-    .question {
-        margin-bottom: 12px;
-    }
-    .actions {
-        margin-top: 16px;
-        padding-top: 14px;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-    .btnBack {
-        margin-right: 0;
-    }
-    .btnNext {
-        margin-left: 0;
-    }
-    .btn {
-        flex: 1 1 auto;
-        padding: 0 10px;
-        font-size: 13px;
-    }
+    .desk { padding: 0 12px 28px; }
+    .head { padding: 12px 0 10px; gap: 10px; }
+    .sheet { padding: 14px 12px 16px; }
+    .sheetHead { margin-bottom: 12px; }
+    .question, .question[data-figure] { grid-template-columns: minmax(0, 1fr) auto; }
+    .question[data-figure] .figure { grid-column: 1 / -1; grid-row: 2; }
+    .stem { font-size: 15px; }
+    .tools { gap: 8px; }
+    .tool { padding: 12px 10px 8px; }
+    .actions { grid-template-columns: auto auto 1fr; }
+    .btn { padding: 0 12px; }
+    .slip { padding: 14px 14px 16px; }
 }
 
 @media (max-width: 520px) {
-    .grid[data-labelled] {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto auto;
-        row-gap: 8px;
-    }
-    .grid[data-labelled] .canvasWrap {
-        grid-column: 1;
-        grid-row: 2;
-    }
-    .axisY {
-        grid-column: 1;
-        grid-row: 1;
-        justify-self: start;
-        width: 132px;
-        text-align: left;
-    }
-    .axisX {
-        grid-column: 1;
-        grid-row: 3;
-        justify-self: center;
-        width: 132px;
-    }
+    .grid[data-labelled] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+    .grid[data-labelled] .canvasWrap { grid-column: 1; grid-row: 2; }
+    .axisY { grid-column: 1; grid-row: 1; justify-self: start; width: 132px; text-align: left; }
+    .axisX { grid-column: 1; grid-row: 3; justify-self: center; width: 132px; }
+    .code { display: none; }
 }
 
-@media (max-width: 440px) {
-    .head {
-        justify-content: space-between;
-    }
-    .code {
-        display: none;
-    }
-    .btn {
-        padding: 0 8px;
-    }
+@media (prefers-reduced-motion: reduce) {
+    .tool, .toolArt, .btn { transition: none; }
 }

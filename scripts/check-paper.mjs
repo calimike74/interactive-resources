@@ -34,8 +34,18 @@
 //  11. the numbers under the zero line add up to the grid the page measures
 //      on: 1 to 5 on a 5 ms grid, 2 to 10 on a 10 ms grid, and none on the
 //      bare grid (a U6 student, 15 Sep 2026: question 16 printed 1 to 5 over 10 ms)
+//  12. Mike's own hand-drawn square wave (14 Dec 2026, refused by the first
+//      version) is read through the pointer: a square, its two cycles
+//      measured, the squares of one cycle counted, and the feedback says
+//      which cycle is wider
+//  13. the ruler: tapping corner to corner builds a 1 ms square wave that
+//      scores full marks, and the grid reports the ruler as the tool
+//  14. sound waits for a press: no AudioContext before Hear yours, and the
+//      press plays without a page error
+//
+// BENCH_ENGINE=webkit runs the same laws in Safari's engine.
 
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const url = process.argv[2];
 if (!url) {
@@ -47,7 +57,9 @@ let failures = 0;
 const fail = (msg) => { failures += 1; console.log(`  ✗ ${msg}`); };
 const ok = (msg) => console.log(`  ✓ ${msg}`);
 
-const browser = await chromium.launch({ args: ['--use-angle=metal'] });
+const ENGINE = process.env.BENCH_ENGINE === 'webkit' ? webkit : chromium;
+console.log(`engine: ${process.env.BENCH_ENGINE === 'webkit' ? 'webkit' : 'chromium'}`);
+const browser = await ENGINE.launch(ENGINE === chromium ? { args: ['--use-angle=metal'] } : {});
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
 const u = new URL(url);
 await ctx.addCookies([{ name: 'mts_consent', value: 'essential', domain: u.hostname, path: '/' }]);
@@ -72,7 +84,8 @@ const sheet = () => page.evaluate(() => {
     }));
     return {
         head: text('[class*="sheetHead"]'),
-        paper: el('[aria-label="The question paper"]')?.innerText || '',
+        // the sheet and the marking slip beside it: everything a student reads
+        paper: [el('[aria-label="The question paper"]'), el('aside')].map((e) => e?.innerText || '').join('\n'),
         stem: text('[class*="stem"]'),
         stemOver: over('[class*="stem"]'),
         bullets: [...document.querySelectorAll('[class*="bullets"] li')].map((b) => b.textContent.trim()),
@@ -82,6 +95,11 @@ const sheet = () => page.evaluate(() => {
         figure: Boolean(document.querySelectorAll('canvas').length > 1),
         marks,
         report: text('[class*="report"]'),
+        coach: text('[class*="coach"]'),
+        count: text('[class*="countLine"]'),
+        cycles: canvas?.dataset.cycles || '',
+        counted: canvas?.dataset.counted || '',
+        tool: canvas?.dataset.tool || '',
         q: canvas?.dataset.question || '',
         checked: canvas?.dataset.checked || '',
         shape: canvas?.dataset.shape || '',
@@ -115,7 +133,7 @@ function noExamOnTheSheet(paper, where) {
     }
 }
 
-const btn = (name) => page.locator('[aria-label="The questions"] button', { hasText: new RegExp(`^${name}`) }).first();
+const btn = (name) => page.locator('[data-paper-page] button', { hasText: new RegExp(`^(${name})`) }).first();
 const next = () => btn('Next|Blank paper');
 const back = () => btn('←');
 
@@ -273,22 +291,22 @@ for (let i = 1; i <= COUNT; i += 1) {
     }
 }
 
-// ---- 9: the sheet scrolls clear of the strip ----
+// ---- 9: the whole of the marking can be read ----
+// The marking comes back on a slip beside the paper (under it on a phone);
+// scrolled to the bottom at 1280 by 700, its last line is on the screen.
 {
     await page.setViewportSize({ width: 1280, height: 700 });
     await page.waitForTimeout(200);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(250);
-    const clear = await page.evaluate(() => {
-        const strip = document.querySelector('[aria-label="The questions"]');
+    const gap = await page.evaluate(() => {
         const marking = document.querySelector('[class*="marking"]');
         const last = marking ? marking.lastElementChild : null;
-        if (!strip || !last) return null;
-        return Math.round(strip.getBoundingClientRect().top - last.getBoundingClientRect().bottom);
+        return last ? Math.round(window.innerHeight - last.getBoundingClientRect().bottom) : null;
     });
-    if (clear == null) fail('nothing to measure against the strip at 1280 by 700');
-    else if (clear < 12) fail(`the last line of the marking sits ${clear} px from the strip at 1280 by 700`);
-    else ok(`the marking scrolls clear of the strip at 1280 by 700 (${clear} px)`);
+    if (gap == null) fail('nothing to measure on the marking slip at 1280 by 700');
+    else if (gap < 8) fail(`the last line of the marking sits ${-gap} px under the bottom of the screen at 1280 by 700`);
+    else ok(`the whole marking slip can be read at 1280 by 700 (${gap} px clear)`);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.waitForTimeout(150);
 }
@@ -325,6 +343,90 @@ else if (!marked.marks.some((m) => m.tick === '✗')) fail('a lost mark is not c
 else if (!marked.marks.every((m) => m.words && m.note)) fail('a mark line is missing the scheme\'s wording or what the page measured');
 else if (!marked.report) fail('no examiner line under a question with a mark lost');
 else ok(`a wrong answer is crossed in the scheme's own words, with the examiner's line (${marked.score})`);
+
+
+// ---- 12: Mike's own square wave, drawn by hand, is read ----
+async function goToQuestion(n) {
+    await page.locator('nav[aria-label="Pick a question"] button', { hasText: new RegExp(`^${n}$`) }).click();
+    await page.waitForTimeout(200);
+}
+async function drawKnots(knots, span) {
+    const s = await sheet();
+    const canvas = page.locator('canvas[data-question]');
+    await canvas.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(120);
+    const box = await canvas.boundingBox();
+    const [x0, y0, w, h] = s.grid.split(':').map(Number);
+    const X = (t) => box.x + x0 + (t / span) * w;
+    const Y = (v) => box.y + y0 + h / 2 - (v * h) / 2;
+    const yAt = (t) => { for (let k = 0; k < knots.length - 1; k += 1) { const [a, va] = knots[k]; const [b, vb] = knots[k + 1]; if (t >= a && t <= b) return va + ((vb - va) * (t - a)) / (b - a); } return knots[knots.length - 1][1]; };
+    const end = knots[knots.length - 1][0];
+    await page.mouse.move(X(0.01), Y(yAt(0.01)));
+    await page.mouse.down();
+    for (let i = 1; i <= 240; i += 1) { const t = 0.01 + ((end - 0.01) * i) / 240; await page.mouse.move(X(t), Y(yAt(t))); }
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    return { box, x0, y0, w, h, X, Y };
+}
+{
+    await goToQuestion(2);
+    await drawKnots([[0, 0.6], [0.55, 0.6], [0.62, -0.55], [0.97, -0.55], [1.0, 0.62], [1.65, 0.58], [1.72, -0.6], [2.24, -0.58], [2.27, 0.6], [2.8, 0.6]], 5);
+    await btn('Check').click();
+    await page.waitForTimeout(3600);
+    const m = await sheet();
+    const widths = m.cycles.split(',').map(Number);
+    if (m.shape !== 'square') fail(`Mike's square wave read as ${m.shape || 'nothing'} (${m.verdict})`);
+    else if (!m.period) fail(`Mike's square wave: no period read (${m.verdict})`);
+    else if (widths.length !== 2 || !(widths[1] > widths[0] + 0.15)) fail(`Mike's square wave: cycles read as ${m.cycles}`);
+    else if (!m.counted) fail('Mike\'s square wave: the squares of a cycle were not counted');
+    else if (!/second is wider/.test(m.coach)) fail(`the feedback does not say which cycle is wider ("${m.coach.slice(0, 120)}")`);
+    else if (!/small squares/.test(m.count)) fail(`the count does not say how many squares ("${m.count}")`);
+    else ok(`Mike's square wave reads: a square, ${m.period} ms, cycles ${m.cycles} ms, ${m.counted} squares counted, scored ${m.score}`);
+    noExamOnTheSheet(m.paper, 'Mike\'s square wave, after Check');
+}
+
+// ---- 13: the ruler builds a square wave corner to corner ----
+{
+    await goToQuestion(2);
+    await page.locator('button[aria-pressed]', { hasText: 'Ruler' }).click();
+    const s = await sheet();
+    if (s.tool !== 'ruler') fail(`the grid does not report the ruler in hand (${s.tool})`);
+    const canvas = page.locator('canvas[data-question]');
+    await canvas.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(120);
+    const box = await canvas.boundingBox();
+    const [x0, y0, w, h] = s.grid.split(':').map(Number);
+    const sq = w / 50;
+    // a point a little off each corner, the way a finger lands: the ruler puts it on the corner
+    const tap = async (xs, ys) => { await page.mouse.click(box.x + x0 + xs * sq + sq * 0.2, box.y + y0 + h / 2 - ys * sq - sq * 0.2); await page.waitForTimeout(40); };
+    const pts = [[0, 10]];
+    for (let c = 0; c < 5; c += 1) { const a = c * 10; pts.push([a + 5, 10], [a + 5, -10], [a + 10, -10], [a + 10, 10]); }
+    for (const [xs, ys] of pts) await tap(xs, ys);
+    await btn('Check').click();
+    await page.waitForTimeout(400);
+    const r = await sheet();
+    if (r.score !== '2/2') fail(`a ruled 1 ms square wave scored ${r.score} (${r.shape || 'no shape'}, ${r.period} ms)`);
+    else ok(`a square wave ruled corner to corner scores ${r.score} (${r.shape}, ${r.period} ms)`);
+    await page.locator('button[aria-pressed]', { hasText: 'Pencil' }).click();
+}
+
+// ---- 14: sound waits for a press ----
+{
+    const before = await page.evaluate(() => window.__paperAudio || 0);
+    if (before) fail(`an AudioContext was made before any press (${before})`);
+    const hear = page.locator('button', { hasText: /^Hear yours/ });
+    if (!(await hear.count())) fail('no Hear yours button after Check');
+    else {
+        await hear.click();
+        await page.waitForTimeout(300);
+        const after = await page.evaluate(() => window.__paperAudio || 0);
+        const pressed = await hear.getAttribute('aria-pressed');
+        if (after !== 1) fail(`Hear yours made ${after} AudioContexts, not one`);
+        else if (pressed !== 'true') fail('Hear yours does not show it is playing');
+        else ok('no sound before a press; Hear yours plays the student\'s own wave');
+        await page.waitForTimeout(1300);
+    }
+}
 
 noExamOnTheSheet(marked.paper, `question ${marked.q}, after a wrong answer`);
 if (!told) ok('no year, no paper question and no part label reaches the sheet, before or after Check');
