@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""The Explore worksheet pages (public/worksheets/<slug>/index.html).
+
+Mike, 17 Dec 2026: "we need to have the exact same design for the explore area. In other words, don't rewrite this."
+So the design is not written here. The styles, the menu ball, the viewer and the footer are cut whole from a saved copy of a
+lesson page on musictechstudio.co.uk (lesson-page.html, beside this file); this only puts an Explore's words and files in.
+When the lesson page changes, save it again over lesson-page.html and run:  python3 scripts/explore-pack/build.py
+Needs the built sheets (_sandbox/worksheet-spike-throwaway/free/explore-*), pdftoppm and Pillow.
+A free sheet's files are copied here. A members' sheet links to the member site, as a members' lesson does.
+"""
+import html, pathlib, re, shutil, subprocess, sys, tempfile
+from PIL import Image
+HERE = pathlib.Path(__file__).parent; OUT = HERE.parents[1] / "public/worksheets"
+WS = pathlib.Path.home() / "Obsidian/_sandbox/worksheet-spike-throwaway"
+sys.path.insert(0, str(WS / "tools"))
+T = (HERE / "lesson-page.html").read_text()
+MAIN, MEMBER = "https://musictechstudio.co.uk", "https://member.musictechstudio.co.uk"
+WORK = "https://workshops.musictechstudio.co.uk"
+E = lambda s: html.escape(s, quote=False)
+
+def cut(a, b, start=0, inc=True):
+    i = T.index(a, start); j = T.index(b, i); return T[i:j + (len(b) if inc else 0)]
+STYLE = cut("<style>", "</style>")
+BALLCSS = cut("<style>\n  /* The ball", "</style>")
+LOCK = re.search(r'<svg class="lk".*?</svg>', T)[0]
+NAV = cut('<nav class="nav"', "</script>").replace(' aria-current="page"', "")
+NAV = re.sub(r'href="/(?=[^/])', f'href="{MAIN}/', NAV).replace('class="brand" href="/"', f'class="brand" href="{MAIN}/"')
+NAV = NAV.replace('href="https://resources.musictechstudio.co.uk/">Explore', 'href="/" aria-current="page">Explore')
+FOOT = re.sub(r'href="/', f'href="{MAIN}/', cut("<footer>", "</footer>")).replace('href="https://resources.musictechstudio.co.uk/"', 'href="/"')
+FOOT = re.sub(r"</nav>.*?</div>", "</nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div>", FOOT, flags=re.S)
+COPYJS = cut("<script>\n  const msg", "</script>")
+BALLJS = cut("<script>\n// The ball", "</script>")
+VIEWJS = cut("<script>\n(function(){\n  const vimg", "</script>")
+MEM = f'<span class="tag mem" title="For members">{LOCK}Members</span>'
+FREE = '<span class="tag free">Free</span>'
+
+# slug: name, spec, topic id here, topic name, learn slug, the Explore's address, shot, members-only Explore, free sheet, key words, lede,
+# what is on the sheet, and one way to run it (minutes from the teacher's note on the sheet's answers)
+X = {
+"eq-bench": dict(name="EQ bench", spec="1.11", topic="eq", tname="EQ", learn="eq-filters", url="/eq-bench", shot="n-eq", free=True, total=60,
+  words="Gain, Frequency, Q, Shelf, Filter", lede="Real drums, an 808, a vocal and stabs through a real EQ. Clear the lows under a voice, turn lows down without losing them, find a problem and cut it, and make a telephone voice.",
+  run=[(12, "Section 1: meet the EQ"), (24, "Sections 2 to 4: three moves for a mix"), (24, "Sections 5 to 7: telephone voice, draw it, too far")]),
+"modulation-pedals": dict(name="Modulation pedals", spec="1.12", topic="modulation", tname="Modulation", learn="modulation", url=WORK + "/pedals/", shot="n-ped", total=65,
+  words="LFO, Rate, Depth, Tremolo, Chorus, Flanger, Phaser", lede="Four pedals on a guitar. Give a part a rhythm, make one guitar sound like two, build up to a chorus, and move a part that sits still.",
+  run=[(12, "Section 1: meet the pedals"), (12, "Section 2: tremolo in time"), (20, "Sections 3 to 5: chorus, flanger, phaser"), (21, "Sections 6 and 7: copy a sound, too far")]),
+"tune-the-take": dict(name="Tune the take", spec="1.7", topic="pitch-rhythm-correction", tname="Pitch and rhythm correction", learn="pitch-correction", url=WORK + "/tune-the-take/", shot="tt2", total=60,
+  words="Pitch editor, Cents, Custom scale, Response time, Vibrato", lede="One sung phrase with one bad word. Fix that word by hand, tell the tuner which notes are allowed, then choose between a natural vocal and a robotic one.",
+  run=[(20, "Sections 1 and 2: the tuner, one bad word"), (20, "Sections 3 and 4: the scale, the response time"), (20, "Sections 5 to 7: put it together")]),
+"inside-the-monitor": dict(name="Inside the Monitor", spec="2.2", topic="monitor-speakers", tname="Monitor speakers", learn="monitor-speakers", url=WORK + "/monitor-speakers/", shot="n-mon-ex", members=True, total=60,
+  words="Woofer, Tweeter, Crossover, Active, Passive, Nearfield", lede="Take a monitor apart in 3D. Hear what each driver plays, move the speaker towards a wall and hear the bass grow, then check a mix on a phone speaker.",
+  run=[(12, "Section 1: take it apart"), (12, "Sections 2 and 3: the drivers, plugging it in"), (24, "Sections 4 and 5: the wall, the phone check"), (12, "Sections 6 and 7: limits, an exam question")]),
+"record-level": dict(name="Set the record level", spec="2.6", topic="levels", tname="Levels", learn="levels", url=WORK + "/record-level/", shot="n-rec-g38", total=70,
+  words="Gain, Headroom, Clipping, Noise floor, Peak, RMS", lede="A preamp, a needle and a meter. Leave room for the loud bit, catch a take before it clips, keep the hiss down, and finish with a clean bounce.",
+  run=[(20, "Sections 1 and 2: the preamp, headroom"), (15, "Section 3: clipping"), (20, "Sections 4 and 5: hiss, meters"), (15, "Sections 6 to 8: the bounce, an exam question")]),
+}
+ORDER = ["tune-the-take", "eq-bench", "modulation-pedals", "inside-the-monitor", "record-level"]
+NUM = "no one two three four five six seven eight nine".split()
+
+def sheet(slug):
+    d = WS / f"free/explore-{slug}"; s = (d / "worksheet.md").read_text()
+    learn = re.findall(r"^> - (.+)$", s[:s.index("\n## ")], re.M)
+    secs = []
+    for b in re.split(r"^## ", s, flags=re.M)[1:]:
+        t, _, body = b.partition("\n")
+        why = re.search(r"\*\*Why do this\?\*\* (.+)", body)
+        line = why[1] if why else None
+        if line:    # the first sentence, and a second when the first is short
+            p = re.split(r"(?<=[.?]) ", line); line = p[0] if len(p[0]) > 70 or len(p) < 2 else " ".join(p[:2])
+        marks = sum(int(m) for m in re.findall(r"\((\d+) marks?\)", body))
+        if t.startswith("Use it"): k, kw, line = "Make", "m", "The same moves on the student’s own work, after the sheet."
+        elif not why: k, kw, line = "Explain", "e", {"Put it together": "Three short tasks on the screen, then a table to finish.", "Put the moves together": "A drawing: three EQ moves for a muddy vocal, on one graph."}.get(t, "One longer question, written the way the paper asks.") 
+        else: k, kw = "Try", "t"
+        secs.append((t, k, kw, line, marks))
+    marks = sum(x[4] for x in secs)
+    q = len(re.findall(r"(?:^\| |^\*\*)\d\.\d+", s, re.M))
+    twenty = re.search(r"Only 20 minutes\?\*\* Set (sections [^.]+)\.", (d / "answers.md").read_text())[1]
+    return d / "downloads", learn, secs, marks, q, twenty
+
+def pages(pdf): return int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", pdf], capture_output=True, text=True).stdout)[1])
+def first_page(pdf, to):
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run(["pdftoppm", "-r", "200", "-f", "1", "-l", "1", "-singlefile", "-png", pdf, t + "/p"], check=True)
+        im = Image.open(t + "/p.png").convert("RGB"); im.thumbnail((1141, 1614)); im.save(to, quality=88); return im.size
+
+def build(slug):
+    x = X[slug]; free = x.get("free"); src, learn, secs, marks, nq, twenty = sheet(slug)
+    out = OUT / slug; shutil.rmtree(out, ignore_errors=True); (out / "shots").mkdir(parents=True)
+    f = f"explore-{slug}"; at = f"/worksheets/{slug}"; wpdf, apdf = src / f"{f}-worksheet.pdf", src / f"{f}-answers.pdf"
+    ws, an = first_page(wpdf, out / "shots/worksheet.webp"), first_page(apdf, out / "shots/answers.webp")
+    from make_explore_figures import load
+    im = load(x["shot"]); im.thumbnail((1920, 1920)); im.save(out / "shots/explore.webp", quality=86)
+    if free:
+        for a in (f"{f}-worksheet.pdf", f"{f}-worksheet.docx", f"{f}-answers.pdf", "onenote.html"):
+            (out / "downloads").mkdir(exist_ok=True); shutil.copy(src / a, out / "downloads" / a)
+    dl = f"{at}/downloads"; mem = f"{MEMBER}/member/worksheets#{f}"
+    tab = ' target="_blank" rel="noopener"'; openx = f'<a href="{x["url"]}"{tab}>Open the Explore</a>'
+    locked = f'<a class="mem" href="{mem}"{tab}>{LOCK}Members: open</a>'
+    wget = f'<a href="{dl}/{f}-worksheet.pdf" target="_blank">Print</a><a href="{dl}/{f}-worksheet.docx" download>Word</a><a id="copy" role="button" tabindex="0" style="cursor:pointer">Copy to OneNote</a>' if free else locked
+    aget = f'<a href="{dl}/{f}-answers.pdf" target="_blank">PDF</a>' if free else locked
+    wp, ap = pages(wpdf), pages(apdf); m = "" if free else " · members"; jobs = sum(1 for s in secs if s[1] == "Try")
+    def item(id, size, href, cap, name, who, text, get, on=""):
+        return f'''          <li data-id="{id}"{on} data-img="{at}/shots/{id}.webp" data-w="{size[0]}" data-h="{size[1]}" data-open="{href}" data-cap="{cap}">
+            <button type="button" class="pick"><img src="{at}/shots/{id}.webp" alt="" width="{size[0]}" height="{size[1]}" loading="lazy"><span><b>{name}</b><em>{who}</em><span>{E(text)}</span></span></button>
+            <div class="get">{get}</div>
+          </li>'''
+    whref = f"{dl}/{f}-worksheet.pdf" if free else mem; ahref = f"{dl}/{f}-answers.pdf" if free else mem
+    items = "\n".join([
+        item("explore", im.size, x["url"], "The Explore on screen", "The Explore on screen", "On the board, or each student", "The controls to move and the sound that changes. Headphones on.", openx),
+        item("worksheet", ws, whref, f"Worksheet, {wp} pages", "Worksheet", "Each student" + m, f"{NUM[jobs].capitalize()} studio jobs: numbered steps beside pictures of the screen, what to listen for, and {nq} questions ({marks} marks).", wget, ' class="on"'),
+        item("answers", an, ahref, f"Answers, {ap} pages" + ("" if free else ", for members"), "Answers", "For you" + m, "A teacher’s note, how long each part takes, the spec points it covers, and the answer to every question.", aget)])
+    G = {3: [1, 3, 5], 4: [1, 2, 4, 5]}[len(x["run"])]
+    scale = min(1, 20 / max(n for n, _ in x["run"]))    # the lesson page draws a phone's bars at 5% a minute, so 20 is the widest
+    period = "\n".join(f'      <button type="button" style="--f:{n * scale:g}" class="g{g}" data-show="worksheet"><i></i><b>{n} min</b><span>{E(t)}</span></button>' for (n, t), g in zip(x["run"], G))
+    steps = "\n".join(f'      <li><span class="n display">{i}</span><span class="k {kw}">{k}</span><p><b>{E(t)}{"" if t[-1] in ".?!" else "."}</b> {E(l)}</p></li>' for i, (t, k, kw, l, _) in enumerate(secs, 1))
+    others = []
+    for i, o in enumerate(ORDER, 1):
+        y = X[o]; tag = FREE if y.get("free") else MEM
+        others.append(f'        <li class="here"><span class="n display">0{i}</span><div><h3>{y["name"]} <span class="here-tag">You are here</span></h3></div></li>' if o == slug else
+            f'        <li><span class="n display">0{i}</span><div><h3><a href="/worksheets/{o}">{y["name"]}</a> {tag}</h3><p>{y["spec"]} {y["tname"]}</p></div></li>')
+    note = "" if free else f'\n        <p class="note">{LOCK}The worksheet and its answers are for members, on the member site\'s Worksheets page. <a href="{MEMBER}/?start">Join for £39 a year</a>.</p>'
+    title = f'{x["name"]}: the worksheet · Music Tech Studio'; desc = x["lede"]
+    (out / "index.html").write_text(f'''<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<!-- Built by scripts/explore-pack/build.py from a lesson page on musictechstudio.co.uk. Do not edit by hand. -->
+<link rel="canonical" href="https://resources.musictechstudio.co.uk{at}">
+<meta name="description" content="{html.escape(desc)}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+{STYLE}
+{BALLCSS}
+<link rel="icon" href="https://musictechstudio.co.uk/icon.svg" type="image/svg+xml" sizes="any">
+</head>
+<body>
+
+{NAV}
+
+<main class="wrap">
+  <p class="crumb"><a href="/">Explore</a> › <a href="/topic/{x["topic"]}">{x["spec"]} {x["tname"]}</a> › {x["name"]}</p>
+
+  <div class="hero">
+    <div>
+      <p class="kicker">{x["spec"]} {x["tname"].upper()} · EXPLORE</p>
+      <h1 class="display">{x["name"]}</h1>
+      <p class="lede">{E(x["lede"])}</p>
+      <div class="meta">{MEM if x.get("members") else FREE}<span class="ctl">{x["words"]}</span></div>
+      <p class="fp-key">About {x["total"]} minutes with the worksheet. Only 20 minutes? Set {twenty}.</p>
+      <div class="go">
+        <a class="btn dark" href="{x["url"]}"{tab}>Open the Explore →</a>{MEM.replace("<span ", '<span style="align-self:center" ', 1) if x.get("members") else ""}
+        <a class="btn" href="#pack">See the worksheet</a>
+      </div>
+    </div>
+    <div class="plate"><img src="/explore/{x["topic"]}.webp" alt="" width="560" height="560"></div>
+  </div>
+
+  <section class="band" id="pack">
+    <div class="two">
+      <div class="side">
+        <h2 class="display">The worksheet</h2>
+      </div>
+      <p class="intro" style="margin-top:0">Students work through the Explore with the worksheet beside it, about {x["total"]} minutes in all. Every section stands on its own, so set one, or all of it over two or three sittings. Click a page to see it.</p>
+    </div>
+
+    <div class="period" role="group" aria-label="One way to run it, about {x["total"]} minutes">
+{period}
+    </div>
+
+    <div class="pack">
+      <figure class="viewer" id="viewer">
+        <a id="vlink" href="{whref}" target="_blank" rel="noopener"><img id="vimg" src="{at}/shots/worksheet.webp" alt="The worksheet, page 1" width="{ws[0]}" height="{ws[1]}"></a>
+        <figcaption id="vcap">Worksheet, {wp} pages</figcaption>
+      </figure>
+
+      <div>
+        <ol class="items" id="items">
+{items}
+        </ol>
+        <p class="msg" id="msg" role="status"></p>{note}
+      </div>
+    </div>
+  </section>
+
+  <section class="band two">
+    <div class="side">
+      <h2 class="display">What you'll learn</h2>
+    </div>
+    <ul class="learn">
+{chr(10).join(f"      <li>{E(l)}</li>" for l in learn)}
+    </ul>
+  </section>
+
+  <section class="band two">
+    <div class="side">
+      <h2 class="display">How it runs</h2>
+      <p>{NUM[len(secs)].capitalize()} sections, about {x["total"]} minutes: for class or homework.</p>
+    </div>
+    <ol class="steps">
+{steps}
+    </ol>
+  </section>
+
+  <section class="band two">
+    <div class="side">
+      <h2 class="display">Where it fits</h2>
+      <p>Topic {x["spec"]}, {x["tname"]}. Set it after the chapters.</p>
+      <p><a href="{MEMBER}/member/topics/{x["learn"]}">Read the chapters, free</a></p>
+    </div>
+    <div>
+      <p class="kicker">EXPLORES WITH A WORKSHEET</p>
+      <ol class="course" style="margin-top:14px">
+{chr(10).join(others)}
+      </ol>
+      <div class="around"><a href="/"><span class="l">Every Explore</span><b>All of Explore</b><span>Every topic, with the worksheets marked.</span></a></div>
+    </div>
+  </section>
+</main>
+
+{FOOT}
+
+{COPYJS.replace("/lessons/gate-threshold/downloads/onenote", dl + "/onenote.html") if free else ""}
+{BALLJS}
+{VIEWJS}
+</body>
+</html>
+''')
+    print(slug, f"{wp}pp, {nq} questions, {marks} marks, run {sum(n for n, _ in x['run'])}/{x['total']}")
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(WS))
+    for s in X: build(s)

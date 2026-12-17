@@ -24,6 +24,8 @@
 .tools { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(45, 45, 45, .1) }
 .tools li { border-bottom: 1px solid rgba(45, 45, 45, .1) }
 .tool { display: grid; gap: 4px; padding: 16px 2px; text-decoration: none; min-height: 44px }
+/* the chip sits under the tool's words, lined up with them */
+a.sheet { margin: 0 0 16px 2px }
 .toolTop { display: flex; align-items: baseline; justify-content: space-between; gap: 16px }
 .toolName { font-size: 18px; font-weight: 600; line-height: 1.35; min-width: 0 }
 .tool:hover .toolName { text-decoration: underline }

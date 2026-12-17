@@ -7,6 +7,8 @@
 import { getAllTopicDefs } from '@/lib/topics';
 import { getResource } from '@/lib/resources';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
+import { workshopExplores, sheetHref } from '@/lib/workshop-benches';
+import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
 import CommandPalette from '@/components/CommandPalette';
 import s from './explore-home.module.css';
 
@@ -34,10 +36,11 @@ const BOOKS = [
 ];
 
 function toolsFor(topic) {
-    return topic.resourceIds
+    const own = topic.resourceIds
         .map((id) => getResource(id))
         .filter((r) => r && !r.hidden && isHandsOn(r))
         .sort((a, b) => kindOf(a).order - kindOf(b).order);
+    return [...own, ...workshopExplores(topic.id)];
 }
 
 function Topic({ topic }) {
@@ -60,9 +63,10 @@ function Topic({ topic }) {
                     {tools.map((r) => {
                         return (
                             <li key={r.id}>
-                                <a href={`/${r.id}`}>
-                                    <span className={s.toolName}>{r.title}</span>
+                                <a href={r.href || `/${r.id}`}>
+                                    <span className={s.toolName}>{r.title}{r.members ? <><MembersWord /><MembersTag /></> : null}</span>
                                 </a>
+                                {sheetHref(r) ? <a className={s.sheet} href={sheetHref(r)}>Worksheet<span className={s.srOnly}> for {r.title}</span></a> : null}
                             </li>
                         );
                     })}
@@ -76,7 +80,9 @@ export default function ExploreHome() {
     const topics = getAllTopicDefs();
     const withTools = topics.filter((t) => toolsFor(t).length > 0);
     const without = topics.filter((t) => toolsFor(t).length === 0);
-    const toolCount = withTools.reduce((n, t) => n + toolsFor(t).length, 0);
+    // benches only: a machine (Inside the Monitor) is listed, not counted (lib/naming.json)
+    const benches = withTools.map((t) => toolsFor(t).filter((r) => !r.machine).length).filter(Boolean);
+    const toolCount = benches.reduce((a, b) => a + b, 0);
 
     return (
         <div className={s.page}>
@@ -85,7 +91,7 @@ export default function ExploreHome() {
                     <div>
                         <h1 className={`${s.display} ${s.title}`}>Turn a control.<br />Hear it change.</h1>
                         <p className={s.lede}>
-                            {toolCount} benches on {withTools.length} topics of the Edexcel A level. A bench is the machine
+                            {toolCount} benches on {benches.length} topics of the Edexcel A level. A bench is the machine
                             drawn the way the paper draws it, and you play it: every control makes a sound, and the drawing
                             moves with it. Every bench is free to use.
                         </p>
