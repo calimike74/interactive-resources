@@ -359,7 +359,7 @@ def build(slug):
 
 {FOOT}
 
-{COPYJS.replace("/lessons/gate-threshold/downloads/onenote", dl + "/onenote.html") if free else ""}
+{copyjs(dl) if free else ""}
 {BALLJS}
 {VIEWJS}
 {COUNT}
@@ -367,6 +367,13 @@ def build(slug):
 </html>
 ''')
     print(slug, f"{wp}pp, {nq} questions, {marks} marks, run {sum(n for n, _ in x['run'])}/{x['total']}")
+
+def copyjs(dl):
+    # The host drops ".html" from addresses, so ask for the file without it; a missing file must say so, not copy the error page.
+    ask = f"await (await fetch('{dl}/onenote')).text()"
+    js = COPYJS.replace("/lessons/gate-threshold/downloads/onenote", dl + "/onenote")
+    assert js.count(ask) == 1
+    return js.replace(ask, f"await fetch('{dl}/onenote').then(r => {{ if (!r.ok) throw new Error('the file is missing'); return r.text(); }})")
 
 if __name__ == "__main__":
     sys.path.insert(0, str(WS))

@@ -423,7 +423,7 @@
   document.getElementById('copy').addEventListener('click', async () => {
     msg.style.color = ''; msg.textContent = 'Copying…';
     try {
-      const html = await (await fetch('/explore/eq-bench/downloads/onenote.html')).text();
+      const html = await fetch('/explore/eq-bench/downloads/onenote').then(r => { if (!r.ok) throw new Error('the file is missing'); return r.text(); });
       const body = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [, html])[1];
       const text = new DOMParser().parseFromString(body, 'text/html').body.innerText;
       await navigator.clipboard.write([new ClipboardItem({
