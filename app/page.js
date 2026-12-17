@@ -7,7 +7,7 @@
 import { getAllTopicDefs } from '@/lib/topics';
 import { getResource } from '@/lib/resources';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
-import { workshopExplores, sheetHref } from '@/lib/workshop-benches';
+import { workshopExplores, sheetHref, pageHref } from '@/lib/workshop-benches';
 import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
 import CommandPalette from '@/components/CommandPalette';
 import s from './explore-home.module.css';
@@ -46,14 +46,16 @@ function toolsFor(topic) {
 function Topic({ topic }) {
     const tools = toolsFor(topic);
     const chapter = chapterUrl(topic.id);
+    // one Explore: its topic opens that page; more than one: the topic page, to choose from
+    const href = tools.length === 1 ? pageHref(tools[0]) : `/topic/${topic.id}`;
     return (
         <li className={s.topic}>
-            <a className={s.pic} href={`/topic/${topic.id}`} tabIndex={-1} aria-hidden="true">
+            <a className={s.pic} href={href} tabIndex={-1} aria-hidden="true">
                 <img src={`/explore/${topic.id}.webp`} alt="" width="132" height="132" loading="lazy" />
             </a>
             <div>
                 <div className={s.topicHead}>
-                    <h3 className={s.topicName}><a href={`/topic/${topic.id}`}>{topic.name}</a></h3>
+                    <h3 className={s.topicName}><a href={href}>{topic.name}</a></h3>
                     {topic.specRef ? <span className={s.spec}>{topic.specRef}</span> : null}
                 </div>
                 {chapter ? (
@@ -63,7 +65,7 @@ function Topic({ topic }) {
                     {tools.map((r) => {
                         return (
                             <li key={r.id}>
-                                <a href={r.href || `/${r.id}`}>
+                                <a href={pageHref(r)}>
                                     <span className={s.toolName}>{r.title}{r.members ? <><MembersWord /><MembersTag /></> : null}</span>
                                 </a>
                                 {sheetHref(r) ? <a className={s.sheet} href={sheetHref(r)}>Worksheet<span className={s.srOnly}> for {r.title}</span></a> : null}
@@ -91,9 +93,9 @@ export default function ExploreHome() {
                     <div>
                         <h1 className={`${s.display} ${s.title}`}>Turn a control.<br />Hear it change.</h1>
                         <p className={s.lede}>
-                            {toolCount} benches on {benches.length} topics of the Edexcel A level. A bench is the machine
-                            drawn the way the paper draws it, and you play it: every control makes a sound, and the drawing
-                            moves with it. Every bench is free to use.
+                            {toolCount} benches on {benches.length} topics of the Edexcel A level, all free. A lesson shows you
+                            something step by step. Here you practise it on the equipment: turn a control, and the
+                            drawing moves with the sound.
                         </p>
                         <CommandPalette />
                     </div>

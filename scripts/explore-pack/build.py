@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""The Explore worksheet pages (public/worksheets/<slug>/index.html).
+"""The Explore pages (public/explore/<slug>/index.html): one for every Explore (17 Dec 2026, Mike: "Build the test copy").
+An Explore with a worksheet gets the lesson page's worksheet area (X below). The rest are in explores.py and have no such area.
+
 
 Mike, 17 Dec 2026: "we need to have the exact same design for the explore area. In other words, don't rewrite this."
 So the design is not written here. The styles, the menu ball, the viewer and the footer are cut whole from a saved copy of a
@@ -10,7 +12,9 @@ A free sheet's files are copied here. A members' sheet links to the member site,
 """
 import html, json, pathlib, re, shutil, subprocess, sys, tempfile
 from PIL import Image
-HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parents[1]; OUT = HERE.parents[1] / "public/worksheets"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from explores import E as PLAIN
+HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parents[1]; OUT = HERE.parents[1] / "public/explore"
 WS = pathlib.Path.home() / "Obsidian/_sandbox/worksheet-spike-throwaway"
 sys.path.insert(0, str(WS / "tools"))
 T = (HERE / "lesson-page.html").read_text()
@@ -96,6 +100,120 @@ X = {
 ORDER = ["tune-the-take", "eq-bench", "modulation-pedals", "inside-the-monitor", "record-level"]
 NUM = "no one two three four five six seven eight nine".split()
 
+def head(at, title, desc): return f'''<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<!-- Built by scripts/explore-pack/build.py from a lesson page on musictechstudio.co.uk. Do not edit by hand. -->
+<link rel="canonical" href="https://resources.musictechstudio.co.uk{at}">
+<meta name="description" content="{html.escape(desc)}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+{STYLE}
+{BALLCSS}
+{ASK}
+<link rel="icon" href="https://musictechstudio.co.uk/icon.svg" type="image/svg+xml" sizes="any">
+</head>
+<body>
+
+{COOKIE}
+{NAV}
+
+'''
+
+TOPICS = {t["explore"]: t for t in json.loads((ROOT / "lib/naming.json").read_text())["topics"] if t["explore"]}
+def every():
+    """All the Explores in spec order: (slug, name, topic id, spec, members, has a worksheet)."""
+    a = [(k, v[0], v[2], v[1], v[6], False) for k, v in PLAIN.items()] + [(k, v["name"], v["topic"], v["spec"], bool(v.get("members")), True) for k, v in X.items()]
+    return sorted(a, key=lambda z: [int(n) for n in z[3].split(".")] + [list(TOPICS).index(z[2])])
+def crumb(topic, spec, name):      # a topic with one Explore has nothing more on its own page, so it is not a link
+    n = sum(1 for z in every() if z[2] == topic) + (topic == "microphones")      # The Recording Angle is listed there too
+    return f'<a href="/topic/{topic}">{spec} {name}</a>' if n > 1 else f"{spec} {name}"
+WALK = {"synthesis", "sampling", "midi", "dynamics", "eq", "delay", "reverb", "leads-and-signals", "digital-analogue", "numeracy"}      # topics with a walkthrough (lib/learn/topics)
+QUIZ = {"dynamics", "midi"}      # KEEP_PRACTICE in app/topic/[topicId]/page.js
+def practice(topic):
+    """What the topic page also linked to, so nothing is lost by going past it."""
+    a = ([f'<a href="/learn/{topic}">Walkthrough</a>'] if topic in WALK else []) + ([f'<a href="/revise/{topic}">Practice questions</a> {MEM}', f'<a href="/exam/{topic}">Exam mode</a> {MEM}'] if topic in QUIZ else [])
+    return "".join(f"\n      <p>{z}</p>" for z in a)
+
+def plain(slug):
+    name, spec, topic, learn, url, mins, members, words, lede, do, learns = PLAIN[slug]
+    out = OUT / slug; shutil.rmtree(out, ignore_errors=True); (out / "shots").mkdir(parents=True); at = f"/explore/{slug}"
+    shutil.copy(HERE / f"shots/{slug}.webp", out / "shots/explore.webp"); w, h = Image.open(out / "shots/explore.webp").size
+    tname = TOPICS[topic]["name"]; tab = ' target="_blank" rel="noopener"'; tag = MEM if members else FREE
+    B = lambda t: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", E(t))
+    steps = "\n".join(f'      <li style="grid-template-columns:56px minmax(0,1fr)"><span class="n display">{i}</span><p style="grid-column:2"><b>{E(t)}</b> {B(l)}</p></li>' for i, (t, l) in enumerate(do, 1))
+    a = every(); i = [z[0] for z in a].index(slug); pair = {topic} | ({"microphones", "stereo"} if slug in ("inside-the-microphone", "the-recording-angle") else set()); same = [z for z in a if z[2] in pair]; rest = [z for z in a[i + 1:] + a[:i] if z[2] not in pair]
+    more = "\n".join(f'        <li><span class="n display">{z[3]}</span><div><h3><a href="/explore/{z[0]}">{z[1]}</a> {MEM if z[4] else FREE}</h3><p>{TOPICS[z[2]]["name"]}{", with a worksheet" if z[5] else ""}</p></div></li>' for z in ([z for z in same if z[0] != slug] + rest)[:3])
+    (out / "index.html").write_text(head(at, f"{name} · Explore · Music Tech Studio", lede) + f'''<main class="wrap">
+  <p class="crumb"><a href="/">Explore</a> › {crumb(topic, spec, tname)} › {name}</p>
+
+  <div class="hero">
+    <div>
+      <p class="kicker">{spec} {tname.upper()} · EXPLORE</p>
+      <h1 class="display">{name}</h1>
+      <p class="lede">{E(lede)}</p>
+      <div class="meta">{tag}<span class="ctl">{words}</span></div>
+      <p class="fp-key">{(mins + ("." if "headphones" in mins else ", with headphones.")) if mins else "Headphones help."}</p>
+      <div class="go">
+        <a class="btn dark" href="{url}"{tab}>Open the Explore →</a>
+      </div>
+    </div>
+    <div class="plate"><img src="/explore/{topic}.webp" alt="" width="560" height="560"></div>
+  </div>
+
+  <section class="band two">
+    <div class="side">
+      <h2 class="display">What you'll learn</h2>
+    </div>
+    <ul class="learn">
+{chr(10).join(f"      <li>{E(l)}</li>" for l in learns)}
+    </ul>
+  </section>
+
+  <section class="band two" id="do">
+    <div class="side">
+      <h2 class="display">What you do</h2>
+    </div>
+    <div>
+      <figure class="viewer" style="position:static;margin-bottom:32px">
+        <a href="{url}"{tab}><img src="{at}/shots/explore.webp" alt="{html.escape(name)} on screen" width="{w}" height="{h}" loading="lazy"></a>
+        <figcaption>{E(name)} on screen</figcaption>
+      </figure>
+      <ol class="steps">
+{steps}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band two">
+    <div class="side">
+      <h2 class="display">Where it fits</h2>
+      <p>Topic {spec}, {tname}. Use it after the chapters.</p>
+      <p><a href="{MEMBER}/member/topics/{learn}">Read the chapters, free</a></p>{practice(topic)}
+    </div>
+    <div>
+      <p class="kicker">MORE TO EXPLORE</p>
+      <ol class="course" style="margin-top:14px">
+{more}
+      </ol>
+      <div class="around"><a href="/"><span class="l">Every Explore</span><b>All of Explore</b><span>Every topic, with the worksheets marked.</span></a></div>
+    </div>
+  </section>
+</main>
+
+{FOOT}
+
+{BALLJS}
+{COUNT}
+</body>
+</html>
+''')
+    print(slug, len(do), "jobs")
+
 def sheet(slug):
     d = WS / f"free/explore-{slug}"; s = (d / "worksheet.md").read_text()
     learn = re.findall(r"^> - (.+)$", s[:s.index("\n## ")], re.M)
@@ -125,7 +243,7 @@ def first_page(pdf, to):
 def build(slug):
     x = X[slug]; free = x.get("free"); src, learn, secs, marks, nq, twenty = sheet(slug)
     out = OUT / slug; shutil.rmtree(out, ignore_errors=True); (out / "shots").mkdir(parents=True)
-    f = f"explore-{slug}"; at = f"/worksheets/{slug}"; wpdf, apdf = src / f"{f}-worksheet.pdf", src / f"{f}-answers.pdf"
+    f = f"explore-{slug}"; at = f"/explore/{slug}"; wpdf, apdf = src / f"{f}-worksheet.pdf", src / f"{f}-answers.pdf"
     ws, an = first_page(wpdf, out / "shots/worksheet.webp"), first_page(apdf, out / "shots/answers.webp")
     from make_explore_figures import load
     im = load(x["shot"]); im.thumbnail((1920, 1920)); im.save(out / "shots/explore.webp", quality=86)
@@ -156,33 +274,11 @@ def build(slug):
     for i, o in enumerate(ORDER, 1):
         y = X[o]; tag = FREE if y.get("free") else MEM
         others.append(f'        <li class="here"><span class="n display">0{i}</span><div><h3>{y["name"]} <span class="here-tag">You are here</span></h3></div></li>' if o == slug else
-            f'        <li><span class="n display">0{i}</span><div><h3><a href="/worksheets/{o}">{y["name"]}</a> {tag}</h3><p>{y["spec"]} {y["tname"]}</p></div></li>')
+            f'        <li><span class="n display">0{i}</span><div><h3><a href="/explore/{o}">{y["name"]}</a> {tag}</h3><p>{y["spec"]} {y["tname"]}</p></div></li>')
     note = "" if free else f'\n        <p class="note">{LOCK}The worksheet and its answers are for members, on the member site\'s Worksheets page. <a href="{MEMBER}/?start">Join for £39 a year</a>.</p>'
-    title = f'{x["name"]}: the worksheet · Music Tech Studio'; desc = x["lede"]
-    (out / "index.html").write_text(f'''<!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<!-- Built by scripts/explore-pack/build.py from a lesson page on musictechstudio.co.uk. Do not edit by hand. -->
-<link rel="canonical" href="https://resources.musictechstudio.co.uk{at}">
-<meta name="description" content="{html.escape(desc)}">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-{STYLE}
-{BALLCSS}
-{ASK}
-<link rel="icon" href="https://musictechstudio.co.uk/icon.svg" type="image/svg+xml" sizes="any">
-</head>
-<body>
-
-{COOKIE}
-{NAV}
-
-<main class="wrap">
-  <p class="crumb"><a href="/">Explore</a> › <a href="/topic/{x["topic"]}">{x["spec"]} {x["tname"]}</a> › {x["name"]}</p>
+    title = f'{x["name"]} and its worksheet · Music Tech Studio'; desc = x["lede"]
+    (out / "index.html").write_text(head(at, title, desc) + f'''<main class="wrap">
+  <p class="crumb"><a href="/">Explore</a> › {crumb(x["topic"], x["spec"], x["tname"])} › {x["name"]}</p>
 
   <div class="hero">
     <div>
@@ -249,7 +345,7 @@ def build(slug):
     <div class="side">
       <h2 class="display">Where it fits</h2>
       <p>Topic {x["spec"]}, {x["tname"]}. Set it after the chapters.</p>
-      <p><a href="{MEMBER}/member/topics/{x["learn"]}">Read the chapters, free</a></p>
+      <p><a href="{MEMBER}/member/topics/{x["learn"]}">Read the chapters, free</a></p>{practice(x["topic"])}
     </div>
     <div>
       <p class="kicker">EXPLORES WITH A WORKSHEET</p>
@@ -275,3 +371,6 @@ def build(slug):
 if __name__ == "__main__":
     sys.path.insert(0, str(WS))
     for s in X: build(s)
+    for s in PLAIN: plain(s)
+    # the topic pages' short lists use the same line as the page each name opens
+    (ROOT / "lib/explore-ledes.json").write_text(json.dumps({**{k: v[8] for k, v in PLAIN.items()}, **{k: v["lede"] for k, v in X.items()}}, indent=1, ensure_ascii=False) + "\n")

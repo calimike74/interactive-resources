@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<!-- Built by scripts/explore-pack/build.py from a lesson page on musictechstudio.co.uk. Do not edit by hand. -->
+<link rel="canonical" href="https://resources.musictechstudio.co.uk/explore/adc-explorer">
+<meta name="description" content="Watch a sound being turned into numbers and back again. Change the sample rate and bit depth and hear what you lose.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADC Explorer · Explore · Music Tech Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#FFFBF5; --ink:#2D2D2D; --ink-70:rgba(45,45,45,.72); --ink-55:rgba(45,45,45,.56); --line:rgba(45,45,45,.1);
+    --lessons:#F06A3A; --lessons-ink:#CC4A1C; --anatomy-ink:#6450D6; --ground:#EAF0F3;
+    --w:min(1240px, 100% - 56px);
+  }
+  @media (max-width:700px) { :root { --w:calc(100% - 32px); } }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--paper); color:var(--ink); font:400 17px/1.6 "Public Sans", system-ui, sans-serif; }
+  a { color:inherit; }
+  .display { font-family:"Bebas Neue", Impact, sans-serif; font-weight:400; letter-spacing:.01em; }
+  .wrap { width:var(--w); margin:0 auto; }
+
+  .spike { background:#fff3c4; text-align:center; font-size:13px; padding:6px 16px; }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:16px; height:84px; }
+  .bar .brand { font-weight:500; text-decoration:none; }
+  .bar nav { display:flex; gap:22px; align-items:center; font-size:15px; }
+  .bar nav a { text-decoration:none; color:var(--ink-70); }
+  .bar nav a.on { color:var(--ink); }
+  .bar .start { background:var(--ink); color:#fff; padding:9px 16px; border-radius:8px; }
+  @media (max-width:760px) { .bar nav a:not(.start) { display:none; } }
+
+  .crumb { font-size:14px; color:var(--ink-55); padding-top:8px; }
+  .crumb a { color:var(--ink-55); }
+
+  .hero { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:56px; align-items:center; padding:28px 0 56px; }
+  @media (max-width:860px) { .hero { grid-template-columns:1fr; gap:28px; } }
+  .kicker { font-size:14px; color:var(--lessons-ink); font-weight:600; letter-spacing:.02em; }
+  h1 { font-size:clamp(52px, 8vw, 96px); line-height:.92; margin:10px 0 18px; }
+  .lede { color:var(--ink-70); max-width:52ch; font-size:18px; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:baseline; margin-top:20px; font-size:14.5px; }
+  .tag { font-size:13px; font-weight:500; color:var(--ink-55); }
+  .ctl { color:var(--ink); }
+  .fp { display:flex; gap:3px; margin-top:14px; max-width:460px; }
+  .fp i { flex:1; height:10px; border-radius:2px; background:var(--c); }
+  .p-w { --c:#F8CDB7 } .p-t { --c:#F49B72 } .p-d { --c:#C24F1D }
+  .fp-key { margin-top:7px; font-size:13.5px; color:var(--ink-55); }
+  .go { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:13px 20px; border-radius:10px; text-decoration:none; font-weight:500; font-size:16px; border:1px solid var(--line); background:#fff; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .btn.dark { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .btn:hover { border-color:var(--ink); }
+  .plate { border-radius:14px; overflow:hidden; background:var(--ground); aspect-ratio:1; max-width:460px; justify-self:end; width:100%; }
+  .plate img { width:100%; height:100%; object-fit:cover; display:block; }
+  @media (max-width:860px) { .plate { justify-self:start; max-width:320px; } }
+
+  section.band { border-top:1px solid var(--line); padding:48px 0; }
+  .two { display:grid; grid-template-columns:minmax(0,320px) minmax(0,1fr); gap:20px 56px; }
+  @media (max-width:860px) { .two { grid-template-columns:1fr; } }
+  h2 { font-size:44px; line-height:.95; }
+  .side p { color:var(--ink-70); margin-top:12px; font-size:16px; }
+
+  ul.learn { list-style:none; padding:0; display:grid; gap:14px; }
+  ul.learn li { display:grid; grid-template-columns:28px minmax(0,1fr); gap:10px; }
+  ul.learn li::before { content:""; width:12px; height:12px; border-radius:50%; border:2px solid var(--lessons); margin-top:7px; }
+
+  ol.steps { list-style:none; padding:0; display:grid; gap:0; }
+  ol.steps li { display:grid; grid-template-columns:64px 110px minmax(0,1fr); gap:0 16px; padding:14px 0; border-top:1px solid var(--line); align-items:baseline; }
+  ol.steps li:first-child { border-top:0; padding-top:0; }
+  ol.steps .n { font-size:2.4rem; line-height:.9; color:var(--lessons-ink); }
+  ol.steps .k { font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+  ol.steps .k.w { color:#C9744A } ol.steps .k.t { color:#D9622F } ol.steps .k.d { color:#C24F1D }
+  ol.steps p { color:var(--ink-70); }
+  ol.steps b { color:var(--ink); font-weight:600; }
+  @media (max-width:600px) { ol.steps li { grid-template-columns:48px minmax(0,1fr); } ol.steps .k { grid-column:2; } ol.steps p { grid-column:2; } }
+
+  /* the worksheet */
+  .sheet { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px 40px; }
+  @media (max-width:860px) { .sheet { grid-template-columns:1fr; padding:20px; } }
+  .sheet h3 { font-size:20px; font-weight:600; }
+  .sheet .sub { color:var(--ink-70); margin-top:6px; font-size:16px; }
+  .sheet ul { margin-top:14px; padding-left:20px; color:var(--ink-70); font-size:15.5px; }
+  .sheet ul li { margin-top:4px; }
+  .dl { display:grid; gap:10px; align-content:start; }
+  .dl .btn { width:100%; justify-content:flex-start; padding:14px 16px; text-align:left; }
+  .dl .btn b { display:block; font-weight:600; }
+  .dl .btn small { display:block; color:var(--ink-55); font-size:13.5px; font-weight:400; }
+  .dl .btn.dark small { color:rgba(255,255,255,.72); }
+  .ico { width:34px; height:34px; border-radius:8px; display:grid; place-items:center; font-weight:700; font-size:13px; flex:none; color:#fff; }
+  .ico.onn { background:#7719aa } .wd { background:#2b579a } .pd { background:#b30b00 }
+  .msg { min-height:1.4em; font-size:14px; color:#24613a; }
+  details.peek { grid-column:1 / -1; border-top:1px solid var(--line); padding-top:16px; }
+  details.peek summary { cursor:pointer; font-weight:500; }
+  details.peek iframe { width:100%; height:820px; border:1px solid var(--line); border-radius:10px; margin-top:14px; background:#fff; }
+
+  /* the course and the lessons around it */
+  ol.course { list-style:none; padding:0; }
+  ol.course li { display:grid; grid-template-columns:64px minmax(0,1fr); gap:0 20px; padding:20px 0; border-top:1px solid var(--line); }
+  ol.course li:first-child { border-top:0; padding-top:0; }
+  ol.course .n { font-size:2.6rem; line-height:.9; color:var(--lessons-ink); }
+  ol.course h3 { font-size:18px; font-weight:600; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; }
+  ol.course h3 a { text-decoration:none; } ol.course h3 a:hover { text-decoration:underline; }
+  ol.course p { color:var(--ink-70); margin-top:6px; max-width:60ch; font-size:16px; }
+  ol.course li.here { background:linear-gradient(90deg, rgba(240,106,58,.08), transparent 70%); border-radius:10px; padding-left:12px; margin-left:-12px; }
+  .here-tag { font-size:13px; font-weight:600; color:var(--lessons-ink); }
+  .around { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; margin-top:32px; }
+  @media (max-width:700px) { .around { grid-template-columns:1fr; } }
+  .around a { display:block; text-decoration:none; border:1px solid var(--line); border-radius:12px; padding:18px; background:#fff; }
+  .around a:hover { border-color:var(--ink); }
+  .around .l { font-size:13px; font-weight:600; color:var(--ink-55); letter-spacing:.04em; text-transform:uppercase; }
+  .around b { display:block; font-weight:600; margin-top:4px; }
+  .around span { display:block; color:var(--ink-70); font-size:15px; margin-top:4px; }
+
+  footer { border-top:1px solid var(--line); padding:28px 0 40px; font-size:13px; color:var(--ink-55); }
+
+  ol.steps li { grid-template-columns:96px 110px minmax(0,1fr); }
+  @media (max-width:600px) { ol.steps li { grid-template-columns:72px minmax(0,1fr); } }
+  /* the step bar: one orange, stronger step by step, with no dark end (Mike, 4 Nov) */
+  .p-w { --c:#FBDCC8 } .p-t { --c:#F7B48C } .p-m { --c:#F48A55 } .p-d { --c:#F06A3A } .p-e { --c:#EC5B22 }
+  ol.steps .k.w { color:#C9744A } ol.steps .k.t { color:#D9622F } ol.steps .k.m { color:#CC4A1C } ol.steps .k.d { color:#CC4A1C } ol.steps .k.e { color:#B8461A }
+  .gr { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--ink-70); }
+  .gr i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .hard { grid-column:1 / -1; border-top:1px solid var(--line); padding-top:16px; display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:6px 24px; align-items:baseline; }
+  @media (max-width:700px) { .hard { grid-template-columns:1fr; } }
+  .hard h4 { font-size:15px; font-weight:600; }
+  .hard p { color:var(--ink-70); font-size:15px; max-width:70ch; }
+  .hard .ramp { display:inline-block; width:120px; height:10px; border-radius:2px; vertical-align:middle; margin:0 6px; }
+  .tag.free { color:#24613a; font-weight:600; }
+  .cards { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px; margin-top:32px; }
+  @media (max-width:760px) { .cards { grid-template-columns:1fr; } }
+  .cards a { display:grid; grid-template-columns:120px minmax(0,1fr); gap:18px; text-decoration:none; border:1px solid var(--line); border-radius:14px; padding:16px; background:#fff; align-items:center; }
+  .cards a:hover { border-color:var(--ink); }
+  .cards img { width:120px; height:120px; border-radius:10px; object-fit:cover; background:var(--ground); }
+  .cards .l { font-size:13px; font-weight:600; color:var(--lessons-ink); letter-spacing:.04em; }
+  .cards b { display:block; font-size:22px; margin-top:2px; font-family:"Bebas Neue", Impact, sans-serif; font-weight:400; letter-spacing:.01em; }
+  .cards span.d { display:block; color:var(--ink-70); font-size:15px; margin-top:4px; }
+  .hero.solo { grid-template-columns:minmax(0,1fr); }
+  .hero.solo .lede { max-width:68ch; }
+  .intro { max-width:62ch; color:var(--ink-70); font-size:18px; margin-top:14px; }
+
+  .foot-nav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 14px; font-size: 14px }
+  .foot-nav a { color: var(--ink-70) } .foot-nav a:hover { color: var(--ink) }
+  .nav { position: relative; z-index: 5; display: flex; align-items: center; gap: 28px; padding: 16px 28px }
+  .nav .brand { font-size: 17px; font-weight: 500; margin-right: auto; text-decoration: none }
+  .nav a.l { font-size: 15px; color: var(--ink-70); text-decoration: none }
+  .nav a.l:hover, .nav a.l[aria-current] { color: var(--ink) }
+  .nav a.l[aria-current] { font-weight: 600 }
+  .nav .in { font-size: 15px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink) }
+  .nav .go { font-size: 15px; padding: 9px 16px; background: var(--ink); color: var(--paper); border-radius: 8px; text-decoration: none; display: inline-block; margin: 0 }
+  @media (max-width: 1000px) { .nav { flex-wrap: wrap; gap: 12px 20px } .nav::after { content: ""; order: 2; flex-basis: 100% } .nav a.l { order: 3; font-size: 14px; padding: 11px 0; margin: -11px 0 } }
+  @media (max-width: 560px) { .nav { padding: 14px 16px; column-gap: 14px } .nav .in { border: 0; padding: 0; font-size: 14px } }
+  /* the step bar in the Lessons page's colours: Watch, Try greys, then greens up to Explain */
+  .p-w { --c: #E9E4DC } .p-t { --c: #D3CDC3 } .p-m { --c: oklch(0.840 0.060 150) } .p-d { --c: oklch(0.720 0.090 152) } .p-e { --c: oklch(0.600 0.100 155) }
+  /* How it runs and the course list: ink numerals as on the Lessons page, each step's label with a swatch of its bar colour (Mike, 8 Nov) */
+  ol.steps .n, ol.course .n { color: var(--ink) }
+  ol.steps .k, ol.steps .k.w, ol.steps .k.t, ol.steps .k.m, ol.steps .k.d, ol.steps .k.e { color: var(--ink-70); display: inline-flex; align-items: baseline; gap: 8px }
+  ol.steps .k::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--c, #E9E4DC) }
+  ol.steps .k.w { --c: #E9E4DC } ol.steps .k.t { --c: #D3CDC3 } ol.steps .k.m { --c: oklch(0.840 0.060 150) } ol.steps .k.d { --c: oklch(0.720 0.090 152) } ol.steps .k.e { --c: oklch(0.600 0.100 155) }
+  ul.learn li::before { border-color: var(--ink-55) }
+
+  /* members-only things carry a padlock (Mike, 8 Nov: "Anything on the member worksheets will stay for members only") */
+  svg.lk { width: 13px; height: 13px; vertical-align: -1px; margin-right: 4px; flex: none }
+  .tag.mem { display: inline-flex; align-items: center }
+  .dl.locked { align-content: start; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px }
+  .dl.locked .lockline { display: flex; gap: 10px; align-items: flex-start; font-size: 15.5px; color: var(--ink-70) }
+  .dl.locked .lockline svg.lk { width: 20px; height: 20px; margin: 2px 0 0; color: var(--ink) }
+  .dl.locked .lockline b { color: var(--ink); display: block; font-size: 16px }
+  .dl.locked .row { display: flex; flex-wrap: wrap; gap: 10px }
+  .dl.locked .row .btn { width: auto; padding: 11px 18px }
+  /* the lesson pack */
+  ::selection { background:#FBDCC8; }
+  :focus-visible { outline:3px solid var(--lessons); outline-offset:2px; border-radius:4px; }
+  .period { display:flex; gap:6px; margin-top:36px; align-items:flex-start; }
+  .period button { flex:var(--f) 1 0; min-width:0; text-align:left; background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; }
+  .period i { display:block; height:14px; border-radius:3px; background:var(--c); transition:height .25s cubic-bezier(.16,1,.3,1); }
+  .period button:hover i, .period button.on i { height:22px; }
+  /* one light-to-dark ramp in the site's greens (Mike, 6 Dec: keep the gradient, not red, which reads as stop) */
+  .period .g1 { --c:#D6EBD9 } .period .g2 { --c:#B9DBBF } .period .g3 { --c:#8CC197 } .period .g4 { --c:#62A172 } .period .g5 { --c:#3F7F52 }
+  .period b { display:block; margin-top:10px; font-weight:600; font-size:15px; }
+  .period span { display:block; color:var(--ink-70); font-size:14.5px; line-height:1.35; }
+  @media (max-width:700px) { .period { flex-direction:column; gap:12px; } .period i { width:calc(var(--f) * 5%); } .period b { margin-top:6px; } }
+
+  .pack { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:28px 56px; margin-top:44px; align-items:start; }
+  @media (max-width:900px) { .pack { grid-template-columns:1fr; } }
+  .viewer { position:sticky; top:20px; margin:0; background:var(--ground); border-radius:16px; padding:28px 28px 16px; display:grid; justify-items:center; }
+  @media (max-width:900px) { .viewer { position:static; } }
+  .viewer a { display:block; line-height:0; }
+  .viewer img { display:block; max-width:100%; width:auto; height:auto; max-height:min(74vh, 720px); background:#fff; border-radius:3px; box-shadow:0 1px 2px rgba(30,45,60,.16), 0 14px 34px -12px rgba(30,45,60,.38); transition:opacity .2s; }
+  .viewer img.swap { opacity:0; }
+  .viewer figcaption { font-size:14px; color:#4f5d68; margin-top:14px; }
+  ol.items { list-style:none; padding:0; }
+  ol.items li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 18px; align-items:center; padding:10px 12px; margin:0 -12px; border-radius:12px; }
+  ol.items li + li { margin-top:2px; }
+  ol.items li.on { background:rgba(240,106,58,.09); }
+  .pick { display:grid; grid-template-columns:58px minmax(0,1fr); gap:16px; align-items:center; text-align:left; background:none; border:0; padding:4px 0; font:inherit; color:inherit; cursor:pointer; }
+  .pick img { width:58px; height:74px; object-fit:contain; border-radius:3px; background:#fff; box-shadow:0 1px 2px rgba(30,45,60,.2), 0 4px 10px -4px rgba(30,45,60,.3); }
+  .pick b { font-weight:600; font-size:18px; }
+  .pick em { white-space:nowrap; font-style:normal; font-size:13.5px; color:#A83C12; font-weight:600; margin-left:10px; }
+  .pick span span { display:block; color:var(--ink-70); font-size:15.5px; line-height:1.45; margin-top:2px; max-width:46ch; }
+  .pick:hover b { text-decoration:underline; text-underline-offset:3px; }
+  .get { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+  .get a, .get button { font:500 14.5px/1 "Public Sans", sans-serif; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 13px; text-decoration:none; cursor:pointer; white-space:nowrap; }
+  .get a:hover, .get button:hover { border-color:var(--ink); }
+  @media (max-width:560px) { ol.items li { grid-template-columns:1fr; } .get { justify-content:flex-start; padding-left:74px; } }
+  h3.after { font-size:15px; font-weight:600; margin-top:32px; padding-top:20px; border-top:1px solid var(--line); }
+  h3.after + ol { margin-top:8px; }
+  .note { font-size:14.5px; color:var(--ink-70); margin-top:16px; }
+  @media (prefers-reduced-motion:reduce) { .period i, .viewer img { transition:none; } }
+
+  .items .get a.mem { display: inline-flex; align-items: center; gap: 2px }
+  .pack .note svg.lk { width: 13px; height: 13px; vertical-align: -1px; margin-right: 5px }
+  .pack .note a { color: inherit; text-underline-offset: 3px }
+</style>
+<style>
+  /* The ball (Mike, 22 Oct, from detail.design, the other way round). The name in the top bar
+     never leaves: the words stay where they are while the bar scrolls away, a paper backing
+     comes up behind them, and a little further down they fold into a paper ball. Hover, tap
+     or Tab opens the menu. Paper, not ink, so it belongs to the page (Mike: "blending in"). */
+  @property --p { syntax: '<number>'; inherits: true; initial-value: 0 }
+  /* the fold takes .75s on an ease-out-cubic, slow enough to see it move (Mike, 22 Oct) */
+  :root { --ball-t: .75s; --ball-ease: cubic-bezier(.33, 1, .68, 1) }
+  .mts-ball { --p: 0; position: fixed; z-index: 30; top: max(16px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+              pointer-events: none; transition: --p .22s var(--ease, cubic-bezier(.22, 1, .36, 1)) }
+  .mts-ball.is-rest { pointer-events: auto }
+  /* while the ball holds the name, the bar's own link stays in place for clicks and Tab, unseen */
+  .nav .brand.mts-ball-held { color: transparent }
+
+  .mts-ball-btn { position: relative; display: block; width: var(--pill-w, 44px); height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--ink); cursor: pointer;
+                  transition: width var(--ball-t) var(--ball-ease) }
+  .mts-ball.is-ball:not(.is-open) .mts-ball-btn { width: 44px }
+  .mts-ball-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--paper); opacity: var(--p);
+                          box-shadow: 0 0 0 1px rgba(45, 45, 45, .12), 0 8px 22px -10px rgba(45, 45, 45, .3) }
+  .mts-ball-btn .clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden }
+  .mts-ball:not(.is-rest) .mts-ball-btn .clip { overflow: visible }
+  .mts-ball-btn .word { position: absolute; left: 16px; white-space: nowrap;
+                        transform: translate(calc((1 - var(--p)) * var(--dx, 0px)), calc((1 - var(--p)) * var(--dy, 0px)));
+                        transition: opacity .45s .15s var(--ball-ease) }
+  .mts-ball.is-ball:not(.is-open) .mts-ball-btn .word { opacity: 0; transition: opacity .35s ease-out }
+  .mts-ball-btn .mark { position: absolute; left: 11px; top: 11px; width: 22px; height: 22px; opacity: 0; transform: scale(.6);
+                        transition: opacity .25s ease-out, transform .45s var(--ball-ease) }
+  .mts-ball.is-ball:not(.is-open) .mts-ball-btn .mark { opacity: 1; transform: none;
+                        transition: opacity .45s .3s ease-out, transform .7s .2s var(--ball-ease) }
+  .mts-ball .mts-ball-btn:focus-visible { outline: 2px solid var(--explore-ink, #2E6BBF); outline-offset: 3px; border-radius: 22px }
+
+  .mts-ball-menu { position: absolute; top: 52px; left: 0; min-width: 232px; padding: 8px; border-radius: 16px; background: var(--paper); color: var(--ink);
+                   box-shadow: 0 0 0 1px rgba(45, 45, 45, .12), 0 22px 44px -20px rgba(45, 45, 45, .32); display: grid; gap: 2px;
+                   opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: 22px 0; visibility: hidden;
+                   transition: opacity .18s var(--ease, ease-out), transform .3s var(--ease, ease-out), visibility 0s .3s }
+  .mts-ball.is-open .mts-ball-menu { opacity: 1; transform: none; visibility: visible; transition: opacity .18s var(--ease, ease-out), transform .3s var(--ease, ease-out) }
+  .mts-ball-menu a { display: block; padding: 10px 12px; border-radius: 10px; font: 400 15px/1.3 "Public Sans", system-ui, sans-serif; color: var(--ink-70, rgba(45, 45, 45, .72)); text-decoration: none }
+  .mts-ball-menu a:hover, .mts-ball-menu a:focus-visible { color: var(--ink); background: rgba(45, 45, 45, .05); outline: none }
+  .mts-ball-menu a:focus-visible { box-shadow: inset 0 0 0 2px var(--explore-ink, #2E6BBF) }
+  .mts-ball-menu a[aria-current] { color: var(--ink); font-weight: 600 }
+  .mts-ball-menu hr { border: 0; border-top: 1px solid rgba(45, 45, 45, .1); margin: 6px 4px }
+  /* Start here keeps the top bar's dark button, the one dark thing in the menu */
+  .mts-ball-menu a.go { margin-top: 4px; background: var(--ink); color: var(--paper); font-weight: 500; text-align: center }
+  .mts-ball-menu a.go:focus-visible { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--explore-ink, #2E6BBF) }
+
+  /* A bar that sticks to the top of the page moves its title clear of the ball: below
+     1384px wide its column starts left of where the ball ends. */
+  header.ways-bar .inner, header.bar .inner, header.parts-bar .inner { transition: padding-left var(--ball-t) var(--ball-ease) }
+  @media (max-width: 1383px) { .ball-room .inner { padding-left: 44px } }
+  @media (max-width: 520px) { .ball-room .inner { padding-left: 52px } }
+  /* on a phone the ball steps off the top while the page is read downwards (ball.js), so it never covers text */
+  @media (max-width: 520px) {
+    .mts-ball.is-ball { transition: --p .22s var(--ease, cubic-bezier(.22, 1, .36, 1)), transform .32s var(--ball-ease), opacity .22s ease-out }
+    .mts-ball.is-away { transform: translateY(-72px); opacity: 0; pointer-events: none }
+  }
+  /* opening a page part-way down: everything starts where it should be, without moving */
+  .mts-ball-still .mts-ball, .mts-ball-still .mts-ball *, .mts-ball-still header .inner { transition: none !important }
+  @media (prefers-reduced-motion: reduce) {
+    .mts-ball, .mts-ball *, header.ways-bar .inner, header.bar .inner, header.parts-bar .inner { transition: none !important }
+  }
+</style>
+<script>(function(){try{if(!/(^|;\s*)mts_consent=/.test(document.cookie)&&!document.getElementById('mts-ask-cookies')){var t=document.createElement('style');t.id='mts-ask-cookies';t.textContent='html .mts-cookie{display:flex}';document.head.appendChild(t)}}catch(e){}})();</script>
+<link rel="icon" href="https://musictechstudio.co.uk/icon.svg" type="image/svg+xml" sizes="any">
+</head>
+<body>
+
+<section aria-label="Cookies" data-cookie-banner class="mts-cookie">
+  <p><strong>Cookies.</strong> One analytics cookie, set by PostHog, our analytics service, counts which pages and tools get used, and how the quizzes go, so I can make the site better. It is kept against a number, never your name or your email. <a href="https://member.musictechstudio.co.uk/privacy">Read more</a>.</p>
+  <div class="mts-cookie-btns"><button type="button" data-consent="all">Accept</button><button type="button" data-consent="essential">Essential only</button></div>
+  <style>
+                .mts-cookie { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 20px;
+                    padding: 10px 20px; background: var(--mts-chrome-surface, #FFFBF5); color: var(--mts-chrome-ink, #2D2D2D);
+                    border-bottom: 1px solid var(--mts-chrome-line, rgba(45, 45, 45, .16));
+                    font: 400 14.5px/1.5 var(--font-public, var(--mts-body, var(--font-inter))), "Public Sans", system-ui, sans-serif }
+                .mts-cookie p { margin: 0; max-width: 68ch }
+                .mts-cookie strong { font-weight: 600 }
+                .mts-cookie a { color: inherit; text-decoration: underline; text-underline-offset: 3px }
+                .mts-cookie-btns { display: flex; gap: 8px; flex-shrink: 0 }
+                .mts-cookie button { font: inherit; font-weight: 500; min-height: 40px; padding: 0 14px; border-radius: 8px; cursor: pointer;
+                    border: 1px solid var(--mts-chrome-line, rgba(45, 45, 45, .16)); background: transparent; color: inherit }
+                .mts-cookie button:hover { border-color: currentColor }
+                .mts-cookie button:focus-visible, .mts-cookie a:focus-visible { outline: 2px solid #2F5BB7; outline-offset: 2px }
+                @media (max-width: 560px) { .mts-cookie-btns { width: 100% } .mts-cookie button { flex: 1 } }
+            </style>
+</section>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="https://musictechstudio.co.uk/">Music Tech Studio</a>
+  <a class="l" href="https://member.musictechstudio.co.uk/member/topics">Learn</a>
+  <a class="l" href="https://musictechstudio.co.uk/lessons">Lessons</a>
+  <a class="l" href="/" aria-current="page">Explore</a>
+  <a class="l" href="https://musictechstudio.co.uk/figures">Figures</a>
+  <a class="l" href="https://musictechstudio.co.uk/for-teachers">For teachers</a>
+  <a class="in" href="https://member.musictechstudio.co.uk/">Sign in</a>
+  <a class="go" href="https://musictechstudio.co.uk/#start-route">Start here</a>
+</nav>
+<script>if (/(^|;\s*)mts_signed_in=1(;|$)/.test(document.cookie)) { const n = document.querySelector('nav.nav[aria-label="Main"]'), a = n && n.querySelector('a.in'), g = n && n.querySelector('a.go'); if (a) { a.textContent = "Your studio"; a.href = "https://member.musictechstudio.co.uk/member"; } if (g) g.remove(); }</script>
+
+<main class="wrap">
+  <p class="crumb"><a href="/">Explore</a> › 2.4 Digital and analogue › ADC Explorer</p>
+
+  <div class="hero">
+    <div>
+      <p class="kicker">2.4 DIGITAL AND ANALOGUE · EXPLORE</p>
+      <h1 class="display">ADC Explorer</h1>
+      <p class="lede">Watch a sound being turned into numbers and back again. Change the sample rate and bit depth and hear what you lose.</p>
+      <div class="meta"><span class="tag free">Free</span><span class="ctl">Sample rate, Bit depth, Nyquist, Aliasing, Dynamic range</span></div>
+      <p class="fp-key">10 to 15 minutes, with headphones.</p>
+      <div class="go">
+        <a class="btn dark" href="/adc-explorer" target="_blank" rel="noopener">Open the Explore →</a>
+      </div>
+    </div>
+    <div class="plate"><img src="/explore/digital-analogue.webp" alt="" width="560" height="560"></div>
+  </div>
+
+  <section class="band two">
+    <div class="side">
+      <h2 class="display">What you'll learn</h2>
+    </div>
+    <ul class="learn">
+      <li>What an ADC and a DAC each do.</li>
+      <li>How sample rate sets the highest frequency you can keep.</li>
+      <li>How bit depth sets the number of levels and the dynamic range.</li>
+    </ul>
+  </section>
+
+  <section class="band two" id="do">
+    <div class="side">
+      <h2 class="display">What you do</h2>
+    </div>
+    <div>
+      <figure class="viewer" style="position:static;margin-bottom:32px">
+        <a href="/adc-explorer" target="_blank" rel="noopener"><img src="/explore/adc-explorer/shots/explore.webp" alt="ADC Explorer on screen" width="1920" height="1200" loading="lazy"></a>
+        <figcaption>ADC Explorer on screen</figcaption>
+      </figure>
+      <ol class="steps">
+      <li style="grid-template-columns:56px minmax(0,1fr)"><span class="n display">1</span><p style="grid-column:2"><b>Start at CD quality.</b> Press <b>CD</b>, then turn the sample rate down. The hi-hats go first.</p></li>
+      <li style="grid-template-columns:56px minmax(0,1fr)"><span class="n display">2</span><p style="grid-column:2"><b>Turn the bits down.</b> Press <b>4-bit file</b>. The crunch you hear is the rounding.</p></li>
+      <li style="grid-template-columns:56px minmax(0,1fr)"><span class="n display">3</span><p style="grid-column:2"><b>Hear aliasing.</b> Press <b>Aliasing</b>. The hi-hats come back as false tones that were never played.</p></li>
+      <li style="grid-template-columns:56px minmax(0,1fr)"><span class="n display">4</span><p style="grid-column:2"><b>Compare it.</b> Hold down <b>hold: analogue</b> to hear the sound before it was converted.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band two">
+    <div class="side">
+      <h2 class="display">Where it fits</h2>
+      <p>Topic 2.4, Digital and analogue. Use it after the chapters.</p>
+      <p><a href="https://member.musictechstudio.co.uk/member/topics/digital-analogue">Read the chapters, free</a></p>
+      <p><a href="/learn/digital-analogue">Walkthrough</a></p>
+    </div>
+    <div>
+      <p class="kicker">MORE TO EXPLORE</p>
+      <ol class="course" style="margin-top:14px">
+        <li><span class="n display">2.5</span><div><h3><a href="/explore/oscilloscope">Oscilloscope</a> <span class="tag free">Free</span></h3><p>Numeracy</p></div></li>
+        <li><span class="n display">2.5</span><div><h3><a href="/explore/squared-paper">Squared Paper</a> <span class="tag free">Free</span></h3><p>Numeracy</p></div></li>
+        <li><span class="n display">2.6</span><div><h3><a href="/explore/record-level">Set the record level</a> <span class="tag free">Free</span></h3><p>Levels, with a worksheet</p></div></li>
+      </ol>
+      <div class="around"><a href="/"><span class="l">Every Explore</span><b>All of Explore</b><span>Every topic, with the worksheets marked.</span></a></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><nav class="foot-nav" aria-label="Music Tech Studio"><a href="https://member.musictechstudio.co.uk/member/topics">Learn</a><a href="https://musictechstudio.co.uk/lessons">Lessons</a><a href="/">Explore</a><a href="https://musictechstudio.co.uk/figures">Figures</a><a href="https://musictechstudio.co.uk/for-teachers">For teachers</a><a href="https://member.musictechstudio.co.uk/">Sign in</a><a href="https://member.musictechstudio.co.uk/terms">Terms and contact</a><a href="https://member.musictechstudio.co.uk/privacy">Privacy</a><a href="#" id="cookie-prefs">Cookie preferences</a></nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div></footer>
+
+<script>
+// The ball (see ball.css). Its words are the top bar's own name in the name's own type, laid exactly
+// over it from the start, so as the bar scrolls away nothing appears or jumps: the name just stays.
+// Its menu is copied from the top bar when the page loads, so the two can never disagree:
+// Home, the bar's links, Sign in, back to the top, Start here.
+(() => {
+  const nav = document.querySelector('nav.nav[aria-label="Main"]');
+  const brand = nav && nav.querySelector('.brand');
+  if (!brand) return;
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+  const root = document.documentElement;
+
+  const ball = document.createElement('div');
+  ball.className = 'mts-ball';
+  ball.inert = true;
+  ball.innerHTML = '<button class="mts-ball-btn" type="button" aria-expanded="false" aria-controls="mts-ball-menu">'
+    + '<span class="clip"><span class="word" aria-hidden="true">Music Tech Studio</span></span>'
+    + '<svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M4 28 C10 28 10 12 16 12 S22 28 28 28 S34 12 38 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>'
+    + '<div class="mts-ball-menu" id="mts-ball-menu" role="group" aria-label="Menu"></div>';
+  const btn = ball.querySelector('button'), menu = ball.querySelector('.mts-ball-menu'), word = ball.querySelector('.word');
+  btn.setAttribute('aria-label', 'Music Tech Studio menu');
+
+  const copy = (a, cls) => {
+    const c = document.createElement('a');
+    c.href = a.getAttribute('href');
+    c.textContent = a.textContent.trim();
+    if (a.target) { c.target = a.target; c.rel = 'noopener'; }
+    if (a.hasAttribute('aria-current')) c.setAttribute('aria-current', 'page');
+    if (a.hasAttribute('data-soon')) c.setAttribute('data-soon', a.getAttribute('data-soon'));
+    if (cls) c.className = cls;
+    menu.append(c);
+    return c;
+  };
+  if (!brand.getAttribute('href').startsWith('#')) copy(brand).textContent = 'Home';
+  nav.querySelectorAll('a.l').forEach((a) => copy(a));
+  menu.append(document.createElement('hr'));
+  const signIn = nav.querySelector('a.in');
+  if (signIn) copy(signIn);
+  const top = document.createElement('a');
+  top.href = '#';
+  top.textContent = 'Back to the top';
+  menu.append(top);
+  const go = nav.querySelector('a.go');
+  if (go) copy(go, 'go');
+  document.body.prepend(ball);
+
+  // open and close: hover opens it on a computer, a click or tap keeps it open
+  let pinned = false, openT, closeT;
+  const open = (pin) => {
+    clearTimeout(closeT);
+    ball.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    if (pin) pinned = true;
+  };
+  const close = () => {
+    clearTimeout(openT);
+    ball.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+    pinned = false;
+  };
+  ball.addEventListener('mouseenter', () => {
+    if (!canHover.matches) return;
+    clearTimeout(closeT);
+    openT = setTimeout(() => open(false), 90);
+  });
+  ball.addEventListener('mouseleave', () => {
+    if (!canHover.matches) return;
+    clearTimeout(openT);
+    if (!pinned) closeT = setTimeout(close, 320);
+  });
+  btn.addEventListener('click', () => (ball.classList.contains('is-open') && pinned ? close() : open(true)));
+  menu.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    if (a === top) {
+      e.preventDefault();
+      scrollTo({ top: 0, behavior: quiet.matches ? 'auto' : 'smooth' });
+      brand.focus({ preventScroll: true });
+    }
+    close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ball.classList.contains('is-open')) { close(); btn.focus(); }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (ball.classList.contains('is-open') && !ball.contains(e.target)) close();
+  });
+  ball.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !ball.contains(e.relatedTarget)) close();
+  });
+
+  // Measure: the words take the name's exact type; --dx/--dy carry them from their place in
+  // the pill back to the name's place in the bar; navEnd is how far the bar reaches down.
+  let navEnd = 1;
+  const fit = () => {
+    const cs = getComputedStyle(brand);
+    for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight']) word.style[k] = cs[k];
+    word.style.top = (44 - word.offsetHeight) / 2 + 'px';
+    ball.style.setProperty('--pill-w', Math.ceil(word.offsetWidth) + 32 + 'px');
+    const was = word.style.transform;
+    word.style.transform = 'none';
+    const rest = word.getBoundingClientRect(), at = brand.getBoundingClientRect();
+    word.style.transform = was;
+    ball.style.setProperty('--dx', at.left - rest.left + 'px');
+    ball.style.setProperty('--dy', at.top + scrollY - rest.top + 'px');
+    navEnd = Math.max(1, nav.getBoundingClientRect().bottom + scrollY);
+  };
+
+  // Scrolling: in the first 32px the backing comes up and the words settle into it (--p, 0 to 1),
+  // before anything below can slide under them (on a phone the bar's second row comes next);
+  // the ball can be used once the bar has gone, and folds 80px further down or as soon as a bar sticks.
+  const bars = [...document.querySelectorAll('header.ways-bar, header.bar, header.parts-bar')];
+  let frame = 0, lastY = Math.max(0, scrollY), away = false;
+  const update = () => {
+    frame = 0;
+    const y = Math.max(0, scrollY), p = Math.min(1, y / 32), rest = y >= navEnd;
+    ball.style.setProperty('--p', p.toFixed(4));
+    ball.classList.toggle('is-rest', rest);
+    ball.inert = !rest;
+    if (!rest) close();
+    let stuck = false;
+    bars.forEach((b) => {
+      const s = rest && b.getBoundingClientRect().top <= 1;
+      b.classList.toggle('ball-room', s);
+      stuck ||= s;
+    });
+    const folded = ball.classList.contains('is-ball');
+    ball.classList.toggle('is-ball', rest && (stuck || y > navEnd + (folded ? 24 : 80)));
+    // On a phone the page's text starts 16px in, so the ball would sit on top of headings and first words
+    // (8 Dec: "WHAT'S FREE" read "AT'S FREE"). There it steps away while the page is read downwards and comes
+    // back as soon as the page is scrolled up, or while a bar that has made room for it is stuck.
+    const down = y > lastY + 2, up = y < lastY - 2;
+    if (innerWidth <= 520) {
+      const room = bars.some((b) => { const r = b.getBoundingClientRect(); return r.top <= 1 && r.bottom > 44; });   // a stuck bar, still on screen
+      if (room || !rest || up) away = false; else if (down) away = true;
+    } else away = false;
+    lastY = y;
+    ball.classList.toggle('is-away', away && !ball.classList.contains('is-open'));
+  };
+  const soon = () => { if (!frame) frame = requestAnimationFrame(update); };
+  addEventListener('scroll', soon, { passive: true });
+  addEventListener('resize', () => { fit(); soon(); });
+
+  // first paint: opened part-way down, it starts folded without playing the fold
+  root.classList.add('mts-ball-still');
+  fit();
+  brand.classList.add('mts-ball-held');
+  update();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('mts-ball-still')));
+  document.fonts?.ready.then(() => { fit(); soon(); });
+})();
+</script>
+<script>
+(function(){
+  const said = () => (document.cookie.match(/(?:^|;\s*)mts_consent=([^;]+)/) || [])[1];
+  let on = false;
+  function count(){
+    if (on) return; on = true;
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init('phc_rAZ3biv0xfHsq5TsmvSBfm0jTKNbojHds6OvONsWHmJ', {
+      api_host: 'https://eu.i.posthog.com', capture_pageview: true, capture_pageleave: true, cross_subdomain_cookie: true,
+      disable_session_recording: true, disable_surveys: true, mask_all_text: true, mask_all_element_attributes: true
+    });
+  }
+  if (said() === 'all') count();
+  document.querySelectorAll('[data-consent]').forEach(b => b.addEventListener('click', () => {
+    const h = location.hostname, d = h.endsWith('musictechstudio.co.uk') ? '; domain=.musictechstudio.co.uk' : '';
+    document.cookie = 'mts_consent=' + b.dataset.consent + '; path=/; max-age=31536000; SameSite=Lax' + d;
+    document.getElementById('mts-ask-cookies')?.remove(); document.querySelector('.mts-cookie').style.display = '';
+    if (b.dataset.consent === 'all') { if (on) posthog.opt_in_capturing(); else count(); }
+    else if (on) { posthog.opt_out_capturing(); posthog.reset(); }
+  }));
+  document.getElementById('cookie-prefs')?.addEventListener('click', e => {
+    e.preventDefault(); const s = document.querySelector('.mts-cookie'); s.style.display = 'flex'; s.scrollIntoView({block: 'start'}); s.querySelector('button').focus();
+  });
+})();
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import { getResource, resourceExists } from '@/lib/resources';
 import { hasLearnContent } from '@/lib/learn/topics';
 import { hasReviseContent } from '@/lib/questions';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
-import { workshopExplores, sheetHref } from '@/lib/workshop-benches';
+import { workshopExplores, sheetHref, pageHref, ledeFor } from '@/lib/workshop-benches';
 import h from '../../explore-home.module.css';
 import s from './topic.module.css';
 import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
@@ -93,11 +93,11 @@ export default async function TopicPage({ params }) {
                                 {tools.map(r => {
                                     return (
                                         <li key={r.id}>
-                                            <a href={`/${r.id}`} className={s.tool}>
+                                            <a href={pageHref(r)} className={s.tool}>
                                                 <span className={s.toolTop}>
                                                     <span className={s.toolName}>{r.title}</span>
                                                 </span>
-                                                {r.description ? <span className={s.toolDesc}>{r.description}</span> : null}
+                                                <span className={s.toolDesc}>{ledeFor(r)}</span>
                                                 {r.estimatedTime ? <span className={s.time}>{r.estimatedTime}</span> : null}
                                             </a>
                                             {sheetLink(r)}
@@ -106,11 +106,11 @@ export default async function TopicPage({ params }) {
                                 })}
                                 {extra.map(r => (
                                     <li key={r.id}>
-                                        <a href={r.href} className={s.tool}>
+                                        <a href={pageHref(r)} className={s.tool}>
                                             <span className={s.toolTop}>
                                                 <span className={s.toolName}>{r.title}{r.members ? <><MembersWord /><MembersTag /></> : null}</span>
                                             </span>
-                                            <span className={s.toolDesc}>{r.description}</span>
+                                            <span className={s.toolDesc}>{ledeFor(r)}</span>
                                         </a>
                                         {sheetLink(r)}
                                     </li>

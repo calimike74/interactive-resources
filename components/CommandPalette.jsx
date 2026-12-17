@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAllTopicDefs, getTopicForResource, withComponentPrefix } from '@/lib/topics';
+import { pageHref } from '@/lib/workshop-benches';
 import { getAllResources } from '@/lib/resources';
 import { isHandsOn } from '@/lib/chapters';
 import { theme, typography, borderRadius, spacing, transitions, glass, editorial as ED } from '@/lib/theme';
@@ -45,7 +46,7 @@ export default function CommandPalette() {
                 topicName: parentTopic?.name || resource.topic || '',
                 topicColour: ED.accent,
                 specRef: parentTopic?.specRef || '',
-                href: `/${resource.id}`,
+                href: pageHref(resource), // the Explore's own page, as on the home
                 keywords: resource.keywords || [],
             });
         }

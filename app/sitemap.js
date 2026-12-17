@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { getAllResources } from '@/lib/resources';
 
 export const dynamic = 'force-static';
@@ -9,6 +10,14 @@ export default function sitemap() {
 
   const resourceUrls = resources.map((resource) => ({
     url: `${baseUrl}/${resource.id}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
+
+  // Every Explore's own page (public/explore/<slug>/index.html)
+  const explorePages = readdirSync('public/explore', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => ({
+    url: `${baseUrl}/explore/${d.name}`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.8,
@@ -51,6 +60,7 @@ export default function sitemap() {
       changeFrequency: 'monthly',
       priority: 0.7,
     },
+    ...explorePages,
     ...resourceUrls,
   ];
 }

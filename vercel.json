@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/worksheets/:slug*", "destination": "/explore/:slug*", "permanent": true },
     {
       "source": "/",
       "has": [{ "type": "host", "value": "music.mikelehnert.co.uk" }],
