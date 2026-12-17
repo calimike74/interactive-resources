@@ -8,9 +8,9 @@ When the lesson page changes, save it again over lesson-page.html and run:  pyth
 Needs the built sheets (_sandbox/worksheet-spike-throwaway/free/explore-*), pdftoppm and Pillow.
 A free sheet's files are copied here. A members' sheet links to the member site, as a members' lesson does.
 """
-import html, pathlib, re, shutil, subprocess, sys, tempfile
+import html, json, pathlib, re, shutil, subprocess, sys, tempfile
 from PIL import Image
-HERE = pathlib.Path(__file__).parent; OUT = HERE.parents[1] / "public/worksheets"
+HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parents[1]; OUT = HERE.parents[1] / "public/worksheets"
 WS = pathlib.Path.home() / "Obsidian/_sandbox/worksheet-spike-throwaway"
 sys.path.insert(0, str(WS / "tools"))
 T = (HERE / "lesson-page.html").read_text()
@@ -28,9 +28,49 @@ NAV = re.sub(r'href="/(?=[^/])', f'href="{MAIN}/', NAV).replace('class="brand" h
 NAV = NAV.replace('href="https://resources.musictechstudio.co.uk/">Explore', 'href="/" aria-current="page">Explore')
 FOOT = re.sub(r'href="/', f'href="{MAIN}/', cut("<footer>", "</footer>")).replace('href="https://resources.musictechstudio.co.uk/"', 'href="/"')
 FOOT = re.sub(r"</nav>.*?</div>", "</nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div>", FOOT, flags=re.S)
+assert FOOT.count('</nav>') == 1
+FOOT = FOOT.replace('</nav>', '<a href="#" id="cookie-prefs">Cookie preferences</a></nav>')
 COPYJS = cut("<script>\n  const msg", "</script>")
 BALLJS = cut("<script>\n// The ball", "</script>")
 VIEWJS = cut("<script>\n(function(){\n  const vimg", "</script>")
+# Visitor counting (Mike, 17 Dec 2026: "Add the counting"), as on the rest of this site, not as on the lesson page: this site's
+# privacy page says PostHog runs "only with your consent". So the same cookie question (words from lib/consentWords.js, look from
+# components/CookieBanner.jsx), the same mts_consent cookie, and the same settings as app/posthog-provider.js, started on Accept.
+_w = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import * as w from './lib/consentWords.js'; console.log(JSON.stringify({...w.COOKIE_WORDS, ask: w.ASK_SCRIPT, id: w.ASK_ID}))"],
+    cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+_css = re.search(r"<style>\{`(.*?)`\}</style>", (ROOT / "components/CookieBanner.jsx").read_text(), re.S)[1]
+ASK = f'<script>{_w["ask"]}</script>'
+COOKIE = f"""<section aria-label="Cookies" data-cookie-banner class="mts-cookie">
+  <p><strong>{_w["head"]}</strong> {_w["body"]} <a href="{_w["more"]}">Read more</a>.</p>
+  <div class="mts-cookie-btns"><button type="button" data-consent="all">{_w["yes"]}</button><button type="button" data-consent="essential">{_w["no"]}</button></div>
+  <style>{_css}</style>
+</section>"""
+_loader = re.search(r"!function\(t,e\)\{var o,n,p,r;.*?\n", T)[0].strip()
+COUNT = """<script>
+(function(){
+  const said = () => (document.cookie.match(/(?:^|;\\s*)mts_consent=([^;]+)/) || [])[1];
+  let on = false;
+  function count(){
+    if (on) return; on = true;
+    """ + _loader + """
+    posthog.init('""" + re.search(r"phc_\w+", T)[0] + """', {
+      api_host: 'https://eu.i.posthog.com', capture_pageview: true, capture_pageleave: true, cross_subdomain_cookie: true,
+      disable_session_recording: true, disable_surveys: true, mask_all_text: true, mask_all_element_attributes: true
+    });
+  }
+  if (said() === 'all') count();
+  document.querySelectorAll('[data-consent]').forEach(b => b.addEventListener('click', () => {
+    const h = location.hostname, d = h.endsWith('musictechstudio.co.uk') ? '; domain=.musictechstudio.co.uk' : '';
+    document.cookie = 'mts_consent=' + b.dataset.consent + '; path=/; max-age=31536000; SameSite=Lax' + d;
+    document.getElementById('""" + _w["id"] + """')?.remove(); document.querySelector('.mts-cookie').style.display = '';
+    if (b.dataset.consent === 'all') { if (on) posthog.opt_in_capturing(); else count(); }
+    else if (on) { posthog.opt_out_capturing(); posthog.reset(); }
+  }));
+  document.getElementById('cookie-prefs')?.addEventListener('click', e => {
+    e.preventDefault(); const s = document.querySelector('.mts-cookie'); s.style.display = 'flex'; s.scrollIntoView({block: 'start'}); s.querySelector('button').focus();
+  });
+})();
+</script>"""
 MEM = f'<span class="tag mem" title="For members">{LOCK}Members</span>'
 FREE = '<span class="tag free">Free</span>'
 
@@ -133,10 +173,12 @@ def build(slug):
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 {STYLE}
 {BALLCSS}
+{ASK}
 <link rel="icon" href="https://musictechstudio.co.uk/icon.svg" type="image/svg+xml" sizes="any">
 </head>
 <body>
 
+{COOKIE}
 {NAV}
 
 <main class="wrap">
@@ -224,6 +266,7 @@ def build(slug):
 {COPYJS.replace("/lessons/gate-threshold/downloads/onenote", dl + "/onenote.html") if free else ""}
 {BALLJS}
 {VIEWJS}
+{COUNT}
 </body>
 </html>
 ''')

@@ -273,10 +273,30 @@
     .mts-ball, .mts-ball *, header.ways-bar .inner, header.bar .inner, header.parts-bar .inner { transition: none !important }
   }
 </style>
+<script>(function(){try{if(!/(^|;\s*)mts_consent=/.test(document.cookie)&&!document.getElementById('mts-ask-cookies')){var t=document.createElement('style');t.id='mts-ask-cookies';t.textContent='html .mts-cookie{display:flex}';document.head.appendChild(t)}}catch(e){}})();</script>
 <link rel="icon" href="https://musictechstudio.co.uk/icon.svg" type="image/svg+xml" sizes="any">
 </head>
 <body>
 
+<section aria-label="Cookies" data-cookie-banner class="mts-cookie">
+  <p><strong>Cookies.</strong> One analytics cookie, set by PostHog, our analytics service, counts which pages and tools get used, and how the quizzes go, so I can make the site better. It is kept against a number, never your name or your email. <a href="https://member.musictechstudio.co.uk/privacy">Read more</a>.</p>
+  <div class="mts-cookie-btns"><button type="button" data-consent="all">Accept</button><button type="button" data-consent="essential">Essential only</button></div>
+  <style>
+                .mts-cookie { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 20px;
+                    padding: 10px 20px; background: var(--mts-chrome-surface, #FFFBF5); color: var(--mts-chrome-ink, #2D2D2D);
+                    border-bottom: 1px solid var(--mts-chrome-line, rgba(45, 45, 45, .16));
+                    font: 400 14.5px/1.5 var(--font-public, var(--mts-body, var(--font-inter))), "Public Sans", system-ui, sans-serif }
+                .mts-cookie p { margin: 0; max-width: 68ch }
+                .mts-cookie strong { font-weight: 600 }
+                .mts-cookie a { color: inherit; text-decoration: underline; text-underline-offset: 3px }
+                .mts-cookie-btns { display: flex; gap: 8px; flex-shrink: 0 }
+                .mts-cookie button { font: inherit; font-weight: 500; min-height: 40px; padding: 0 14px; border-radius: 8px; cursor: pointer;
+                    border: 1px solid var(--mts-chrome-line, rgba(45, 45, 45, .16)); background: transparent; color: inherit }
+                .mts-cookie button:hover { border-color: currentColor }
+                .mts-cookie button:focus-visible, .mts-cookie a:focus-visible { outline: 2px solid #2F5BB7; outline-offset: 2px }
+                @media (max-width: 560px) { .mts-cookie-btns { width: 100% } .mts-cookie button { flex: 1 } }
+            </style>
+</section>
 <nav class="nav" aria-label="Main">
   <a class="brand" href="https://musictechstudio.co.uk/">Music Tech Studio</a>
   <a class="l" href="https://member.musictechstudio.co.uk/member/topics">Learn</a>
@@ -395,7 +415,7 @@
   </section>
 </main>
 
-<footer><div class="wrap"><nav class="foot-nav" aria-label="Music Tech Studio"><a href="https://member.musictechstudio.co.uk/member/topics">Learn</a><a href="https://musictechstudio.co.uk/lessons">Lessons</a><a href="/">Explore</a><a href="https://musictechstudio.co.uk/figures">Figures</a><a href="https://musictechstudio.co.uk/for-teachers">For teachers</a><a href="https://member.musictechstudio.co.uk/">Sign in</a><a href="https://member.musictechstudio.co.uk/terms">Terms and contact</a><a href="https://member.musictechstudio.co.uk/privacy">Privacy</a></nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div></footer>
+<footer><div class="wrap"><nav class="foot-nav" aria-label="Music Tech Studio"><a href="https://member.musictechstudio.co.uk/member/topics">Learn</a><a href="https://musictechstudio.co.uk/lessons">Lessons</a><a href="/">Explore</a><a href="https://musictechstudio.co.uk/figures">Figures</a><a href="https://musictechstudio.co.uk/for-teachers">For teachers</a><a href="https://member.musictechstudio.co.uk/">Sign in</a><a href="https://member.musictechstudio.co.uk/terms">Terms and contact</a><a href="https://member.musictechstudio.co.uk/privacy">Privacy</a><a href="#" id="cookie-prefs">Cookie preferences</a></nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div></footer>
 
 <script>
   const msg = document.getElementById('msg');
@@ -584,6 +604,31 @@
   rows.forEach(li=>li.querySelector('.pick').addEventListener('click',()=>show(li.dataset.id)));
   document.querySelectorAll('.period button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.show)));
 
+})();
+</script>
+<script>
+(function(){
+  const said = () => (document.cookie.match(/(?:^|;\s*)mts_consent=([^;]+)/) || [])[1];
+  let on = false;
+  function count(){
+    if (on) return; on = true;
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init('phc_rAZ3biv0xfHsq5TsmvSBfm0jTKNbojHds6OvONsWHmJ', {
+      api_host: 'https://eu.i.posthog.com', capture_pageview: true, capture_pageleave: true, cross_subdomain_cookie: true,
+      disable_session_recording: true, disable_surveys: true, mask_all_text: true, mask_all_element_attributes: true
+    });
+  }
+  if (said() === 'all') count();
+  document.querySelectorAll('[data-consent]').forEach(b => b.addEventListener('click', () => {
+    const h = location.hostname, d = h.endsWith('musictechstudio.co.uk') ? '; domain=.musictechstudio.co.uk' : '';
+    document.cookie = 'mts_consent=' + b.dataset.consent + '; path=/; max-age=31536000; SameSite=Lax' + d;
+    document.getElementById('mts-ask-cookies')?.remove(); document.querySelector('.mts-cookie').style.display = '';
+    if (b.dataset.consent === 'all') { if (on) posthog.opt_in_capturing(); else count(); }
+    else if (on) { posthog.opt_out_capturing(); posthog.reset(); }
+  }));
+  document.getElementById('cookie-prefs')?.addEventListener('click', e => {
+    e.preventDefault(); const s = document.querySelector('.mts-cookie'); s.style.display = 'flex'; s.scrollIntoView({block: 'start'}); s.querySelector('button').focus();
+  });
 })();
 </script>
 </body>
