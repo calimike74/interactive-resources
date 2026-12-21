@@ -86,3 +86,14 @@ test('no bench types its own topic code', () => {
         assert.match(src, /const CODE = topicLabel\('[a-z-]+'\)/, `${f}.jsx types its topic code by hand`);
     }
 });
+
+// One way in, step 2 (21 Dec 2026): a bench's topic code is the way back to its topic, on the topic's Explore tab, in the
+// same browser tab. With the topic page's tabs, #explore opens that tab at the top of the page (the hero concern of
+// 20 Aug 2026 was the old one-long-page layout, where the anchor scrolled past the hero).
+test('a bench\'s topic code goes back to its topic\'s Explore tab, in the same tab', () => {
+    const src = readFileSync(join(repo, 'components/bench/BenchFrame.jsx'), 'utf8');
+    const link = src.split('\n').find((l) => l.includes('className={styles.code} href='));
+    assert.ok(link, 'the code is a link');
+    assert.match(link, /href=\{MEMBER_TOPICS \+ memberSlugForLabel\(code\) \+ '#explore'\}/);
+    assert.doesNotMatch(link, /target=/);
+});

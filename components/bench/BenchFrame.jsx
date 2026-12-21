@@ -29,6 +29,7 @@ import { memberSlugForLabel } from '@/lib/naming';
 // "1.9 Dynamics" was plain text, so a student could not get from the bench to the reading).
 // 13 Dec 2026: each bench's code is topicLabel(<topic id>) from lib/naming.js, and the member
 // slug comes from the same file, so the words and the link cannot drift from the member site.
+// 21 Dec 2026 (one way in, step 2): it is the way back, to the topic's Explore tab, in the same browser tab.
 const MEMBER_TOPICS = 'https://member.musictechstudio.co.uk/member/topics/';
 
 export default function BenchFrame({
@@ -57,7 +58,7 @@ export default function BenchFrame({
                 <header className={styles.head}>
                     {back ? <a className={styles.back} href={back.href}>{back.label}</a> : null}
                     {memberSlugForLabel(code)
-                        ? <a className={styles.code} href={MEMBER_TOPICS + memberSlugForLabel(code)} title="Read this topic's chapters">{code}</a>
+                        ? <a className={styles.code} href={MEMBER_TOPICS + memberSlugForLabel(code) + '#explore'} title="Back to this topic's Explore tab">{code}</a>
                         : <span className={styles.code}>{code}</span>}
                     <span className={styles.title}>{title}</span>
                     <div className={styles.headRight}>
