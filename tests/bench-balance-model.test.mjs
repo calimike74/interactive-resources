@@ -5,6 +5,7 @@ import {
     applyPreset, setFader, setPan, setSend, referenceState, delta, levels, hierarchy, masking, maskingExtra, pairOf,
     faults, band, bandWords, fmtDb, fmtPan, deltaWord,
 } from '../lib/bench/balance-model.js';
+import { judge } from '../lib/bench/balance-depth.js';
 
 // The Balance Desk (1.13): the judge, the stage and the sound read one
 // state, and the paper's band is arithmetic over the song's measured
@@ -124,4 +125,10 @@ test('words', () => {
     assert.equal(deltaWord(0.5), 'where it was released');
     assert.equal(deltaWord(12), 'dominating');
     assert.equal(deltaWord(-12), 'buried');
+});
+
+test('in mono every part is at the centre: a pan relieves no masking', () => {
+    const panned = setPan(applyPreset(DEFAULT_STATE, 'synth'), 'synth', 0.6);
+    assert.ok(maskingExtra(panned) <= TOL.maskExtra, 'cleared in stereo');
+    near(maskingExtra({ ...panned, mono: true }), maskingExtra(applyPreset(DEFAULT_STATE, 'synth')), 1e-9, 'the fight returns in mono');
 });
