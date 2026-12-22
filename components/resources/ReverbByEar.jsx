@@ -13,7 +13,7 @@ import {
     tailShape, fmtSec, sig3, dbOfAmp,
 } from '@/lib/bench/reverb-model';
 import {
-    drawSet, normaliseCode, randomCode, soundState, markRound, leanOf, leanSentences,
+    drawSet, normaliseCode, randomCode, soundState, graphState, markRound, leanOf, leanSentences,
     TYPE_LADDER, TIME_LADDER, WET_LADDER, DRY_RUNG, ROUND_TYPES, ROUNDS_PER_SET, TYPE_LABEL, EMPTY_ANSWER,
     ANSWER_TIME, ANSWER_WET, TIME_TOL, WET_TOL, RULE_OF_THUMB,
 } from '@/lib/bench/reverb-by-ear';
@@ -642,7 +642,7 @@ function ReverbDeviceStage({ truth, answer, marks, roundPlaying, dryOn, nodesRef
             }
 
             // Revealed: true tail solid in reverb colour + student's guess dashed in ink colour
-            const t = tailShape(truthState, box, imp, STAGE_TIME_MAX);
+            const t = tailShape(graphState(truthState), box, imp, STAGE_TIME_MAX);
             g.save();
             g.beginPath();
             g.rect(box.x0 - 4, box.y0 - 4, box.x1 - box.x0 + 6, box.y1 - box.y0 + 5);
@@ -693,7 +693,7 @@ function ReverbDeviceStage({ truth, answer, marks, roundPlaying, dryOn, nodesRef
 
             // Student's guess, dashed in the ink colour
             if (mine) {
-                const m = tailShape(mine, box, null, STAGE_TIME_MAX);
+                const m = tailShape(graphState(mine), box, null, STAGE_TIME_MAX);
                 g.strokeStyle = col.dry;
                 g.lineWidth = 1.8;
                 g.globalAlpha = 0.92;
@@ -742,6 +742,8 @@ function ReverbDeviceStage({ truth, answer, marks, roundPlaying, dryOn, nodesRef
             g.moveTo(lx - 14, legY);
             g.lineTo(lx, legY);
             g.stroke();
+            g.fillStyle = col.faint;
+            g.fillText(mine ? 'both tails drawn from 0 dB' : 'tail drawn from 0 dB', box.x1 - 4, legY + 18);
         }
 
         function drawReadoutCell(g, rect, item, compact, narrow) {

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {
     drawSet, normaliseCode, randomCode, mulberry32, hashCode, markRound, leanOf, leanSentences,
     soundState, ROUND_TYPES, ROUND_TIMES, TIMES_BY_TYPE, ROUND_WETS, ROUNDS_PER_SET, PREDELAY_BY_TYPE,
-    TYPE_LADDER, TIME_LADDER, WET_LADDER, DRY_RUNG, RULE_OF_THUMB, EMPTY_ANSWER,
+    TYPE_LADDER, TIME_LADDER, WET_LADDER, DRY_RUNG, RULE_OF_THUMB, EMPTY_ANSWER, graphState,
 } from '../lib/bench/reverb-by-ear.js';
+import { tailShape, DB_RT60 } from '../lib/bench/reverb-model.js';
 
 const noDash = (s) => assert.ok(!/[—–]/.test(s) && !/\butilise/i.test(s), `house copy law broken: ${s}`);
 
@@ -157,4 +158,15 @@ test('the ladders are the ones asked for, and a round plays the vocal on a stere
     assert.equal(s.dry, 100);
     assert.equal(s.predelay, PREDELAY_BY_TYPE.plate);
     noDash(RULE_OF_THUMB);
+});
+
+test('the graph after Reveal crosses -60 dB at the reverb time, however low the wet level', () => {
+    const box = { x0: 0, y0: 0, x1: 4000, y1: 720 };
+    for (const r of drawSet('CLASS')) {
+        const shape = tailShape(graphState(soundState(r)), box, null, 4);
+        // the first point of the falling tail that reaches the named line
+        const hit = shape.points.find((p) => p[0] > shape.xOf(0.2) && p[1] >= shape.yOf(DB_RT60));
+        const read = (hit[0] / box.x1) * 4 - r.predelay / 1000;
+        assert.ok(Math.abs(read - r.time) < 0.03, `${r.type} ${r.time} s ${r.wet}%: graph reads ${read.toFixed(2)} s`);
+    }
 });
