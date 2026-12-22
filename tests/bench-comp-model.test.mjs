@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     DEFAULT_STATE, MODE_IDS, MODES, PRESETS, applyPreset, setParam,
-    staticGainDb, outputDb, transferCurve, smoothGain, envelopeDb, mixPattern, runLoop,
+    staticGainDb, outputDb, makeupDb, levelTrimDb, transferCurve, smoothGain, envelopeDb, mixPattern, runLoop,
     fmtRatio, fmtMs, fmtDb, ratioOf, GATE_RANGE, EXPANDER_RANGE, DB_FLOOR,
 } from '../lib/bench/comp-model.js';
 
@@ -156,4 +156,30 @@ test('runLoop returns what the gain computer asked for beside what attack and re
     assert.equal(run.wantDb.length, env.length);
     assert.equal(run.wantDb[200], staticGainDb(-6, s));
     assert.ok(run.gainDb[101] > run.wantDb[101], 'at the hit the applied gain lags the demand');
+});
+
+test('a gate or an expander ignores the make-up left on its greyed dial', () => {
+    for (const mode of ['gate', 'expander']) {
+        const s = { ...DEFAULT_STATE, mode, threshold: -30, ratio: 2, knee: 0, makeup: 10 };
+        assert.equal(outputDb(-10, s), -10, mode);
+        assert.equal(makeupDb(s), 0, mode);
+        assert.equal(runLoop(s, Float32Array.of(-10, -10), 0.5).stats.peakOut, -10, mode);
+    }
+    assert.equal(makeupDb({ ...DEFAULT_STATE, mode: 'comp', makeup: 10 }), 10);
+});
+
+test('level match works both ways, but never turns a gate or expander up', () => {
+    const quieter = { peakIn: -3, peakOut: -8 };
+    const louder = { peakIn: -3, peakOut: 1 };
+    assert.equal(levelTrimDb({ mode: 'comp' }, quieter), 5);
+    assert.equal(levelTrimDb({ mode: 'limiter' }, louder), -4);
+    assert.equal(levelTrimDb({ mode: 'gate' }, quieter), 0);
+    assert.equal(levelTrimDb({ mode: 'expander' }, quieter), 0);
+});
+
+test('a curve drawn from a higher floor starts on that floor, not squeezed below it', () => {
+    const c = transferCurve({ ...DEFAULT_STATE, makeup: 10 }, 97, -48);
+    assert.equal(c[0].inDb, -48);
+    assert.ok(c.every((p, i) => i === 0 || p.inDb > c[i - 1].inDb));
+    assert.equal(c[c.length - 1].inDb, 0);
 });

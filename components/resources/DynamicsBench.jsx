@@ -22,6 +22,8 @@ import {
     gainCurve,
     transferCurve,
     outputDb,
+    makeupDb,
+    levelTrimDb,
     staticGainDb,
     ratioLabel,
     hasRatio,
@@ -133,7 +135,7 @@ function buildDynGraph(ctx, input, master) {
         rebook();
     }
     function set(state, trimDb) {
-        glide(makeup.gain, dbToLin(state.on ? state.makeup : 0), ctx);
+        glide(makeup.gain, dbToLin(makeupDb(state)), ctx);
         glide(trim.gain, dbToLin(trimDb), ctx);
         glide(wet.gain, dryHeld ? 0 : 1, ctx);
         glide(dry.gain, dryHeld ? 1 : 0, ctx);
@@ -221,8 +223,8 @@ export default function DynamicsBench({ back }) {
     runRef.current = run;
     const loopRef = useRef(loop);
     loopRef.current = loop;
-    // Level match: pull the output so the loudest moment is no louder than before.
-    const trimDb = match && stats ? Math.min(0, stats.peakIn - stats.peakOut) : 0;
+    // Level match: set the output so the loudest moment is as loud as before.
+    const trimDb = match && stats ? levelTrimDb(state, stats) : 0;
 
     useEffect(() => { if (run) graphRef.current?.setCurve(gainCurve(run.gainDb)); }, [run, began]);
     useEffect(() => { graphRef.current?.set(state, trimDb); }, [state, trimDb, began]);
@@ -657,7 +659,7 @@ export default function DynamicsBench({ back }) {
                 segs.push(`${fmtMs(s.attack)} in, ${fmtMs(s.release)} out`);
                 if (r && !sDown) segs.push(`up to ${fmtDb(-r.stats.maxGr).replace('−', '')} off`);
                 if (r && sDown) segs.push(`${s.mode === 'gate' ? 'open' : 'untouched'} ${Math.round(100 - r.stats.overPct)}% of the loop`);
-                if (d === 'extension') segs.push(`knee ${hasKnee(s.mode) ? `${s.knee} dB` : 'hard'}`, `make-up ${fmtDb(s.makeup)}`);
+                if (d === 'extension') segs.push(`knee ${hasKnee(s.mode) ? `${s.knee} dB` : 'hard'}`, `make-up ${fmtDb(makeupDb(s))}`);
                 g2.fillStyle = col.gold; g2.font = mono; g2.textAlign = 'left';
                 if (frameRef.current % 20 === 0 && legendRef.current) legendWRef.current = legendRef.current.getBoundingClientRect().width;
                 const room = w - 18 - legendWRef.current - 16 - (ln.x0 + 6);
@@ -739,7 +741,7 @@ export default function DynamicsBench({ back }) {
                 // the trace to give the plot a floor, then the trace itself
                 // struck twice, once wide and dim for the glow and once tight
                 // and bright, the way a scope line reads.
-                const curve = transferCurve(s, CURVE_N);
+                const curve = transferCurve(s, CURVE_N, LANE_MIN);
                 const tracePath = () => {
                     g2.beginPath();
                     curve.forEach((p, i) => { const x = xIn(p.inDb); const y = yOfG(p.outDb); if (i === 0) g2.moveTo(x, y); else g2.lineTo(x, y); });
@@ -1275,7 +1277,7 @@ export default function DynamicsBench({ back }) {
                 value={match ? 'on' : 'off'}
                 onChange={(id) => { setMatch(id === 'on'); touch('makeup'); }}
             />
-            <span className={styles.chipNote}>{match && trimDb ? `${fmtDb(trimDb)} trim` : 'loudest moment no louder than before'}</span>
+            <span className={styles.chipNote}>{match && trimDb ? `${fmtDb(trimDb)} trim` : down ? 'loudest moment no louder than before' : 'loudest moment as loud as before'}</span>
         </div>
     ) : null;
 
