@@ -325,7 +325,8 @@
         font-weight: 500;
     }
     .mts-bar nav.nav a.go {
-        padding: 0 12px;
+        /* 11px, not 12: at 390 wide the name was 2px short and cut to dots. */
+        padding: 0 11px;
     }
     .mts-bar[data-reader='visitor'] .mts-bar-menu {
         width: 44px;
