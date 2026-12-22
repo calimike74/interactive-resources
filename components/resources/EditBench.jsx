@@ -961,7 +961,7 @@ export default function EditBench({ back }) {
                     onChange={(id) => chooseSnap(id === 'zero')}
                 />
                 <div className={styles.meaning}>{cutMeaning}</div>
-                <Why>Where region A ends. The small drawing is the last two milliseconds of A against the first two of B, and the coral bar between them is the jump a hard cut makes there. <b>Zero crossing</b> moves the cut to where the wave comes up through the centre line, on both sides, so there is nothing to jump.</Why>
+                <Why>Where region A ends. The small drawing is the last two milliseconds of A against the first two of B, and the coral bar between them is the jump a hard cut makes there. <b>Zero crossing</b> moves the cut to where the wave comes up through the centre line, on both sides, so the jump shrinks, often to nothing.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secFade}`} data-teach={teach || undefined}>
