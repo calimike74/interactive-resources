@@ -140,3 +140,10 @@ test('the send words claim no more than the panel: reverb does not clear masking
     assert.doesNotMatch(text, /stop competing/);
     assert.match(text, /does not clear masking/);
 });
+
+test('drums panned to one side are off centre, like the vocal and the bass', () => {
+    const r = referenceState(song);
+    assert.equal(band(setPan(r, 'drums', -1)).band, 2);
+    assert.ok(faults(setPan(r, 'drums', 0.6)).some((f) => f.kind === 'offCentre' && f.stem === 'drums'));
+    assert.equal(band(setPan(r, 'drums', 0.3)).band, 3);
+});
