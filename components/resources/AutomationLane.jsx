@@ -439,7 +439,8 @@ export default function AutomationLane({ back }) {
                 if (!b) { g2.lineTo(xOf(BEATS), yOf(a.v)); break; }
                 if (shape === 'step') { g2.lineTo(xOf(b.t), yOf(a.v)); g2.lineTo(xOf(b.t), yOf(b.v)); continue; }
                 if (shape === 'line' || b.t - a.t < 1e-9) { g2.lineTo(xOf(b.t), yOf(b.v)); continue; }
-                for (let k = 1; k <= 16; k += 1) { const t = a.t + ((b.t - a.t) * k) / 16; g2.lineTo(xOf(t), yOf(valueAt(pts, shape, t))); }
+                // ends on b itself: valueAt(b.t) is already past a jump at b
+                for (let k = 1; k <= 16; k += 1) { const t = a.t + ((b.t - a.t) * k) / 16; g2.lineTo(xOf(t), yOf(k < 16 ? valueAt(pts, shape, t) : b.v)); }
             }
         }
 
