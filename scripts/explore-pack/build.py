@@ -27,9 +27,14 @@ def cut(a, b, start=0, inc=True):
 STYLE = cut("<style>", "</style>")
 BALLCSS = cut("<style>\n  /* The ball", "</style>")
 LOCK = re.search(r'<svg class="lk".*?</svg>', T)[0]
-NAV = cut('<nav class="nav"', "</script>").replace(' aria-current="page"', "")
-NAV = re.sub(r'href="/(?=[^/])', f'href="{MAIN}/', NAV).replace('class="brand" href="/"', f'class="brand" href="{MAIN}/"')
-NAV = NAV.replace('href="https://resources.musictechstudio.co.uk/">Explore', 'href="/" aria-current="page">Explore')
+# The top bar (22 Dec 2026, Mike: "We need to have a universal way of looking at this") is the one bar every Music Tech Studio
+# site shares, not the lesson page's own: lib/mts-bar.json holds its HTML, public/mts-bar.css its look, public/mts-bar.js what it
+# does. All three are copies of the kit (Professional (AI)/mts-shared-step3, mts-shared at go-live), never edited here;
+# tests/mts-bar.test.mjs checks them and checks that every page carries the bar whole. BARCSS is the little this site adds for
+# the ball: it lies over the bar (z 100), the bar's name gives way to the ball's, as the old bar's did, and the ball's name is
+# in the bar's ink while the bar is still on screen.
+NAV = json.loads((ROOT / "lib/mts-bar.json").read_text())["html"].replace("{{HERE}}", "explore") + '\n<script src="/mts-bar.js"></script>'
+BARCSS = '<link rel="stylesheet" href="/mts-bar.css">\n<style>.mts-ball { z-index: 101 } .mts-bar nav.nav .brand.mts-ball-held { color: transparent } .mts-ball:not(.is-rest) .mts-ball-btn .word { color: #1d1f21 }</style>'
 FOOT = re.sub(r'href="/', f'href="{MAIN}/', cut("<footer>", "</footer>")).replace('href="https://resources.musictechstudio.co.uk/"', 'href="/"')
 FOOT = re.sub(r"</nav>.*?</div>", "</nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div>", FOOT, flags=re.S)
 assert FOOT.count('</nav>') == 1
@@ -111,9 +116,10 @@ def head(at, title, desc): return f'''<!doctype html>
 <title>{title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 {STYLE}
 {BALLCSS}
+{BARCSS}
 {ASK}
 <link rel="icon" href="https://musictechstudio.co.uk/icon.svg" type="image/svg+xml" sizes="any">
 </head>

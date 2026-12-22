@@ -1,0 +1,534 @@
+/* mts-bar.css: the one top bar on every Music Tech Studio site (Mike, 22 Dec 2026).
+   A port of the member site's bar (grades-dashboard app/member/(loop)/MemberNav.module.css),
+   rule for rule, so the bar holds still when a reader moves between sites: white, ink, one pen
+   blue for where you are, Public Sans, 60px high (56px on a phone), never a second row. Where the
+   words run out of room they fold into Menu. Source: mts-shared mts-bar.src.css; never edit a
+   copy. A site that uses it must not style nav.nav itself, and must load Public Sans at 400,
+   500, 600 and 700. */
+.mts-bar {
+    --mtsb-wall: #fff;
+    --mtsb-ink: #1d1f21;
+    --mtsb-ink-soft: #4b5157;
+    --mtsb-ink-faint: #6a7076;
+    --mtsb-line: #d9dcdf;
+    --mtsb-line-soft: #e3e6e8;
+    --mtsb-pen: #2050d0;
+    --mtsb-pen-soft: #e8eefc;
+    --mtsb-pen-deep: #1a43b0;
+    --mtsb-easing: cubic-bezier(0.19, 1, 0.22, 1);
+    --mtsb-h: 60px;
+    --mtsb-font: var(--mts-body, 'Public Sans'), 'Public Sans', system-ui, -apple-system, sans-serif;
+
+    font-family: var(--mtsb-font);
+    color: var(--mtsb-ink);
+    background: var(--mtsb-wall);
+    position: relative;
+    z-index: 100;
+    isolation: isolate;
+    text-align: left;
+}
+.mts-bar,
+.mts-bar * {
+    box-sizing: border-box;
+    letter-spacing: normal;
+    text-transform: none;
+    font-style: normal;
+}
+.mts-bar [hidden] {
+    display: none !important;
+}
+
+/* ===== the bar ===== */
+.mts-bar nav.nav {
+    position: relative;
+    z-index: 80;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 28px;
+    height: var(--mtsb-h);
+    margin: 0;
+    padding: 0 max(32px, env(safe-area-inset-right, 0px)) 0 max(32px, env(safe-area-inset-left, 0px));
+    background: var(--mtsb-wall);
+    border: 0;
+    border-bottom: 1px solid var(--mtsb-line);
+    font: 400 15px/1.4 var(--mtsb-font);
+    -webkit-font-smoothing: antialiased;
+    white-space: nowrap;
+}
+.mts-bar nav.nav::after {
+    content: none;
+}
+.mts-bar nav.nav a {
+    color: inherit;
+    text-decoration: none;
+    order: 0;
+    margin: 0;
+}
+.mts-bar nav.nav a:focus-visible,
+.mts-bar .mts-bar-tool:focus-visible {
+    outline: 2px solid var(--mtsb-pen);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+.mts-bar nav.nav .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: auto;
+    padding: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--mtsb-ink);
+}
+.mts-bar-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex: none;
+}
+.mts-bar nav.nav a.l {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 40px;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--mtsb-ink-soft);
+}
+/* Each word keeps the width of its marked (bold) self, so marking another place never nudges
+   its neighbours. */
+.mts-bar nav.nav a.l::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+    pointer-events: none;
+}
+.mts-bar nav.nav a.l:hover {
+    color: var(--mtsb-ink);
+}
+/* Where you are: ink, with the pen's underline. The page says which word in data-here, so the
+   mark is right from the first paint; the script adds aria-current. */
+.mts-bar nav.nav a[aria-current],
+.mts-bar[data-here='topics'] nav.nav a[data-area='topics'],
+.mts-bar[data-here='lessons'] nav.nav a[data-area='lessons'],
+.mts-bar[data-here='explore'] nav.nav a[data-area='explore'],
+.mts-bar[data-here='revise'] nav.nav a[data-area='revise'],
+.mts-bar[data-here='figures'] nav.nav a[data-area='figures'],
+.mts-bar[data-here='teachers'] nav.nav a[data-area='teachers'] {
+    color: var(--mtsb-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--mtsb-pen);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+}
+
+.mts-bar-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+}
+.mts-bar nav.nav a.l.mts-bar-right {
+    color: var(--mtsb-ink);
+    font-weight: 500;
+    padding: 0 6px;
+}
+.mts-bar nav.nav a.in {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 15px;
+    border: 1px solid var(--mtsb-line);
+    border-radius: 6px;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--mtsb-ink);
+}
+.mts-bar nav.nav a.in:hover {
+    border-color: var(--mtsb-ink-faint);
+}
+.mts-bar nav.nav a.go {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--mtsb-ink);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 1;
+}
+.mts-bar nav.nav a.go:hover {
+    background: #000;
+}
+
+/* Search and Menu: quiet outlined buttons. */
+.mts-bar .mts-bar-tool {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 13px;
+    border: 1px solid var(--mtsb-line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--mtsb-ink);
+    font: 600 15px/1.2 var(--mtsb-font);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s var(--mtsb-easing), background 0.15s var(--mtsb-easing);
+}
+.mts-bar .mts-bar-tool:hover {
+    border-color: var(--mtsb-ink-faint);
+}
+.mts-bar .mts-bar-menu[aria-expanded='true'] {
+    background: var(--mtsb-ink);
+    border-color: var(--mtsb-ink);
+    color: #fff;
+}
+.mts-bar .mts-bar-ico {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+.mts-bar .mts-bar-ico-find {
+    width: 15px;
+    height: 15px;
+}
+.mts-bar .mts-bar-ico-close,
+.mts-bar .mts-bar-menu[aria-expanded='true'] .mts-bar-ico-open {
+    display: none;
+}
+.mts-bar .mts-bar-menu[aria-expanded='true'] .mts-bar-ico-close {
+    display: inline;
+}
+.mts-bar .mts-bar-key {
+    font-family: var(--mtsb-font);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: normal;
+    color: var(--mtsb-ink-faint);
+    background: transparent;
+    border: 1px solid var(--mtsb-line);
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+
+/* What the bar folds into Menu, in the panel; hidden while the bar shows it. */
+.mts-bar .mts-bar-fold {
+    display: none;
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    border-top: 1px solid var(--mtsb-line-soft);
+}
+.mts-bar .mts-bar-fold li {
+    margin: 0;
+    padding: 0;
+}
+.mts-bar .mts-bar-fold-item {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--mtsb-line-soft);
+    color: var(--mtsb-ink);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+}
+.mts-bar .mts-bar-fold-item[aria-current] {
+    color: var(--mtsb-pen-deep);
+    font-weight: 700;
+}
+.mts-bar .mts-bar-fold-item:hover {
+    background: var(--mtsb-pen-soft);
+}
+.mts-bar .mts-bar-fold-item:focus-visible {
+    outline: 2px solid var(--mtsb-pen);
+    outline-offset: -2px;
+}
+
+/* ----- widths: the member bar's own ----- */
+@media (max-width: 1279px) {
+    .mts-bar nav.nav,
+    .mts-bar .mts-bar-links {
+        gap: 20px;
+    }
+    .mts-bar .mts-bar-search {
+        padding: 0;
+        width: 40px;
+    }
+    .mts-bar .mts-bar-search > :not(svg) {
+        display: none;
+    }
+}
+@media (max-width: 1099px) {
+    .mts-bar .mts-bar-links {
+        display: none;
+    }
+    .mts-bar .mts-bar-fold-links {
+        display: block;
+    }
+}
+/* A phone: one row of 56px. The name, then (signed in) Search and Menu, or (signed out) Sign in,
+   Start here and Menu. Your studio moves into Menu. Every control is 44px. */
+@media (max-width: 759px) {
+    .mts-bar {
+        --mtsb-h: 56px;
+    }
+    .mts-bar nav.nav {
+        gap: 8px;
+        padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+    }
+    .mts-bar nav.nav .brand {
+        font-size: 16px;
+    }
+    .mts-bar .mts-bar-tools {
+        gap: 8px;
+    }
+    .mts-bar .mts-bar-tool,
+    .mts-bar nav.nav a.in,
+    .mts-bar nav.nav a.go {
+        min-height: 44px;
+    }
+    .mts-bar .mts-bar-tool {
+        min-width: 44px;
+    }
+    .mts-bar .mts-bar-search {
+        padding: 0;
+        width: 44px;
+    }
+    .mts-bar .mts-bar-menu {
+        padding: 0 12px;
+    }
+    .mts-bar nav.nav a.in {
+        padding: 0 4px;
+        border-color: transparent;
+        font-weight: 500;
+    }
+    .mts-bar nav.nav a.go {
+        padding: 0 12px;
+    }
+    .mts-bar[data-reader='visitor'] .mts-bar-menu {
+        width: 44px;
+        padding: 0;
+    }
+    .mts-bar[data-reader='visitor'] .mts-bar-menu .mts-bar-tool-label {
+        display: none;
+    }
+    .mts-bar:not([data-reader='visitor']) nav.nav .mts-bar-right {
+        display: none;
+    }
+    .mts-bar:not([data-reader='visitor']) .mts-bar-fold-right {
+        display: block;
+    }
+}
+/* The narrowest phones: Sign in goes into Menu with the rest. */
+@media (max-width: 380px) {
+    .mts-bar[data-reader='visitor'] nav.nav a.in {
+        display: none;
+    }
+    .mts-bar[data-reader='visitor'] .mts-bar-fold-right {
+        display: block;
+    }
+}
+
+/* ===== the scrim behind the panel ===== */
+.mts-bar .mts-bar-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: rgba(29, 31, 33, 0.28);
+    z-index: 78;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    cursor: default;
+}
+
+/* ===== the menu panel ===== */
+.mts-bar .mts-bar-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 79;
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--mtsb-wall);
+    border-bottom: 1px solid var(--mtsb-line);
+    box-shadow: 0 20px 40px -28px rgba(29, 31, 33, 0.45);
+    font: 400 15px/1.4 var(--mtsb-font);
+    white-space: normal;
+}
+.mts-bar .mts-bar-panel:focus {
+    outline: none;
+}
+.mts-bar .mts-bar-panel-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 32px) 36px;
+}
+.mts-bar .mts-bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--mtsb-line-soft);
+    margin-bottom: 24px;
+}
+.mts-bar .mts-bar-find {
+    flex: 1 1 360px;
+    max-width: 560px;
+}
+.mts-bar .mts-bar-find-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    border: 1px solid var(--mtsb-line);
+    border-radius: 6px;
+    background: var(--mtsb-wall);
+    color: var(--mtsb-ink-soft);
+    font: 400 15px/1.3 var(--mtsb-font);
+    text-align: left;
+    text-decoration: none;
+    padding: 0 12px 0 16px;
+    cursor: pointer;
+    transition: border-color 0.15s var(--mtsb-easing);
+}
+.mts-bar .mts-bar-find-button:hover {
+    border-color: var(--mtsb-pen);
+    color: var(--mtsb-ink);
+}
+.mts-bar .mts-bar-find-button > span {
+    flex: 1;
+}
+.mts-bar .mts-bar-find-button:focus-visible,
+.mts-bar .mts-bar-item:focus-visible,
+.mts-bar .mts-bar-scrim:focus-visible {
+    outline: 2px solid var(--mtsb-pen);
+    outline-offset: 2px;
+}
+.mts-bar .mts-bar-group {
+    font-family: var(--mtsb-font);
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.4;
+    margin: 0 0 14px;
+    color: var(--mtsb-ink);
+    border-bottom: 1px solid var(--mtsb-ink);
+    padding: 0 0 8px;
+}
+.mts-bar .mts-bar-topics {
+    margin: 0 0 28px;
+    padding: 0;
+}
+.mts-bar .mts-bar-sides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 28px;
+}
+.mts-bar .mts-bar-subhead {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--mtsb-ink-faint);
+    margin: 0 0 6px;
+    padding: 0;
+}
+.mts-bar .mts-bar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.mts-bar .mts-bar-list li {
+    margin: 0;
+    padding: 0;
+}
+.mts-bar .mts-bar-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px;
+    margin: 0 -8px;
+    color: var(--mtsb-ink);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.4;
+    border-radius: 4px;
+    transition: background 0.12s var(--mtsb-easing), color 0.12s var(--mtsb-easing);
+}
+.mts-bar a.mts-bar-item:hover {
+    background: var(--mtsb-pen-soft);
+    color: var(--mtsb-pen-deep);
+}
+.mts-bar .mts-bar-item-pending {
+    color: var(--mtsb-ink-faint);
+}
+.mts-bar .mts-bar-item-name {
+    min-width: 0;
+}
+.mts-bar .mts-bar-spec {
+    flex: none;
+    font-size: 13px;
+    color: var(--mtsb-ink-faint);
+    white-space: nowrap;
+}
+.mts-bar .mts-bar-more {
+    margin: 0;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--mtsb-line-soft);
+    max-width: 360px;
+}
+@media (max-width: 759px) {
+    .mts-bar .mts-bar-item {
+        align-items: center;
+        min-height: 44px;
+    }
+    .mts-bar .mts-bar-find {
+        flex: 0 0 auto;
+        max-width: none;
+        width: 100%;
+    }
+}
+@media (max-width: 460px) {
+    .mts-bar .mts-bar-find-button .mts-bar-key {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mts-bar .mts-bar-tool,
+    .mts-bar .mts-bar-item,
+    .mts-bar .mts-bar-find-button {
+        transition: none;
+    }
+}

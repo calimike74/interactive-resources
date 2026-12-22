@@ -57,3 +57,9 @@
 /* this site: the ball sits outside .page, so it carries the tokens; fonts are next/font variables */
 .mts-ball { --paper: #FFFBF5; --ink: #2D2D2D; --ink-70: rgba(45, 45, 45, .72); --explore-ink: #005356 }
 .mts-ball-menu a { font-family: var(--font-public), system-ui, sans-serif }
+/* the one bar (22 Dec 2026, public/mts-bar.css, a copy that is never edited): it takes this site's Public Sans,
+   the ball lies over it (the bar is z 100), and its name gives way to the ball's as the old bar's did */
+.mts-bar { --mts-body: var(--font-public) }
+.mts-ball { z-index: 101 }
+.mts-bar nav.nav .brand.mts-ball-held { color: transparent }
+.mts-ball:not(.is-rest) .mts-ball-btn .word { color: #1d1f21 }   /* the bar's ink while the bar is still there */

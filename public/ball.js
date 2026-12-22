@@ -131,6 +131,9 @@
   const soon = () => { if (!frame) frame = requestAnimationFrame(update); };
   addEventListener('scroll', soon, { passive: true });
   addEventListener('resize', () => { fit(); soon(); });
+  // It measures again whenever the page changes height (22 Dec 2026, as the member site's copy has since
+  // 16 Dec): closing the cookie notice moves the top bar up, and the name was left behind on the page.
+  new ResizeObserver(() => { fit(); soon(); }).observe(document.body);
 
   // first paint: opened part-way down, it starts folded without playing the fold
   root.classList.add('mts-ball-still');

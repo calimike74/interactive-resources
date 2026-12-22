@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 // One set of top-bar words and links on every Music Tech Studio site (step 4, Mike's yes 12 Dec 2026).
 // The words live once, in Professional (AI)/mts-shared/bar-links.json, and the ball once, in
 // mts-shared/mts-ball.js (built from mts-ball.src.js with the links embedded). This site keeps copies:
-// lib/bar-links.json (StudioHomeBar's words) and public/mts-ball.js (the ball on the benches).
+// lib/bar-links.json (the words the ball and the Explore pages' footers are checked against) and public/mts-ball.js
+// (the ball on the benches).
 // These tests fail when a copy drifts. Copies of a file drift: the three ball.js copies already have.
 // To update: edit mts-shared, run `node build-ball.mjs --copy <this repo>/public/mts-ball.js` there,
 // and copy bar-links.json to lib/ and mts-ball.behaviour.test.mjs (what the ball decides) to tests/.
@@ -68,14 +69,9 @@ test('no dead member links anywhere this site draws a way home', () => {
     }
 });
 
-test('the hub bar takes its words from the JSON, not typed by hand', () => {
-    const bar = readFileSync(join(repo, 'components/StudioHomeBar.jsx'), 'utf8');
-    assert.ok(bar.includes("from '@/lib/bar-links.json'"));
-    assert.ok(!/musictechstudio\.co\.uk/.test(bar.replace(/^\s*\/\/.*$/gm, '')), 'a hand-typed address in StudioHomeBar');
-});
-
-// The Explore pages are static files (scripts/explore-pack/build.py), so their bar and footer are in their own HTML.
-test('every Explore page has the same bar and footer words and links as lib/bar-links.json', () => {
+// The top bar itself (the hub bar and the Explore pages' bar) is the shared kit bar since 22 Dec 2026: tests/mts-bar.test.mjs.
+// The Explore pages are static files (scripts/explore-pack/build.py), so their footer is in their own HTML.
+test('every Explore page has the same footer words and links as lib/bar-links.json', () => {
     const dir = join(repo, 'public/explore');
     const slugs = readdirSync(dir).filter((d) => existsSync(join(dir, d, 'index.html')));
     assert.ok(slugs.length > 20);
@@ -83,9 +79,6 @@ test('every Explore page has the same bar and footer words and links as lib/bar-
     const read = (html) => [...html.matchAll(/<a [^>]*?href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2], m[1]]);
     for (const slug of slugs) {
         const html = readFileSync(join(dir, slug, 'index.html'), 'utf8');
-        const nav = html.match(/<nav class="nav" aria-label="Main">[\s\S]*?<\/nav>/)[0];
-        assert.deepEqual(read(nav).slice(1, 1 + want.length), want, slug + ' bar');
-        assert.equal(nav.match(/data-in="([^"]*)"/)[1], links.links.find((l) => l.key === 'revise').signedInHref, slug);
         assert.deepEqual(read(html.match(/<nav class="foot-nav"[\s\S]*?<\/nav>/)[0]).slice(0, want.length), want, slug + ' footer');
     }
 });
