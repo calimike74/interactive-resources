@@ -1223,7 +1223,7 @@ export default function ADCExplorer({ back }) {
                 if (plot && (d === 'core' || (d === 'extension' && narrow) || (d === 'alevel' && !narrow))) {
                     let msg = null; let c = col.coral;
                     if (rdd.key === 'alias') msg = `filter off: the ${rdd.band.name} fold down as false tones`;
-                    else if (rdd.key === 'swallowed') { msg = `${s.bits} bit: most of it rounds to silence`; c = col.pink; }
+                    else if (rdd.key === 'swallowed') { msg = `${s.bits} bit: the quiet parts round to silence`; c = col.pink; }
                     else if (rdd.key === 'grit') { msg = 'few levels: you hear the rounding as grit'; c = col.pink; }
                     else if (rdd.key === 'hiss') { msg = 'fewer levels: a hiss under the quiet parts'; c = col.pink; }
                     else if (rdd.key === 'dull') { msg = rdd.nyquist >= 8 ? `nothing above ${fmtKhz(rdd.nyquist)} is kept` : `nothing above ${fmtKhz(rdd.nyquist)}: the top end has gone`; c = col.blue; }
@@ -1522,7 +1522,7 @@ export default function ADCExplorer({ back }) {
     const sourceOptions = SOURCE_IDS.map((id) => ({ id, label: SOURCES[id].label, title: `A real recording: ${SOURCES[id].said}, its ${SOURCES[id].band.name} at ${SOURCES[id].band.lo} to ${SOURCES[id].band.hi} kHz` }));
     const onOff = [{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }];
     const hearWord = {
-        clean: 'clean', dull: 'duller', hiss: 'hiss', grit: 'grit', swallowed: 'mostly silence', alias: 'false tones',
+        clean: 'clean', dull: 'duller', hiss: 'hiss', grit: 'grit', swallowed: 'crunch and gaps', alias: 'false tones',
     }[rd.key];
     const aLevel = depth !== 'core';
 
