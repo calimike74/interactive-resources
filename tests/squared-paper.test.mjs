@@ -182,7 +182,7 @@ test('every octave question asks for one octave, and never for two', () => {
         assert.equal(q.timeBase, 1);
         assert.deepEqual(q.marks.map((m) => m.id), ['shape', 'period']);
         assert.equal(q.accept, 'A DC offset or a different height is fine here.');
-        assert.match(q.report, /octave lower means the period doubles/i);
+        assert.match(q.report, /higher/.test(q.stem) ? /octave higher means the period halves/i : /octave lower means the period doubles/i);
     }
 });
 
