@@ -147,3 +147,10 @@ test('drums panned to one side are off centre, like the vocal and the bass', () 
     assert.ok(faults(setPan(r, 'drums', 0.6)).some((f) => f.kind === 'offCentre' && f.stem === 'drums'));
     assert.equal(band(setPan(r, 'drums', 0.3)).band, 3);
 });
+
+test('a pan only claims to have cleared masking that the panel would otherwise show', () => {
+    const r = referenceState(song);
+    const say = (st, stem) => judge({ state: st, last: `pan:${stem}` }).map((s) => s.text).join(' ');
+    for (let p = -1; p <= 1; p += 0.05) assert.doesNotMatch(say(setPan(r, 'bvox', p), 'bvox'), /cleared|no longer a fight/, `bvox ${p}`);
+    assert.match(say(setPan(applyPreset(DEFAULT_STATE, 'synth'), 'synth', 0.6), 'synth'), /cleared the masking/);
+});
