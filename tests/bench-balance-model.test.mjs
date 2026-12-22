@@ -132,3 +132,11 @@ test('in mono every part is at the centre: a pan relieves no masking', () => {
     assert.ok(maskingExtra(panned) <= TOL.maskExtra, 'cleared in stereo');
     near(maskingExtra({ ...panned, mono: true }), maskingExtra(applyPreset(DEFAULT_STATE, 'synth')), 1e-9, 'the fight returns in mono');
 });
+
+test('the send words claim no more than the panel: reverb does not clear masking', () => {
+    const st = setSend(applyPreset(DEFAULT_STATE, 'synth'), 'synth', 0.6);
+    assert.ok(maskingExtra(st) > TOL.maskExtra);
+    const text = judge({ state: st, last: 'send:synth' })[1].text;
+    assert.doesNotMatch(text, /stop competing/);
+    assert.match(text, /does not clear masking/);
+});
