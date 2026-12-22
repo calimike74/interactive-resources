@@ -78,6 +78,9 @@ const ORIENTS = {
     },
 };
 
+// The Judge tasks ask about a control room, so their line does not call it a live one.
+const JUDGE_ORIENT = 'The room from above: watch the sound reach the mic, the walls and next door. Click any part to check it.';
+
 // Set from scripts/measure-acoustics.mjs, not from the files' own RMS
 // (BENCH-STANDARD, 29 Aug 2026: a bench balance is measured).
 const SOURCE_TRIM = { snare: 0.72, vocal: 1 };
@@ -839,21 +842,21 @@ export default function AcousticsBench({ back }) {
                                 <span className={styles.slideName}>Room</span>
                             </div>
                         </div>
-                        <Why>RT60 is the time for the reflected sound to fall 60 dB after the source stops. Room is the balance against the direct sound, which in a real session is set by moving the microphone.</Why>
+                        <Why>Reverb time (RT60) is the time for the reflected sound to fall 60 dB after the source stops. Room is the balance against the direct sound, which in a real session is set by moving the microphone.</Why>
                     </div>
                     <div className={`${styles.sec} ${styles.secAcWalls}`} data-teach={teach || undefined}>
                         <div className={styles.secHead}>
                             <span className={styles.eyebrow}>Walls</span>
                             <span className={styles.value}>{ABSORB[state.absorb].label}</span>
                         </div>
-                        <Chips label="Walls" options={ABSORB_IDS.map((id) => ({ id, label: ABSORB[id].label, title: ABSORB[id].mech }))} value={state.absorb} onChange={edit(setAbsorb, 'absorb')} />
+                        <Chips label="Walls" options={ABSORB_IDS.map((id) => ({ id, label: ABSORB[id].label, title: `${ABSORB[id].mech} It changes the tail, not the single reflection.` }))} value={state.absorb} onChange={edit(setAbsorb, 'absorb')} />
                         <Chips
                             label="Soundproofing"
                             options={[{ id: 'off', label: 'No proofing' }, { id: 'on', label: 'Soundproofing' }]}
                             value={state.proof ? 'on' : 'off'}
                             onChange={(v) => { setState((s) => setProof(s, v === 'on')); touch('proof'); }}
                         />
-                        <Why>Absorption removes energy and shortens the tail; thin panels reach the mid and high only, and bass traps reach the low end. Soundproofing stops sound leaving the room, so it changes nothing you can hear in here.</Why>
+                        <Why>Absorption removes energy and shortens the tail; thin panels reach the mid and high only, and bass traps reach the low end. Soundproofing stops sound leaving the room, so it changes nothing you can hear in here. On this bench Walls changes the tail only: the single reflection keeps the level on its own Level dial.</Why>
                     </div>
                 </>
             ) : null}
@@ -942,7 +945,7 @@ export default function AcousticsBench({ back }) {
             />
             <div className={styles.stageNote}>
                 <b>{settingLine}<span ref={readRef} style={{ '--read': '14ch' }} /></b>
-                <span>{ORIENTS[station][depth] || ORIENTS[station].core}</span>
+                <span>{station === 'room' && depth === 'alevel' && state.task === 'judge' ? JUDGE_ORIENT : ORIENTS[station][depth] || ORIENTS[station].core}</span>
             </div>
             <div className={`${styles.stageLegend} ${styles.legendTop}`} aria-hidden="true">
                 {depth === 'core' && station === 'loudness' ? (
