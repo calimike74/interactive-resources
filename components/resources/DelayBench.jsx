@@ -779,8 +779,8 @@ export default function DelayBench({ back }) {
                     <h2>What to listen for</h2>
                     <p>The stage is showing you the feedback loop itself. Each repeat is the one before it, scaled by the Feedback amount and pushed along by the Delay time. Once you can see that, you will not confuse feedback with volume or distortion.</p>
                     <h3>Three common delay mistakes</h3>
-                    <p>Watch out for three habits when judging a vocal delay. First, high feedback gives too many repeats that blur into the next line; feedback controls repeat count, not distortion. Second, always check whether the delay time is synced to the tempo by working out the note value from the BPM. Third, slightly different delay times on the left and right sides are there to create stereo width, so making both sides identical would narrow the sound rather than fix it.</p>
-                    <p>Those three mistakes are your three moves on this bench: raise Feedback and count the repeats; switch Sync to 1/8 and watch them land on the beat; set Ping-pong and hear why two different-sided delay times are the point, not a mistake.</p>
+                    <p>Watch out for three habits when judging a vocal delay. First, high feedback gives too many repeats that blur into the next line; feedback controls repeat count, not distortion. Second, always check whether the delay time is synced to the tempo by working out the note value from the BPM. Third, repeats that swing from side to side (ping-pong) are there to create stereo width, so putting them back in mono would narrow the sound rather than fix it.</p>
+                    <p>Those three mistakes are your three moves on this bench: raise Feedback and count the repeats; switch Sync to 1/8 and watch them land on the beat; set Ping-pong and hear why repeats on both sides are the point, not a mistake.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>Practice task</b>, switch the bench to A-level, and judge all six settings from what you hear before you read the three mistakes above. Then fix it.</li>
