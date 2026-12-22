@@ -14,7 +14,7 @@ import {
     TYPES, TYPE_IDS, SOURCES, SOURCE_IDS,
     TIME_MIN, TIME_MAX, PREDELAY_MIN, PREDELAY_MAX, WET_MIN, WET_MAX, DRY_MIN, DRY_MAX,
     DAMPING_MIN, DAMPING_MAX, PAN_MIN, PAN_MAX,
-    BPM, BEATS_PER_BAR, MODEL_RATE, GATE_HOLD, GATE_CLOSE, DB_FLOOR, DB_RT60,
+    BPM, BEATS_PER_BAR, MODEL_RATE, GATE_HOLD, GATE_CLOSE, GATE_SHUT, DB_FLOOR, DB_RT60,
     posToLog, logToPos, sig3, round4, fmtSec, fmtMs, dbOfAmp, dampedTime, envelopeAt,
     impulse, impulseLength, readings, verdict, judgeAll, SECTIONS,
     PRESETS, presetsFor, applyPreset, DEFAULT_STATE,
@@ -508,7 +508,7 @@ export default function ReverbBench({ back }) {
                 g.textAlign = 'center';
                 {
                     // the label sits among the tail's bars now, so it gets a backing
-                    const label = s.type === 'gated' ? `gate shuts ${fmtMs(GATE_HOLD * 1000)}` : `reverb time ${rdText(s)}`;
+                    const label = s.type === 'gated' ? `gate shuts ${fmtMs(GATE_SHUT * 1000)}` : `reverb time ${rdText(s)}`;
                     const lx = (t.gapX1 + cx) / 2;
                     const lw = g.measureText(label).width;
                     g.fillStyle = 'rgba(23, 23, 43, 0.88)';
@@ -1682,12 +1682,12 @@ export default function ReverbBench({ back }) {
                     <p>We work with six reverb types (room, hall, plate, spring, gated and reversed) and the main controls: pre-delay, reverb time (RT60), wet/dry balance and bypass. Those are the dials on this bench. The rest of the machine is this bench&apos;s own: the gate&apos;s 120 ms hold, the spring&apos;s pulse every 55 ms, the reflections&apos; times and the 2 kHz split are numbers chosen to be heard, not fixed rules.</p>
                     <h3>Terms</h3>
                     <dl>
-                        <dt>Reverb time (RT60)</dt><dd>How long the tail takes to fall by 60 decibels. On the stage it is the point where the tail crosses the named floor line, and it is the handle you drag.</dd>
+                        <dt>Reverb time (RT60)</dt><dd>How long the tail takes to fall by 60 decibels from its own starting level. Wet turns the whole tail up or down, so it does not change this time. On the stage the round handle marks it, and you can drag it. With Wet at 100% it sits on the -60 dB line. With less Wet the tail starts lower, so the handle drops under that line.</dd>
                         <dt>Pre-delay</dt><dd>The gap between the dry sound and the first thing the space sends back. A longer gap keeps the voice in front while the space stays where it is.</dd>
                         <dt>Early reflections</dt><dd>The first few distinct returns, before the tail becomes too dense to count. On this bench a room&apos;s arrive inside 35 ms and a hall&apos;s spread out to 80 ms: the bench&apos;s own numbers, chosen so you can hear the difference.</dd>
-                        <dt>Wet and dry</dt><dd>The balance of the reverb against the original. On this bench Wet feeds the send and Dry is the channel fader, so taking Dry to zero leaves the reverb alone. Hold the dry button and the reverb is bypassed: the spec&apos;s bypass setting, heard.</dd>
+                        <dt>Wet and dry</dt><dd>The balance of the reverb against the original. On this bench Wet sets how much reverb you hear and Dry sets how much of the original, each on its own, so taking Dry to zero leaves the reverb alone. Hold the dry button and the reverb is bypassed: the spec&apos;s bypass setting, heard.</dd>
                         <dt>Damping</dt><dd>How much faster the top end decays than the rest. On this bench the band above 2 kHz decays first, so the tail darkens as it falls.</dd>
-                        <dt>Send and return</dt><dd>The reverb lives on its own channel and several parts can feed it. On an insert it lives inside one channel, so it pans, fades and gates with that channel.</dd>
+                        <dt>Send and return</dt><dd>The reverb lives on its own channel and several parts can feed it. On an insert it lives inside one channel, before the fader, so it pans and gates with that channel. On a desk the channel fader turns an insert reverb down too; the Dry dial on this bench does not.</dd>
                         <dt>Gated reverb</dt><dd>A gate across the reverb return, held open and then shut. The length comes from the gate, not the decay, which is why the Reverb time dial changes the density here and not the length.</dd>
                     </dl>
                     <h3>In your DAW</h3>
@@ -1758,7 +1758,7 @@ export default function ReverbBench({ back }) {
                     <a className={styles.conn} href={topicHref('acoustics')}>
                         <i>2.1 Acoustics</i>
                         <b>RT60 and the tail</b>
-                        <span>The floor line on this stage is the -60 dB the acoustics topic defines. The same number, measured in a room rather than set on a dial.</span>
+                        <span>The 60 dB fall on this stage is the one the acoustics topic defines. The same number, measured in a room rather than set on a dial.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('delay')}>
                         <i>1.12 Delay</i>
@@ -1921,7 +1921,7 @@ export default function ReverbBench({ back }) {
                 <div className={styles.secHead}><span className={styles.eyebrow}>What you should hear</span></div>
                 <div className={styles.stats} aria-live="polite">
                     {state.type === 'gated'
-                        ? <div><b>{fmtMs((GATE_HOLD + GATE_CLOSE) * 1000)}</b><span>gate shuts</span></div>
+                        ? <div><b>{fmtMs(GATE_SHUT * 1000)}</b><span>gate shuts</span></div>
                         : <div><b>{rd.rt60Text}</b><span>to fall 60 dB</span></div>}
                     <div><b>{fmtMs(state.predelay)}</b><span>before the answer</span></div>
                     <div><b>{state.wet} %</b><span>wet in the mix</span></div>
@@ -1985,7 +1985,7 @@ export default function ReverbBench({ back }) {
             </div>
             <div className={styles.moreItem}>
                 <span className={styles.eyebrow}>Dry</span>
-                <Dial label="Dry" value={state.dry} min={DRY_MIN} max={DRY_MAX} size="small" unit="%" onChange={edit(setDry, 'dry')} title="The channel fader. Take it to zero and only the reverb is left." />
+                <Dial label="Dry" value={state.dry} min={DRY_MIN} max={DRY_MAX} size="small" unit="%" onChange={edit(setDry, 'dry')} title="How much of the original sound you hear. Take it to zero and only the reverb is left." />
                 <span className={styles.value}>{state.dry} %</span>
             </div>
         </>

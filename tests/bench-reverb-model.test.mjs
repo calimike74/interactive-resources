@@ -4,6 +4,7 @@ import {
     TYPE_IDS, TYPES, impulse, impulseEnergy, envelopeDbAt, earlyTaps, impulseLength, GATE_HOLD, GATE_CLOSE, TYPE_GAIN,
     PRESETS, ALL_PRESETS, presetsFor, applyPreset, DEFAULT_STATE, judgeAll, judgeSection, verdict, readings, SECTION_IDS,
     setTime, setWet, setStereo, setRouting, setType, setPredelay, setDry, wetPan, dryPan, dampedTime, boxGrade, schemePoints,
+    tailShape,
 } from '../lib/bench/reverb-model.js';
 
 const noDash = (s) => assert.ok(!/—/.test(s) && !/\butilise/i.test(s), `house copy law broken: ${s}`);
@@ -167,4 +168,22 @@ test('a box of the path is faulted only for what it holds, and a met scheme poin
     const d = schemePoints(applyPreset(DEFAULT_STATE, 'dials2019', ALL_PRESETS)).map((p) => p.said).join('; ');
     assert.equal(d, 'Hall; 300 ms, inside 200 to 400 ms; 3.2 s, inside 2.5 to 4 s');
     assert.equal(readings(applyPreset(DEFAULT_STATE, 'reverse')).firstTapMs, 15);
+});
+
+test('the stage handle stays on the drawn tail at every Wet: 60 dB under the tail start, on the floor line at 100', () => {
+    const box = { x0: 0, y0: 0, x1: 720, y1: 720 };
+    for (const wet of [10, 25, 30, 70, 100]) {
+        const t = tailShape(setWet(DEFAULT_STATE, wet), box, null);
+        const near = t.points.reduce((a, p) => (Math.abs(p[0] - t.handle.x) < Math.abs(a[0] - t.handle.x) ? p : a));
+        assert.ok(Math.abs(near[1] - t.handle.y) < 4, `wet ${wet}: line ${near[1]}, handle ${t.handle.y}`);
+    }
+    const full = tailShape(setWet(DEFAULT_STATE, 100), box, null);
+    assert.equal(full.handle.y, full.floorY);
+});
+
+test('a gate is shut at one time everywhere: the graph, the panel and the verdict', () => {
+    const s = applyPreset(DEFAULT_STATE, 'gated');
+    const t = tailShape(s, { x0: 0, y0: 0, x1: 700, y1: 300 }, null);
+    assert.equal(t.crossing, 0.13);
+    assert.match(judgeSection(s, 'time').why, /shuts at 130 ms/);
 });
