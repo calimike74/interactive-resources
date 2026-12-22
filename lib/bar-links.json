@@ -1,10 +1,11 @@
 {
-  "_note": "The one set of words and links for every Music Tech Studio top bar and ball menu (step 4, Mike's yes 12 Dec 2026). Copy this file into each site; never edit a copy. Order is Mike's (8 Nov). Signed out the right side is Sign in + Start here; signed in (member or school pass, cookie mts_signed_in=1 on .musictechstudio.co.uk) it is Your studio alone. Every link opens in the same tab.",
+  "_note": "The one set of words and links for every Music Tech Studio top bar and ball menu (step 4, Mike's yes 12 Dec 2026). Copy this file into each site; never edit a copy. Order is Mike's (17 Dec 2026: Topics, Lessons, Explore, Revise, Figures, For teachers), the member site's own. The key learn is kept for Topics, so nothing that looks it up breaks. A visitor's Revise is the one topic whose Revise is free to them; for someone signed in it is signedInHref. Signed out the right side is Sign in + Start here; signed in (member or school pass, cookie mts_signed_in=1 on .musictechstudio.co.uk) it is Your studio alone. Every link opens in the same tab.",
   "brand": { "label": "Music Tech Studio", "href": "https://musictechstudio.co.uk/" },
   "links": [
-    { "key": "learn", "label": "Learn", "href": "https://member.musictechstudio.co.uk/member/topics" },
+    { "key": "learn", "label": "Topics", "href": "https://member.musictechstudio.co.uk/member/topics" },
     { "key": "lessons", "label": "Lessons", "href": "https://musictechstudio.co.uk/lessons" },
     { "key": "explore", "label": "Explore", "href": "https://resources.musictechstudio.co.uk/" },
+    { "key": "revise", "label": "Revise", "href": "https://member.musictechstudio.co.uk/member/topics/dynamic-processing#revise", "signedInHref": "https://member.musictechstudio.co.uk/member/revise" },
     { "key": "figures", "label": "Figures", "href": "https://musictechstudio.co.uk/figures" },
     { "key": "teachers", "label": "For teachers", "href": "https://musictechstudio.co.uk/for-teachers" }
   ],

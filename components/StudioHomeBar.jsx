@@ -6,7 +6,7 @@ import './explore/ball.css';
 import BAR from '@/lib/bar-links.json';
 
 // The site bar (8 Nov 2026). The front door's menu sends "Explore" here, so the hub
-// pages carry the same menu as musictechstudio.co.uk: brand, the four ways in (Explore
+// pages carry the same menu as musictechstudio.co.uk: brand, the ways in (Explore
 // is this site, marked current), For teachers, Sign in, Start here. It replaces the
 // 7 Nov one-line "← Music Tech Studio" way back.
 //
@@ -19,7 +19,7 @@ import BAR from '@/lib/bar-links.json';
 //
 // One set of words (step 4 of the one path plan, Mike's yes 12 Dec 2026): the words and links come from
 // lib/bar-links.json, a copy of Professional (AI)/mts-shared/bar-links.json; never type them here.
-// "Your studio" is the member home's one name, Learn goes to the member topic list, Start here is the
+// "Your studio" is the member home's one name, Topics goes to the member topic list, Start here is the
 // visitor's button, every link opens in the same tab. tests/mts-ball.test.mjs checks the copy.
 
 // Signed in (Mike, 24 Nov 2026: the Explore bar said Sign in when the rest of the site did not). The member
@@ -55,7 +55,7 @@ export default function StudioHomeBar() {
         <nav aria-label="Main" className="mts-bar nav">
             <a className="brand" href={BAR.brand.href}>{BAR.brand.label}</a>
             {BAR.links.map((l) => (
-                <a key={l.key} className={l.key === 'explore' ? 'l on' : 'l'} href={l.href}
+                <a key={l.key} className={l.key === 'explore' ? 'l on' : 'l'} href={member && l.signedInHref ? l.signedInHref : l.href}
                     aria-current={l.key === 'explore' ? 'page' : undefined}>{l.label}</a>
             ))}
             {member

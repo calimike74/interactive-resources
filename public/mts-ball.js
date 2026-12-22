@@ -1,6 +1,6 @@
 // mts-ball.js: BUILT FILE, do not edit. Source: Professional (AI)/mts-shared/mts-ball.src.js + bar-links.json,
 // built by build-ball.mjs. Every site's copy must match it byte for byte.
-// sha256 a47991c522713734f97b90ffb32638c68692b52c7208a13f260a05b67b8a1ee0
+// sha256 dbcc8d524a6fdc3b4429919992e2fd16ee899417d3f97e148ff6d153b52d3cde
 // The ball: Music Tech Studio's one menu, folded into a round button, for the full-screen work pages
 // (Explore benches, 3D rooms, workshop benches) where a full top bar has no room. Step 4 of the one
 // path plan, Mike's yes 12 Dec 2026: same words and links as every top bar (bar-links.json, embedded
@@ -28,7 +28,8 @@
 // At run time: window.mtsBall.set({ here, topic: { slug, label } | null, hidden, tuck, place }).
 // The topic link shows only to a member who came from their studio (?from=studio, kept per tab).
 // Signed in (cookie mts_signed_in=1, or a studio arrival this tab) the end of the menu is
-// Your studio; signed out it is Sign in and Start here. The cookie only picks the words.
+// Your studio; signed out it is Sign in and Start here. Revise goes to their own Revise page signed in,
+// to the free topic's Revise signed out. The cookie only picks the words and that link.
 //
 // Edit mts-ball.src.js in Professional (AI)/mts-shared, then run `node build-ball.mjs` there, which
 // writes mts-ball.js with the links embedded. Never edit a site's copy: each site checks it.
@@ -36,7 +37,7 @@
     'use strict';
     if (window.mtsBall) return;
 
-    var LINKS = {"brand":{"label":"Music Tech Studio","href":"https://musictechstudio.co.uk/"},"links":[{"key":"learn","label":"Learn","href":"https://member.musictechstudio.co.uk/member/topics"},{"key":"lessons","label":"Lessons","href":"https://musictechstudio.co.uk/lessons"},{"key":"explore","label":"Explore","href":"https://resources.musictechstudio.co.uk/"},{"key":"figures","label":"Figures","href":"https://musictechstudio.co.uk/figures"},{"key":"teachers","label":"For teachers","href":"https://musictechstudio.co.uk/for-teachers"}],"signedOut":[{"key":"signin","label":"Sign in","href":"https://member.musictechstudio.co.uk/"},{"key":"start","label":"Start here","href":"https://musictechstudio.co.uk/#start-route"}],"signedIn":[{"key":"studio","label":"Your studio","href":"https://member.musictechstudio.co.uk/member"}],"signedInCookie":"mts_signed_in"};
+    var LINKS = {"brand":{"label":"Music Tech Studio","href":"https://musictechstudio.co.uk/"},"links":[{"key":"learn","label":"Topics","href":"https://member.musictechstudio.co.uk/member/topics"},{"key":"lessons","label":"Lessons","href":"https://musictechstudio.co.uk/lessons"},{"key":"explore","label":"Explore","href":"https://resources.musictechstudio.co.uk/"},{"key":"revise","label":"Revise","href":"https://member.musictechstudio.co.uk/member/topics/dynamic-processing#revise","signedInHref":"https://member.musictechstudio.co.uk/member/revise"},{"key":"figures","label":"Figures","href":"https://musictechstudio.co.uk/figures"},{"key":"teachers","label":"For teachers","href":"https://musictechstudio.co.uk/for-teachers"}],"signedOut":[{"key":"signin","label":"Sign in","href":"https://member.musictechstudio.co.uk/"},{"key":"start","label":"Start here","href":"https://musictechstudio.co.uk/#start-route"}],"signedIn":[{"key":"studio","label":"Your studio","href":"https://member.musictechstudio.co.uk/member"}],"signedInCookie":"mts_signed_in"};
 
     var script = document.currentScript;
     var ds = (script && script.dataset) || {};
@@ -168,7 +169,9 @@
             rule();
         }
         link(LINKS.brand.label, LINKS.brand.href, 'brand');
-        LINKS.links.forEach(function (l) { link(l.label, l.href, '', l.key === state.here); });
+        LINKS.links.forEach(function (l) {
+            link(l.label, l.signedInHref && signedIn() ? onStudio(l.signedInHref) : l.href, '', l.key === state.here);
+        });
         rule();
         if (signedIn()) {
             LINKS.signedIn.forEach(function (l) { link(l.label, onStudio(l.href), '', l.key === state.here); });

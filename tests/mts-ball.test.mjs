@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,8 +52,9 @@ test('the copies match mts-shared, where the vault is to hand', (t) => {
     );
 });
 
-test('the words Mike chose: Your studio, member Learn, Start here, nothing opens a new tab', () => {
+test('the words Mike chose: Your studio, Topics to the member list, Revise, Start here, nothing opens a new tab', () => {
     assert.equal(links.signedIn[0].label, 'Your studio');
+    assert.deepEqual(links.links.map((l) => l.label), ['Topics', 'Lessons', 'Explore', 'Revise', 'Figures', 'For teachers']);
     assert.equal(links.links.find((l) => l.key === 'learn').href, 'https://member.musictechstudio.co.uk/member/topics');
     assert.equal(links.signedOut.at(-1).label, 'Start here');
     assert.ok(!/target=|_blank/.test(ball), 'the ball must not open a new tab');
@@ -71,4 +72,20 @@ test('the hub bar takes its words from the JSON, not typed by hand', () => {
     const bar = readFileSync(join(repo, 'components/StudioHomeBar.jsx'), 'utf8');
     assert.ok(bar.includes("from '@/lib/bar-links.json'"));
     assert.ok(!/musictechstudio\.co\.uk/.test(bar.replace(/^\s*\/\/.*$/gm, '')), 'a hand-typed address in StudioHomeBar');
+});
+
+// The Explore pages are static files (scripts/explore-pack/build.py), so their bar and footer are in their own HTML.
+test('every Explore page has the same bar and footer words and links as lib/bar-links.json', () => {
+    const dir = join(repo, 'public/explore');
+    const slugs = readdirSync(dir).filter((d) => existsSync(join(dir, d, 'index.html')));
+    assert.ok(slugs.length > 20);
+    const want = links.links.map((l) => [l.label, l.key === 'explore' ? '/' : l.href]);
+    const read = (html) => [...html.matchAll(/<a [^>]*?href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2], m[1]]);
+    for (const slug of slugs) {
+        const html = readFileSync(join(dir, slug, 'index.html'), 'utf8');
+        const nav = html.match(/<nav class="nav" aria-label="Main">[\s\S]*?<\/nav>/)[0];
+        assert.deepEqual(read(nav).slice(1, 1 + want.length), want, slug + ' bar');
+        assert.equal(nav.match(/data-in="([^"]*)"/)[1], links.links.find((l) => l.key === 'revise').signedInHref, slug);
+        assert.deepEqual(read(html.match(/<nav class="foot-nav"[\s\S]*?<\/nav>/)[0]).slice(0, want.length), want, slug + ' footer');
+    }
 });

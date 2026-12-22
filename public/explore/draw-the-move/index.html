@@ -299,15 +299,16 @@
 </section>
 <nav class="nav" aria-label="Main">
   <a class="brand" href="https://musictechstudio.co.uk/">Music Tech Studio</a>
-  <a class="l" href="https://member.musictechstudio.co.uk/member/topics">Learn</a>
+  <a class="l" href="https://member.musictechstudio.co.uk/member/topics">Topics</a>
   <a class="l" href="https://musictechstudio.co.uk/lessons">Lessons</a>
   <a class="l" href="/" aria-current="page">Explore</a>
+  <a class="l" href="https://member.musictechstudio.co.uk/member/topics/dynamic-processing#revise" data-in="https://member.musictechstudio.co.uk/member/revise">Revise</a>
   <a class="l" href="https://musictechstudio.co.uk/figures">Figures</a>
   <a class="l" href="https://musictechstudio.co.uk/for-teachers">For teachers</a>
   <a class="in" href="https://member.musictechstudio.co.uk/">Sign in</a>
   <a class="go" href="https://musictechstudio.co.uk/#start-route">Start here</a>
 </nav>
-<script>if (/(^|;\s*)mts_signed_in=1(;|$)/.test(document.cookie)) { const n = document.querySelector('nav.nav[aria-label="Main"]'), a = n && n.querySelector('a.in'), g = n && n.querySelector('a.go'); if (a) { a.textContent = "Your studio"; a.href = "https://member.musictechstudio.co.uk/member"; } if (g) g.remove(); }</script>
+<script>if (/(^|;\s*)mts_signed_in=1(;|$)/.test(document.cookie)) { const n = document.querySelector('nav.nav[aria-label="Main"]'), a = n && n.querySelector('a.in'), g = n && n.querySelector('a.go'); if (a) { a.textContent = "Your studio"; a.href = "https://member.musictechstudio.co.uk/member"; } if (g) g.remove(); n && n.querySelectorAll('a[data-in]').forEach((l) => { l.href = l.dataset.in; }); }</script>
 
 <main class="wrap">
   <p class="crumb"><a href="/">Explore</a> › <a href="/topic/automation">1.8 Automation</a> › Draw the move</p>
@@ -374,7 +375,7 @@
   </section>
 </main>
 
-<footer><div class="wrap"><nav class="foot-nav" aria-label="Music Tech Studio"><a href="https://member.musictechstudio.co.uk/member/topics">Learn</a><a href="https://musictechstudio.co.uk/lessons">Lessons</a><a href="/">Explore</a><a href="https://musictechstudio.co.uk/figures">Figures</a><a href="https://musictechstudio.co.uk/for-teachers">For teachers</a><a href="https://member.musictechstudio.co.uk/">Sign in</a><a href="https://member.musictechstudio.co.uk/terms">Terms and contact</a><a href="https://member.musictechstudio.co.uk/privacy">Privacy</a><a href="#" id="cookie-prefs">Cookie preferences</a></nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div></footer>
+<footer><div class="wrap"><nav class="foot-nav" aria-label="Music Tech Studio"><a href="https://member.musictechstudio.co.uk/member/topics">Topics</a><a href="https://musictechstudio.co.uk/lessons">Lessons</a><a href="/">Explore</a><a href="https://member.musictechstudio.co.uk/member/topics/dynamic-processing#revise">Revise</a><a href="https://musictechstudio.co.uk/figures">Figures</a><a href="https://musictechstudio.co.uk/for-teachers">For teachers</a><a href="https://member.musictechstudio.co.uk/">Sign in</a><a href="https://member.musictechstudio.co.uk/terms">Terms and contact</a><a href="https://member.musictechstudio.co.uk/privacy">Privacy</a><a href="#" id="cookie-prefs">Cookie preferences</a></nav>Ableton and Live are trademarks of Ableton AG. Music Tech Studio is independent and is not affiliated with, authorised, sponsored or endorsed by Ableton AG.</div></footer>
 
 <script>
 // The ball (see ball.css). Its words are the top bar's own name in the name's own type, laid exactly

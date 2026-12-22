@@ -7,8 +7,8 @@ import { memberTopicFor, useStudioArrival } from '@/lib/studio-return';
 
 // The ball on the full-screen work pages (step 4 of the one path plan, Mike's yes 12 Dec 2026).
 // public/mts-ball.js is a copy of Professional (AI)/mts-shared/mts-ball.js, the one menu every site
-// shares: a round button bottom-left opening Music Tech Studio, Learn, Lessons, Explore, Figures, For
-// teachers, then Sign in and Start here, or Your studio. It replaces the floating ReturnRail and its
+// shares: a round button bottom-left opening Music Tech Studio, Topics, Lessons, Explore, Revise,
+// Figures, For teachers, then Sign in and Start here, or Your studio. It replaces the floating ReturnRail and its
 // dead Today and Map links. Never edit the copy: tests/mts-ball.test.mjs checks it.
 //
 // Where it shows:

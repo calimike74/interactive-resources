@@ -86,3 +86,14 @@ test('signed out: Sign in and Start here; the cookie alone gives Your studio', (
     const inn = runBall({ href: LIVE, cookie: 'mts_signed_in=1' });
     assert.ok(inn.links['Your studio'] && !inn.links['Sign in']);
 });
+
+test('the words are in the order Mike set (17 Dec 2026)', () => {
+    const { links } = runBall({ href: LIVE });
+    assert.deepEqual(Object.keys(links), ['Music Tech Studio', 'Topics', 'Lessons', 'Explore', 'Revise', 'Figures', 'For teachers', 'Sign in', 'Start here']);
+});
+
+test('Revise: the free topic for a visitor, their own page (on their own member host) for someone signed in', () => {
+    assert.equal(runBall({ href: LIVE }).links.Revise, 'https://member.musictechstudio.co.uk/member/topics/dynamic-processing#revise');
+    assert.equal(runBall({ href: LIVE, cookie: 'mts_signed_in=1' }).links.Revise, 'https://member.musictechstudio.co.uk/member/revise');
+    assert.equal(runBall({ href: LIVE + '?from=studio&home=https://grades.musictechstudio.co.uk' }).links.Revise, 'https://grades.musictechstudio.co.uk/member/revise');
+});
