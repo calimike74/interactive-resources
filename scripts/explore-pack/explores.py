@@ -1,4 +1,4 @@
-"""The words for the Explores that have no worksheet (17 Dec 2026). A name in **bold** is a button or label on the Explore's own screen:
+"""The words for the Explores whose page takes its words from here (17 Dec 2026; all of them have a worksheet since 22 Dec 2026, see build.py). A name in **bold** is a button or label on the Explore's own screen:
 check_words.py opens each Explore's saved text and fails if one is not there. "What you'll learn" comes from each bench's own
 learningObjectives in lib/resources, in plainer words. A new Explore needs an entry here, a picture in shots/<slug>.webp, and a build.
 slug: (name, spec, topic id, learn slug, address, minutes or None, members, key words, lede, what you do, what you'll learn)"""

@@ -102,7 +102,34 @@ X = {
   words="Gain, Headroom, Clipping, Noise floor, Peak, RMS", lede="A preamp, a needle and a meter. Leave room for the loud bit, catch a take before it clips, keep the hiss down, and finish with a clean bounce.",
   run=[(20, "Sections 1 and 2: the preamp, headroom"), (15, "Section 3: clipping"), (20, "Sections 4 and 5: hiss, meters"), (15, "Sections 6 to 8: the bounce, an exam question")]),
 }
-ORDER = ["tune-the-take", "eq-bench", "modulation-pedals", "inside-the-monitor", "record-level"]
+
+# 22 Dec 2026 (Mike: "we need to get this up in there"): every Explore in explores.py now has a worksheet too. Its words stay in
+# explores.py; this adds one way to run it. dir = the sheet's folder name where it is not the Explore's. Its picture is shots/<slug>.webp.
+END8, END9 = "Sections 7 and 8: an exam question, your own studio", "Sections 8 and 9: an exam question, your own studio"
+RUN = {
+"inside-the-microphone": [(20, "Sections 1 and 2: the dynamic, the condenser"), (20, "Sections 3 and 4: phantom power, the ribbon"), (20, "Sections 5 to 7: switches, distance, the right microphone"), (15, END9)],
+"the-recording-angle": [(20, "Sections 1 and 2: XY, a spaced pair"), (20, "Sections 3 and 4: ORTF, a mono check"), (20, "Sections 5 to 7: polarity, M/S, the right pair"), (15, END9)],
+"synth-bench": [(15, "Sections 1 and 2: the raw sound, the filter"), (20, "Sections 3 and 4: the shape of a note, movement"), (20, "Sections 5 and 6: a bass into a pad, judge a bass"), (10, END8)],
+"sampling": [(20, "Sections 1 and 2: catch a bar, put it in time"), (20, "Sections 3 and 4: clicks, one clean note"), (20, "Sections 5 and 6: a bass line, two pads"), (10, END8)],
+"sequence-bench": [(15, "Sections 1 and 2: the sequencer, a beat by hand"), (15, "Sections 3 and 4: a bass line, the hi-hats"), (20, "Sections 5 and 6: shape the notes, a groove"), (10, END8)],
+"piano-roll": [(15, "Sections 1 and 2: read the roll, write a bar"), (15, "Sections 3 and 4: shape the hits, quantise"), (20, "Sections 5 and 6: the feel, a bass ready to mix"), (10, END8)],
+"edit-bench": [(15, "Sections 1 and 2: where to cut, close the gap"), (15, "Sections 3 and 4: the crossfade, its length and shape"), (15, "Sections 5 and 6: the tail, a new edit"), (10, END8)],
+"clean-up-the-take": [(15, "Sections 1 and 2: top and tail, cut a knock"), (15, "Sections 3 and 4: a click, a fade"), (20, "Sections 5 and 6: a crossfade, a whole take"), (10, END8)],
+"automation-lane": [(15, "Sections 1 and 2: read the lane, mend the pan"), (15, "Sections 3 and 4: how the value travels, a swell"), (20, "Sections 5 and 6: record a move, a filter build"), (10, END8)],
+"draw-the-move": [(15, "Sections 1 and 2: a line, a jump"), (15, "Sections 3 and 4: the pencil, a smooth move"), (20, "Sections 5 and 6: a filter, match by ear"), (10, END8)],
+"dynamics-bench": [(15, "Sections 1 and 2: in and out, a compressor's curve"), (15, "Sections 3 and 4: the corner, a limiter"), (20, "Sections 5 and 6: the quiet parts, a squashed vocal"), (10, END8)],
+"delay-bench": [(15, "Sections 1 and 2: hear the delay, thicken or echo"), (15, "Sections 3 and 4: the next line, behind the voice"), (15, "Section 5: judge a delay"), (10, "Sections 6 and 7: an exam question, your own studio")],
+"match-the-echo": [(15, "Sections 1 and 2: repeats, in time with the song"), (20, "Sections 3 and 4: how long they carry on, milliseconds"), (20, "Sections 5 and 6: out of the way, match by ear"), (10, END8)],
+"reverb-bench": [(15, "Sections 1 and 2: the space, the tail"), (15, "Sections 3 and 4: a gap, a bright tail"), (15, "Sections 5 and 6: balance and sends, the right space"), (10, END8)],
+"reverb-by-ear": [(10, "Sections 1 and 2: what reverb adds, three spaces"), (15, "Sections 3 and 4: reverb time, how wet"), (15, "Sections 5 and 6: five blind rounds, exam words"), (10, END8)],
+"balance-desk": [(20, "Sections 1 and 2: the faders, a balance from the vocal"), (15, "Sections 3 and 4: the part that is out, synth and vocal"), (20, "Sections 5 and 6: pan and mono, front to back"), (15, END8)],
+"acoustics-bench": [(15, "Sections 1 and 2: the room, the walls"), (15, "Sections 3 and 4: next door, live or dead"), (15, "Sections 5 and 6: a reflection, your ears"), (10, END8)],
+"inside-the-lead": [(15, "Sections 1 and 2: the plugs, the XLR pins"), (15, "Sections 3 and 4: two jacks, the signal twice"), (20, "Sections 5 and 6: hum, unbalanced leads"), (15, END8)],
+"adc-explorer": [(15, "Sections 1 and 2: sound into numbers, the sample rate"), (15, "Sections 3 and 4: false tones, levels"), (15, "Sections 5 and 6: noise, settings for the job"), (10, END8)],
+"oscilloscope": [(15, "Sections 1 and 2: the screen, the time base"), (15, "Sections 3 and 4: height, pitch from the trace"), (15, "Sections 5 and 6: the shapes, an unknown trace"), (10, END8)],
+"squared-paper": [(15, "Sections 1 and 2: the squares, the axes"), (15, "Sections 3 and 4: a set period, period from a frequency"), (20, "Sections 5 and 6: an octave, level and polarity"), (10, END8)],
+}
+DIR = {"sampling": "from-the-record-to-the-keys"}
 NUM = "no one two three four five six seven eight nine".split()
 
 def head(at, title, desc): return f'''<!doctype html>
@@ -131,6 +158,12 @@ def head(at, title, desc): return f'''<!doctype html>
 '''
 
 TOPICS = {t["explore"]: t for t in json.loads((ROOT / "lib/naming.json").read_text())["topics"] if t["explore"]}
+assert set(RUN) == set(PLAIN), set(RUN) ^ set(PLAIN)
+for _k, (_n, _spec, _topic, _learn, _url, _mins, _mem, _words, _lede, _do, _learns) in PLAIN.items():
+    _w = (WS / f"free/explore-{DIR.get(_k, _k)}/worksheet.md").read_text()
+    X[_k] = dict(name=_n, spec=_spec, topic=_topic, tname=TOPICS[_topic]["name"], learn=_learn, url=_url, members=_mem, words=_words, lede=_lede,
+                 total=int(re.search(r"About (\d+) minutes", _w)[1]), run=RUN[_k], dir=DIR.get(_k, _k), pic=HERE / f"shots/{_k}.webp")
+PLAIN = {}
 def every():
     """All the Explores in spec order: (slug, name, topic id, spec, members, has a worksheet)."""
     a = [(k, v[0], v[2], v[1], v[6], False) for k, v in PLAIN.items()] + [(k, v["name"], v["topic"], v["spec"], bool(v.get("members")), True) for k, v in X.items()]
@@ -221,7 +254,7 @@ def plain(slug):
     print(slug, len(do), "jobs")
 
 def sheet(slug):
-    d = WS / f"free/explore-{slug}"; s = (d / "worksheet.md").read_text()
+    d = WS / f"free/explore-{X[slug].get('dir', slug)}"; s = (d / "worksheet.md").read_text()
     learn = re.findall(r"^> - (.+)$", s[:s.index("\n## ")], re.M)
     secs = []
     for b in re.split(r"^## ", s, flags=re.M)[1:]:
@@ -249,10 +282,10 @@ def first_page(pdf, to):
 def build(slug):
     x = X[slug]; free = x.get("free"); src, learn, secs, marks, nq, twenty = sheet(slug)
     out = OUT / slug; shutil.rmtree(out, ignore_errors=True); (out / "shots").mkdir(parents=True)
-    f = f"explore-{slug}"; at = f"/explore/{slug}"; wpdf, apdf = src / f"{f}-worksheet.pdf", src / f"{f}-answers.pdf"
+    f = f"explore-{x.get('dir', slug)}"; at = f"/explore/{slug}"; wpdf, apdf = src / f"{f}-worksheet.pdf", src / f"{f}-answers.pdf"
     ws, an = first_page(wpdf, out / "shots/worksheet.webp"), first_page(apdf, out / "shots/answers.webp")
     from make_explore_figures import load
-    im = load(x["shot"]); im.thumbnail((1920, 1920)); im.save(out / "shots/explore.webp", quality=86)
+    im = Image.open(x["pic"]).convert("RGB") if "pic" in x else load(x["shot"]); im.thumbnail((1920, 1920)); im.save(out / "shots/explore.webp", quality=86)
     if free:
         for a in (f"{f}-worksheet.pdf", f"{f}-worksheet.docx", f"{f}-answers.pdf", "onenote.html"):
             (out / "downloads").mkdir(exist_ok=True); shutil.copy(src / a, out / "downloads" / a)
@@ -271,16 +304,13 @@ def build(slug):
     items = "\n".join([
         item("explore", im.size, x["url"], "The Explore on screen", "The Explore on screen", "On the board, or each student", "The controls to move and the sound that changes. Headphones on.", openx),
         item("worksheet", ws, whref, f"Worksheet, {wp} pages", "Worksheet", "Each student" + m, f"{NUM[jobs].capitalize()} studio jobs: numbered steps beside pictures of the screen, what to listen for, and {nq} questions ({marks} marks).", wget, ' class="on"'),
-        item("answers", an, ahref, f"Answers, {ap} pages" + ("" if free else ", for members"), "Answers", "For you" + m, "A teacher’s note, how long each part takes, the spec points it covers, and the answer to every question.", aget)])
+        item("answers", an, ahref, f"Answers, {ap} pages" + ("" if free else ", for members"), "Answers", "For you" + m, "A teacher’s note, the spec points it covers, and the answer to every question.", aget)])
     G = {3: [1, 3, 5], 4: [1, 2, 4, 5]}[len(x["run"])]
     scale = min(1, 20 / max(n for n, _ in x["run"]))    # the lesson page draws a phone's bars at 5% a minute, so 20 is the widest
     period = "\n".join(f'      <button type="button" style="--f:{n * scale:g}" class="g{g}" data-show="worksheet"><i></i><b>{n} min</b><span>{E(t)}</span></button>' for (n, t), g in zip(x["run"], G))
     steps = "\n".join(f'      <li><span class="n display">{i}</span><span class="k {kw}">{k}</span><p><b>{E(t)}{"" if t[-1] in ".?!" else "."}</b> {E(l)}</p></li>' for i, (t, k, kw, l, _) in enumerate(secs, 1))
-    others = []
-    for i, o in enumerate(ORDER, 1):
-        y = X[o]; tag = FREE if y.get("free") else MEM
-        others.append(f'        <li class="here"><span class="n display">0{i}</span><div><h3>{y["name"]} <span class="here-tag">You are here</span></h3></div></li>' if o == slug else
-            f'        <li><span class="n display">0{i}</span><div><h3><a href="/explore/{o}">{y["name"]}</a> {tag}</h3><p>{y["spec"]} {y["tname"]}</p></div></li>')
+    a = every(); i = [z[0] for z in a].index(slug); pair = {x["topic"]} | ({"microphones", "stereo"} if slug in ("inside-the-microphone", "the-recording-angle") else set()); same = [z for z in a if z[2] in pair]; rest = [z for z in a[i + 1:] + a[:i] if z[2] not in pair]
+    others = [f'        <li><span class="n display">{z[3]}</span><div><h3><a href="/explore/{z[0]}">{z[1]}</a> {MEM if z[4] else FREE}</h3><p>{TOPICS[z[2]]["name"]}, with a worksheet</p></div></li>' for z in ([z for z in same if z[0] != slug] + rest)[:3]]
     note = "" if free else f'\n        <p class="note">{LOCK}The worksheet and its answers are for members, on the member site\'s Worksheets page. <a href="{MEMBER}/?start">Join for £39 a year</a>.</p>'
     title = f'{x["name"]} and its worksheet · Music Tech Studio'; desc = x["lede"]
     (out / "index.html").write_text(head(at, title, desc) + f'''<main class="wrap">
@@ -354,7 +384,7 @@ def build(slug):
       <p><a href="{MEMBER}/member/topics/{x["learn"]}">Read the chapters, free</a></p>{practice(x["topic"])}
     </div>
     <div>
-      <p class="kicker">EXPLORES WITH A WORKSHEET</p>
+      <p class="kicker">MORE TO EXPLORE</p>
       <ol class="course" style="margin-top:14px">
 {chr(10).join(others)}
       </ol>

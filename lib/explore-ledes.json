@@ -1,4 +1,9 @@
 {
+ "eq-bench": "Real drums, an 808, a vocal and stabs through a real EQ. Clear the lows under a voice, turn lows down without losing them, find a problem and cut it, and make a telephone voice.",
+ "modulation-pedals": "Four pedals on a guitar. Give a part a rhythm, make one guitar sound like two, build up to a chorus, and move a part that sits still.",
+ "tune-the-take": "One sung phrase with one bad word. Fix that word by hand, tell the tuner which notes are allowed, then choose between a natural vocal and a robotic one.",
+ "inside-the-monitor": "Take a monitor apart in 3D. Hear what each driver plays, move the speaker towards a wall and hear the bass grow, then check a mix on a phone speaker.",
+ "record-level": "A preamp, a needle and a meter. Leave room for the loud bit, catch a take before it clips, keep the hiss down, and finish with a clean bounce.",
  "inside-the-microphone": "Take three microphones apart in 3D, play a voice into them, and see how each one turns sound into a signal.",
  "the-recording-angle": "A band on a stage and two microphones in front of it. Change the pair and hear where each player lands between your speakers.",
  "synth-bench": "A whole synth on one screen, and each section shows you what it's doing to the note. Make a bass, a pad, a lead and a keyboard sound.",
@@ -19,10 +24,5 @@
  "inside-the-lead": "Take four plugs apart in 3D, follow each wire, and hear why a balanced lead gets rid of hum.",
  "adc-explorer": "Watch a sound being turned into numbers and back again. Change the sample rate and bit depth and hear what you lose.",
  "oscilloscope": "See a sound drawn against time, and use the picture to do the sums the exam asks for.",
- "squared-paper": "Sixteen short questions on drawing waves, on the same kind of grid you get in the exam.",
- "eq-bench": "Real drums, an 808, a vocal and stabs through a real EQ. Clear the lows under a voice, turn lows down without losing them, find a problem and cut it, and make a telephone voice.",
- "modulation-pedals": "Four pedals on a guitar. Give a part a rhythm, make one guitar sound like two, build up to a chorus, and move a part that sits still.",
- "tune-the-take": "One sung phrase with one bad word. Fix that word by hand, tell the tuner which notes are allowed, then choose between a natural vocal and a robotic one.",
- "inside-the-monitor": "Take a monitor apart in 3D. Hear what each driver plays, move the speaker towards a wall and hear the bass grow, then check a mix on a phone speaker.",
- "record-level": "A preamp, a needle and a meter. Leave room for the loud bit, catch a take before it clips, keep the hiss down, and finish with a clean bounce."
+ "squared-paper": "Sixteen short questions on drawing waves, on the same kind of grid you get in the exam."
 }
