@@ -97,6 +97,12 @@ export default function ExploreHome() {
                             something step by step. Here you practise it on the equipment: turn a control, and the
                             drawing moves with the sound.
                         </p>
+                        {/* 22 Dec 2026 (Mike: the Lessons page says its lessons have worksheets; "the same thing needs to be done now for Explore") */}
+                        <p className={s.lede} style={{ marginTop: 0 }}>
+                            Every Explore has a worksheet for class or homework: numbered steps beside pictures of the
+                            screen, then questions. The worksheets and their answers are for members, and{' '}
+                            <a href="/explore/eq-bench#pack">the EQ bench worksheet</a> is free.
+                        </p>
                         <CommandPalette />
                     </div>
                     {/* one real bench on the right, as Figures and Lessons show their real thing (Mike, 24 Nov 2026) */}
