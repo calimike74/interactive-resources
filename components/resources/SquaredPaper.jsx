@@ -12,6 +12,7 @@ import {
     fmtHz, fmtS,
 } from '@/lib/bench/paper-model';
 import { topicLabel } from '@/lib/naming';
+import { onPageHidden } from '@/lib/onPageHidden';
 
 // Squared Paper (2.5): the exam page on a dark desk, with a pencil and a ruler
 // beside it and the marking coming back on a slip of its own.
@@ -625,6 +626,7 @@ export default function SquaredPaper({ back }) {
         if (a?.src) { try { a.src.stop(); } catch { /* done */ } a.src = null; }
         setPlaying(null);
     }, []);
+    useEffect(() => onPageHidden(stopSound), [stopSound]);
     const fresh = useCallback(() => {
         historyRef.current = [];
         setAnchor(null); setHover(null); setCountPick(null); stopSound();

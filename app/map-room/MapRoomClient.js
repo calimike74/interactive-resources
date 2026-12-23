@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { MapRoomScene } from './scene';
 import { RoomAudio, SOUND_CAPTIONS } from './audio';
+import { onPageHidden } from '@/lib/onPageHidden';
 import { ROOM, FAMILIES, topicInk, topicFamily } from './palette';
 
 /* The Map Room — the whole of Component 4 in the round.
@@ -267,6 +268,7 @@ export default function MapRoomClient({ graph, tour, examRoutes, lightlyExamined
         window.__mapRoomAudio = audioRef.current;
         if (audioRef.current.enable()) setSoundOn(true);
     }, []);
+    useEffect(() => onPageHidden(() => { audioRef.current?.stop(); setNowHearing(null); }), []);
 
     /* ----- layout ----- */
     const switchLayout = useCallback((mode) => {

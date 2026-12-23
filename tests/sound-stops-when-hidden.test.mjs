@@ -42,8 +42,7 @@ test('onPageHidden: calls back when the page is hidden or left, not when it come
 // Files that make sound but need no stop of their own, and why.
 const STOPPED_ELSEWHERE = {
     'lib/learn/audio-presets.js': 'the Learn widget that started the sound stops it',
-    'app/map-room/audio.js': 'sounds under two seconds long that end by themselves',
-    'components/resources/SquaredPaper.jsx': 'a tone about a second long that ends by itself',
+    'app/map-room/audio.js': 'app/map-room/MapRoomClient.js stops it',
     'components/BottomTabBar.jsx': 'one tap blip, a twentieth of a second long',
 };
 
@@ -65,6 +64,10 @@ for (const file of FILES.filter((f) => MAKES_SOUND.test(read(f)) && !STOPPED_ELS
         assert.match(read(file), /onPageHidden\(/);
     });
 }
+
+test('the Map Room stops its sound when the page is hidden', () => {
+    assert.match(read('app/map-room/MapRoomClient.js'), /onPageHidden\(/);
+});
 
 test('every <video> is muted, so it has no sound to stop', () => {
     for (const file of FILES) {
