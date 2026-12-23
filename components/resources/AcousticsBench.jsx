@@ -891,7 +891,7 @@ export default function AcousticsBench({ back }) {
                 </div>
                 {teach ? <div className={styles.meaning}>every number here comes from the controls</div> : null}
                 <Legal />
-                <Why>Every number here comes from the controls beside it, and the same numbers make the picture on the stage and the sound in the graph.</Why>
+                <Why>{station === 'loudness' ? 'Every number here comes from the controls beside it. Quiet and Loud change the picture only: the sound stays the same.' : 'Every number here comes from the controls beside it, and the same numbers make the picture on the stage and the sound in the graph.'}</Why>
             </div>
         </>
     );

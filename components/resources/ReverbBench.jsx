@@ -1922,7 +1922,7 @@ export default function ReverbBench({ back }) {
                 <div className={styles.stats} aria-live="polite">
                     {state.type === 'gated'
                         ? <div><b>{fmtMs(GATE_SHUT * 1000)}</b><span>gate shuts</span></div>
-                        : <div><b>{rd.rt60Text}</b><span>to fall 60 dB</span></div>}
+                        : <div><b>{rd.rt60Text}</b><span>{state.type === 'reversed' ? 'the swell lasts' : 'to fall 60 dB'}</span></div>}
                     <div><b>{fmtMs(state.predelay)}</b><span>before the answer</span></div>
                     <div><b>{state.wet} %</b><span>wet in the mix</span></div>
                     <div><b>{tapSpread}</b><span>first reflections</span></div>
