@@ -508,7 +508,7 @@ export default function ReverbBench({ back }) {
                 g.textAlign = 'center';
                 {
                     // the label sits among the tail's bars now, so it gets a backing
-                    const label = s.type === 'gated' ? `gate shuts ${fmtMs(GATE_SHUT * 1000)}` : `reverb time ${rdText(s)}`;
+                    const label = s.type === 'gated' ? `gate shuts ${fmtMs(GATE_SHUT * 1000)}` : s.type === 'reversed' ? `swell lasts ${rdText(s)}` : `reverb time ${rdText(s)}`;
                     const lx = (t.gapX1 + cx) / 2;
                     const lw = g.measureText(label).width;
                     g.fillStyle = 'rgba(23, 23, 43, 0.88)';
@@ -1107,7 +1107,7 @@ export default function ReverbBench({ back }) {
                         if (!compact) {
                             g.fillStyle = col.faint;
                             g.font = monoSmall;
-                            g.fillText(s.dry === 0 ? 'dry muted' : 'post-fader', fadRect.x + 10, fadRect.y + 48);
+                            g.fillText(s.dry === 0 ? 'dry muted' : sendMode ? 'post-fader' : 'after insert', fadRect.x + 10, fadRect.y + 48);
                         }
                         // vertical fader slot (placed right of text so cap never covers Dry %)
                         const slotX = fadRect.x + Math.round(fadRect.w * 0.52);
