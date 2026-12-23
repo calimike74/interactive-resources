@@ -862,7 +862,7 @@ export default function AcousticsBench({ back }) {
             ) : null}
 
             <div className={`${styles.sec} ${styles.secHear}`} data-acoustics={station} data-teach={teach || undefined}>
-                <div className={styles.secHead}><span className={styles.eyebrow}>What you should hear</span></div>
+                <div className={styles.secHead}><span className={styles.eyebrow}>{station === 'loudness' ? 'What the drawing shows' : 'What you should hear'}</span></div>
                 <div className={styles.stats} aria-live="polite">
                     {station === 'loudness' ? (
                         <>
