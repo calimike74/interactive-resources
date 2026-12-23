@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { startPreset, describePreset } from '@/lib/learn/audio-presets';
+import { onPageHidden } from '@/lib/onPageHidden';
 import { editorial as ED } from '@/lib/theme';
 
 export default function AudioBlock({ preset, params, label = 'Play to listen' }) {
@@ -21,6 +22,7 @@ export default function AudioBlock({ preset, params, label = 'Play to listen' })
     }, [preset, params]);
 
     useEffect(() => stop, [stop]);
+    useEffect(() => onPageHidden(stop), [stop]);
 
     return (
         <div style={{ marginTop: '0.9rem' }}>

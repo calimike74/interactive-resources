@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useCallback, useRef } from 'react';
+import { onPageHidden } from '@/lib/onPageHidden';
 
 // ============================================
 // SYNTHESIS FILTER CONCEPTS (1.3 Review)
@@ -777,6 +778,7 @@ const AudioEngine = ({ filterType, frequency, gain, q, categoryColor }) => {
         }
         setIsPlaying(false);
     }, []);
+    React.useEffect(() => onPageHidden(stopAudio), [stopAudio]);
 
     const toggleAudio = () => {
         if (isPlaying) {

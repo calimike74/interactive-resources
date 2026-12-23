@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { typography, spacing, borderRadius, transitions } from '@/lib/theme';
 import ProductionCopyButton from '@/components/ui/ProductionCopyButton';
 import { buildCompressorCopyMarkdown } from '@/lib/copy-for-ai';
+import { onPageHidden } from '@/lib/onPageHidden';
 
 // ─── Design Tokens (light, warm, Ableton-inspired) ──────────────────────────
 
@@ -1039,6 +1040,7 @@ export default function CompressorExplorer() {
         setInputLevel(-60);
         setOutputLevel(-60);
     }, []);
+    useEffect(() => onPageHidden(stopAudio), [stopAudio]);
 
     const loadPreset = useCallback((preset) => {
         setThreshold(preset.threshold);

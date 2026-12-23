@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { startPreset } from '@/lib/learn/audio-presets';
+import { onPageHidden } from '@/lib/onPageHidden';
 import { editorial as ED } from '@/lib/theme';
 
 export default function CutoffSlider() {
@@ -17,6 +18,7 @@ export default function CutoffSlider() {
         setPlaying(true);
     }, [cutoff]);
     useEffect(() => stop, [stop]);
+    useEffect(() => onPageHidden(stop), [stop]);
 
     const onChange = (e) => {
         const hz = Number(e.target.value);

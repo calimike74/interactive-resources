@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { startPreset } from '@/lib/learn/audio-presets';
+import { onPageHidden } from '@/lib/onPageHidden';
 import { editorial as ED } from '@/lib/theme';
 
 function shapeToADSR(shape) {
@@ -28,6 +29,7 @@ export default function ADSRShaper() {
         setPlaying(true);
     }, [shape]);
     useEffect(() => stop, [stop]);
+    useEffect(() => onPageHidden(stop), [stop]);
 
     const onChange = (e) => {
         const value = Number(e.target.value);

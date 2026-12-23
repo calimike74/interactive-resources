@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { startPreset } from '@/lib/learn/audio-presets';
+import { onPageHidden } from '@/lib/onPageHidden';
 import { editorial as ED } from '@/lib/theme';
 
 function driveZone(drive) {
@@ -35,6 +36,7 @@ export default function DriveSlider() {
         setPlaying(true);
     }, [drive]);
     useEffect(() => stop, [stop]);
+    useEffect(() => onPageHidden(stop), [stop]);
 
     const onChange = (e) => {
         const value = Number(e.target.value);
