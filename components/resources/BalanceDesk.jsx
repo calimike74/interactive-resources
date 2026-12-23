@@ -67,6 +67,8 @@ const ORIENTS = {
     extension: 'Stereo picture above; below, each file, its trim, your fader and what you hear.',
 };
 const MONO_OPTIONS = [{ id: 'stereo', label: 'Stereo' }, { id: 'mono', label: 'Mono' }];
+// what the held reference plays: the released mix, still in Mono if Mono is on
+const heldMix = (s) => ({ ...referenceState(s.song), mono: s.mono });
 const dbToGain = (db) => (db <= FLOOR ? 0 : 10 ** (db / 20));
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const snapFader = (db) => clamp(Math.round(db * 2) / 2, FADER_MIN, FADER_MAX);
@@ -217,7 +219,7 @@ export default function BalanceDesk({ back }) {
     const buildGraph = useCallback((ctx, input, master) => {
         const g = buildDeskGraph(ctx, input, master, SONG);
         graphRef.current = g;
-        g.apply(heldRef.current ? referenceState(stateRef.current.song) : stateRef.current);
+        g.apply(heldRef.current ? heldMix(stateRef.current) : stateRef.current);
         return g;
     }, []);
     const audio = useBenchAudio({ files: FILES, bpm: LOOP_BPM, onSchedule, buildGraph });
@@ -257,7 +259,7 @@ export default function BalanceDesk({ back }) {
     const holdReference = (on) => {
         heldRef.current = on;
         setHeld(on);
-        graphRef.current?.apply(on ? referenceState(stateRef.current.song) : stateRef.current);
+        graphRef.current?.apply(on ? heldMix(stateRef.current) : stateRef.current);
     };
     const { start, stop } = audio;
     const togglePlay = useCallback(() => (playingRef.current ? stop() : start()), [start, stop]);
@@ -1097,7 +1099,7 @@ export default function BalanceDesk({ back }) {
                         <dt>Blend</dt><dd>Parts sitting together as one sound rather than as five recordings. Level, pan, frequency and depth all do it.</dd>
                         <dt>Hierarchy</dt><dd>Foreground to background: the lead vocal first, the drums driving right behind it, the bass supporting the low end, and pads or backing vocals tucked around them.</dd>
                         <dt>Masking</dt><dd>One part hiding another because they share a frequency region at a similar level. The shaded region on the A-level stage.</dd>
-                        <dt>Making space</dt><dd>Resolving masking without turning everything up: a cut on one part where the other lives, a pan, a part set back.</dd>
+                        <dt>Making space</dt><dd>Resolving masking without turning everything up: a cut on one part where the other lives, or a pan.</dd>
                         <dt>Pan</dt><dd>Where a part sits left to right. Lead, bass and kick in the centre; the parts that fight for a region apart.</dd>
                         <dt>Depth</dt><dd>Front to back, made with reverb and delay: the more reverberant a part, the further away it sounds, without getting quieter.</dd>
                         <dt>Send</dt><dd>A copy of a part after its fader into a shared effect. Post-fade on this desk, so the reverb follows the fader.</dd>
