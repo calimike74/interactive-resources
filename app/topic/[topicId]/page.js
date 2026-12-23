@@ -9,7 +9,7 @@ import { getResource, resourceExists } from '@/lib/resources';
 import { hasLearnContent } from '@/lib/learn/topics';
 import { hasReviseContent } from '@/lib/questions';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
-import { workshopExplores, sheetHref, pageHref, ledeFor } from '@/lib/workshop-benches';
+import { workshopExplores, inOrder, sheetHref, pageHref, ledeFor } from '@/lib/workshop-benches';
 import h from '../../explore-home.module.css';
 import s from './topic.module.css';
 import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
@@ -57,7 +57,8 @@ export default async function TopicPage({ params }) {
 
     const tools = toolsFor(topic);
     const extra = workshopExplores(topic.id);
-    const count = tools.length + extra.length;
+    const listed = inOrder(tools, topic.id);
+    const count = listed.length;
     const noun = extra.some(r => r.machine) && !tools.length ? 'machine' : 'bench';
     const sheetLink = (r) => (sheetHref(r) ? <a className={`${h.sheet} ${s.sheet}`} href={sheetHref(r)}>Worksheet<span className={h.srOnly}> for {r.title}</span></a> : null);
     const chapter = chapterUrl(topic.id);
@@ -90,27 +91,14 @@ export default async function TopicPage({ params }) {
                         </h2>
                         {count ? (
                             <ul className={s.tools}>
-                                {tools.map(r => {
-                                    return (
-                                        <li key={r.id}>
-                                            <a href={pageHref(r)} className={s.tool}>
-                                                <span className={s.toolTop}>
-                                                    <span className={s.toolName}>{r.title}</span>
-                                                </span>
-                                                <span className={s.toolDesc}>{ledeFor(r)}</span>
-                                                {r.estimatedTime ? <span className={s.time}>{r.estimatedTime}</span> : null}
-                                            </a>
-                                            {sheetLink(r)}
-                                        </li>
-                                    );
-                                })}
-                                {extra.map(r => (
+                                {listed.map(r => (
                                     <li key={r.id}>
                                         <a href={pageHref(r)} className={s.tool}>
                                             <span className={s.toolTop}>
                                                 <span className={s.toolName}>{r.title}{r.members ? <><MembersWord /><MembersTag /></> : null}</span>
                                             </span>
                                             <span className={s.toolDesc}>{ledeFor(r)}</span>
+                                            {r.estimatedTime ? <span className={s.time}>{r.estimatedTime}</span> : null}
                                         </a>
                                         {sheetLink(r)}
                                     </li>

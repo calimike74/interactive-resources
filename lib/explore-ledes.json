@@ -14,6 +14,8 @@
  "clean-up-the-take": "A vocal take with noises left in it. Tidy it up the way you would in Live, one edit at a time.",
  "automation-lane": "One loop and one automation lane, drawn the way your DAW draws it. Hear a good move, then hear the same move go wrong.",
  "draw-the-move": "Automate a guitar in Live, starting with one point on a line and ending with a sound you have to match.",
+ "level-the-track": "Set Live's Compressor on a vocal, drums and synth chords. A compressor turns down the loud parts, and you'll copy a target sound by ear.",
+ "open-the-gate": "Set Live's Gate on a bass, a snare and two synth parts. A gate shuts when the sound is quiet, and you'll use it to cut noise and chop notes in time.",
  "dynamics-bench": "Real drums, an 808, a vocal and stabs through a compressor, a limiter, a gate or an expander. You can see how much is being turned down on every hit.",
  "delay-bench": "Drums, an 808, a vocal and stabs through a delay. Every repeat you hear is drawn on the screen, so you can count them.",
  "match-the-echo": "Learn Live's Echo one control at a time, then listen to a delay on a vocal and make yours sound the same.",

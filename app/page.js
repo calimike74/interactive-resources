@@ -7,7 +7,7 @@
 import { getAllTopicDefs } from '@/lib/topics';
 import { getResource } from '@/lib/resources';
 import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
-import { workshopExplores, sheetHref, pageHref } from '@/lib/workshop-benches';
+import { inOrder, sheetHref, pageHref } from '@/lib/workshop-benches';
 import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
 import CommandPalette from '@/components/CommandPalette';
 import s from './explore-home.module.css';
@@ -40,7 +40,7 @@ function toolsFor(topic) {
         .map((id) => getResource(id))
         .filter((r) => r && !r.hidden && isHandsOn(r))
         .sort((a, b) => kindOf(a).order - kindOf(b).order);
-    return [...own, ...workshopExplores(topic.id)];
+    return inOrder(own, topic.id);
 }
 
 function Topic({ topic }) {

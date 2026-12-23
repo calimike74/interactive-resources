@@ -117,6 +117,8 @@ RUN = {
 "clean-up-the-take": [(15, "Sections 1 and 2: top and tail, cut a knock"), (15, "Sections 3 and 4: a click, a fade"), (20, "Sections 5 and 6: a crossfade, a whole take"), (10, END8)],
 "automation-lane": [(15, "Sections 1 and 2: read the lane, mend the pan"), (15, "Sections 3 and 4: how the value travels, a swell"), (20, "Sections 5 and 6: record a move, a filter build"), (10, END8)],
 "draw-the-move": [(15, "Sections 1 and 2: a line, a jump"), (15, "Sections 3 and 4: the pencil, a smooth move"), (20, "Sections 5 and 6: a filter, match by ear"), (10, END8)],
+"level-the-track": [(25, "Sections 1 and 2: even out a vocal, set a ceiling"), (20, "Sections 3 and 4: attack, release"), (20, "Sections 5 and 6: duck the chords, match by ear"), (5, END8)],
+"open-the-gate": [(20, "Sections 1 and 2: clean the gaps, keep the note endings"), (20, "Sections 3 and 4: tighten a snare, chop a pad"), (10, "Section 5: gate to the beat"), (10, "Sections 6 and 7: an exam question, your own studio")],
 "dynamics-bench": [(15, "Sections 1 and 2: in and out, a compressor's curve"), (15, "Sections 3 and 4: the corner, a limiter"), (20, "Sections 5 and 6: the quiet parts, a squashed vocal"), (10, END8)],
 "delay-bench": [(15, "Sections 1 and 2: hear the delay, thicken or echo"), (15, "Sections 3 and 4: the next line, behind the voice"), (15, "Section 5: judge a delay"), (10, "Sections 6 and 7: an exam question, your own studio")],
 "match-the-echo": [(15, "Sections 1 and 2: repeats, in time with the song"), (20, "Sections 3 and 4: how long they carry on, milliseconds"), (20, "Sections 5 and 6: out of the way, match by ear"), (10, END8)],
