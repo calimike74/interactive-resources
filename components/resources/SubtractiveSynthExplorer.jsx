@@ -8,6 +8,7 @@ import Callout from '@/components/Callout';
 import HarmonicSpectrum from '@/components/resources/HarmonicSpectrum';
 import EpicycleWave from '@/components/resources/EpicycleWave';
 import Link from 'next/link';
+import { onPageHidden } from '@/lib/onPageHidden';
 
 // ─── Design Tokens (light, warm, Ableton-inspired) ──────────────────────────
 
@@ -874,6 +875,7 @@ export default function SubtractiveSynthExplorer() {
         }
         setIsPlaying(false);
     }, []);
+    useEffect(() => onPageHidden(stopTone), [stopTone]);
 
     const triggerNote = useCallback(async (freq) => {
         currentFreqRef.current = freq;

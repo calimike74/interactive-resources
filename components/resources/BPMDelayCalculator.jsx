@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { onPageHidden } from '@/lib/onPageHidden';
 
 // ════════════════════════════════════════════════════════════════════
 // TAPE LAB — BPM & Delay Time Calculator (v2)
@@ -1638,6 +1639,7 @@ function BPMDelayCalculator() {
       setBeat(-1);
     };
   }, [loopOn, bpm, ensureAudio]);
+  useEffect(() => onPageHidden(() => setLoopOn(false)), []);
 
   // Keyboard
   useEffect(() => {

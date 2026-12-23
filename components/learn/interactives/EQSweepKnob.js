@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { startPreset } from '@/lib/learn/audio-presets';
+import { onPageHidden } from '@/lib/onPageHidden';
 import { editorial as ED } from '@/lib/theme';
 
 const MIN_HZ = 60;
@@ -43,6 +44,7 @@ export default function EQSweepKnob() {
         setPlaying(true);
     }, [hz]);
     useEffect(() => stop, [stop]);
+    useEffect(() => onPageHidden(stop), [stop]);
 
     const onChange = (e) => {
         const pos = Number(e.target.value);

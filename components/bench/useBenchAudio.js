@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { onPageHidden } from '@/lib/onPageHidden';
 
 // Shared Web Audio plumbing for benches (BENCH-STANDARD §3 law 5):
 // - no AudioContext before a deliberate gesture (begin()),
@@ -207,6 +208,8 @@ export function useBenchAudio({ files, bpm, beatsPerBar = 4, onSchedule, buildGr
         }
         setPlaying(false);
     }, []);
+
+    useEffect(() => onPageHidden(stop), [stop]);
 
     useEffect(() => () => {
         if (timerRef.current) window.clearInterval(timerRef.current);

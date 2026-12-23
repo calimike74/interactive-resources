@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { onPageHidden } from '@/lib/onPageHidden';
 import {
     HARM,
     HARM_STAGE,
@@ -197,6 +198,7 @@ export default function AdditiveSynthExplorer() {
     }, []);
 
     useEffect(() => { updateAudio(); }, [amps, signs, fundamental, volume, playing, updateAudio]);
+    useEffect(() => onPageHidden(() => setPlaying(false)), []);
 
     // Silence and release the context on unmount, or a page change leaves eight
     // oscillators running.
