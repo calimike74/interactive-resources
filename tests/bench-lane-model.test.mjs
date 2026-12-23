@@ -171,7 +171,8 @@ test('reset returns to the stem\'s lane; flatten returns to rest', () => {
 test('the lane in words', () => {
     const st = applyPreset(DEFAULT_STATE, 'pan');
     assert.equal(pointWords(st), 'centre from the start, hard left at bar 2, hard right at bar 3, centre at bar 4');
-    assert.deepEqual(movingBars(st), [2, 3, 4]);
+    assert.deepEqual(movingBars(st), [2, 3]);
+    assert.deepEqual(movingBars(applyPreset(DEFAULT_STATE, 'sweep')), [3]);
     assert.equal(listBars([2, 3]), 'bars 2 and 3');
     assert.equal(listBars([]), 'no bar');
     assert.equal(fmtBeat(4), 'bar 2'); assert.equal(fmtBeat(5), 'bar 2 beat 2'); assert.equal(fmtBeat(4.5), 'bar 2 beat 1.5');
