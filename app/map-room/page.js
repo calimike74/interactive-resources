@@ -8,7 +8,8 @@ import MapRoomClient from './MapRoomClient';
 export const metadata = {
     title: 'The Map Room',
     description: 'The whole of Component 4 drawn as one map: every concept in its place.',
-    robots: { index: true, follow: true },
+    // Unlinked 15 Dec 2026; off the sitemap and out of search results 27 Dec 2026.
+    robots: { index: false, follow: false },
 };
 
 /* Six topics carry a deliberately short Learn course, and each already has a
@@ -29,7 +30,7 @@ function rationales() {
 
 export default function MapRoomPage() {
     // The Map Room is ceiling-tier (2026-08-14 ruling): the one gated surface
-    // on this site. The page itself stays indexable; the gate wraps only the
+    // on this site. The gate wraps only the
     // interactive, same as every resource page. Members arrive unlocked via
     // the silent handoff; the passcode path covers the classroom.
     return (

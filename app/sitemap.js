@@ -8,7 +8,11 @@ export default function sitemap() {
 
   const resources = getAllResources();
 
-  const resourceUrls = resources.map((resource) => ({
+  // Unlinked on the teacher's word (the old chain rack, 24 Nov 2026), so not
+  // offered to search engines either (27 Dec 2026). The page itself still works.
+  const UNLISTED = new Set(['signal-chain-eurorack']);
+
+  const resourceUrls = resources.filter((resource) => !UNLISTED.has(resource.id)).map((resource) => ({
     url: `${baseUrl}/${resource.id}`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
@@ -32,15 +36,9 @@ export default function sitemap() {
     },
     // The orientation page moved to the hub on 2026-07-30 and the route here is
     // now a noindex stub pointing at it. Deliberately absent from this sitemap.
-    {
-      url: `${baseUrl}/map-room`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
+    // The Map Room was unlinked on 15 Dec 2026 and left this list on 27 Dec 2026.
     // Free-download story books. Static HTML in public/ — not part of
-    // getAllResources() — so they're listed here by hand, same pattern as
-    // /map-room above.
+    // getAllResources() — so they're listed here by hand.
     {
       url: `${baseUrl}/story-of-the-studio`,
       lastModified: new Date(),
