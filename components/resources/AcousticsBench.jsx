@@ -6,6 +6,7 @@ import { Dial, Chips, Why, MoreButton } from '@/components/bench/controls';
 import { PlayColumn, Presets, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { DEPTH_LINES, DEPTH_TEACH, hearingLine, judge, open as openMachine, nextMove, sectionOfLast, paperNumber, pictures } from '@/lib/bench/acoustics-depth';
 import {
@@ -377,6 +378,8 @@ export default function AcousticsBench({ back }) {
         const monoSmall = `10px ${monoFace}`;
         const bandCol = { low: col.gold, mid: col.one, high: col.two };
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -395,7 +398,8 @@ export default function AcousticsBench({ back }) {
 
             const padL = 48;
             const padR = 22;
-            const top = 56;
+            const note = noteBottom(canvas, w, `${d} ${s.station} ${s.task}`);
+            const top = Math.max(56, note && note + 10);
             const bottom = h - 32;
             const pics = pictures(s.station, d);
             let handle = null;
@@ -442,8 +446,8 @@ export default function AcousticsBench({ back }) {
                         if (lastEv) sinceHit = Math.max(0, ctxA.currentTime - lastEv.time);
                     }
                     const aBox = w < 640
-                        ? { x0: 12, y0: 98, x1: w - 12, y1: h - 12 }
-                        : { x0: 24, y0: h < 300 ? 52 : 56, x1: w - 22, y1: h - (h < 300 ? 10 : 14) };
+                        ? { x0: 12, y0: Math.max(98, note && note + 10), x1: w - 12, y1: h - 12 }
+                        : { x0: 24, y0: Math.max(h < 300 ? 52 : 56, note && note + 10), x1: w - 22, y1: h - (h < 300 ? 10 : 14) };
                     const pickedId = pickedRef.current && pickedRef.current.last === lastRef.current ? pickedRef.current.id : null;
                     const hit = drawPaper(g, s, aBox, col, mono, monoSmall, monoFace, bandCol, gradesRef.current, vddRef.current, nodesRef, playingRef, {
                         smoothLvl: smoothRoomLvl,

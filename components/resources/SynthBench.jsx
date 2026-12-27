@@ -6,6 +6,7 @@ import { Fader, Chips, Why, MoreButton } from '@/components/bench/controls';
 import { PlayColumn, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { DEPTH_LINES, DEPTH_TEACH, judge, open as openMachine, hearingLine, nextMove, sectionOfLast, noteLine } from '@/lib/bench/synth-depth';
 import { isTextHeld } from '@/lib/bench/held-papers';
@@ -520,6 +521,8 @@ export default function SynthBench({ back }) {
         let keyRelVal = 0;
         let lastHeldVal = 0;
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -535,10 +538,12 @@ export default function SynthBench({ back }) {
             g2.setTransform(dpr, 0, 0, dpr, 0, 0);
             g2.clearRect(0, 0, w, hgt);
             const short = hgt < 330;
-            const padL = 18; const padR = 16; const top = short ? 58 : 62; const bottom = hgt - 14;
-            // on a phone the caption wraps to a second and third line, so the A-level panel's setting line drops below it
+            const padL = 18; const padR = 16; const bottom = hgt - 14;
+            // on a phone the caption wraps, so the setting line drops below it and the drawing below that
             const narrowNote = d === 'alevel' && w < 500;
-            const settingY = narrowNote ? 84 : 46;
+            const note = noteBottom(canvas, w, d);
+            const settingY = Math.max(narrowNote ? 84 : 46, note && note + 16);
+            const top = Math.max(short ? 58 : 62, note && settingY + 10);
             const gr = graphRef.current;
             const ctx = ctxRef.current;
             const sounding = gr && ctx ? gr.sounding() : [];
@@ -693,7 +698,7 @@ export default function SynthBench({ back }) {
                 const plateGap = 4;
                 const cheekGap = 2;
                 const sidePad = w < 480 ? 10 : 16;
-                const areaTop = narrowNote ? 96 : short ? 58 : 62;
+                const areaTop = Math.max(narrowNote ? 96 : short ? 58 : 62, note && settingY + 12);
                 const areaBot = hgt - (short ? 8 : 12);
                 const availW = Math.max(120, w - sidePad * 2);
                 const availH = Math.max(80, areaBot - areaTop);

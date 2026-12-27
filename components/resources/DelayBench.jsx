@@ -6,6 +6,7 @@ import { Dial, DragNumber, Chips, Why, MoreButton } from '@/components/bench/con
 import { PlayColumn, Presets, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide, envelopeOf } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { DEPTH_LINES, DEPTH_TEACH, judge, open as openMachine } from '@/lib/bench/delay-depth';
 import {
@@ -340,6 +341,8 @@ export default function DelayBench({ back }) {
         const monoFace = v('--sans', 'sans-serif');
         const mono = `11.5px ${monoFace}`;
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -362,8 +365,10 @@ export default function DelayBench({ back }) {
             const win = grid.windowSec;
             const padL = 26;
             const padR = 26;
-            const top = 72;
-            const bottom = h - 40;
+            // on a phone the wrapped caption, the labels and the legend each keep their own line
+            const note = noteBottom(canvas, w, depthRef.current);
+            const top = Math.max(72, note && note + (depthRef.current === 'extension' ? 42 : 34));
+            const bottom = h - (note ? 56 : 40);
             const plotW = w - padL - padR;
             const plotH = bottom - top;
             const xOf = (t) => padL + (((t % win) + win) % win) / win * plotW;
@@ -386,7 +391,7 @@ export default function DelayBench({ back }) {
                     ctx2d.fillStyle = col.inkFaint;
                     ctx2d.font = mono;
                     ctx2d.textAlign = 'left';
-                    ctx2d.fillText(`bar ${Math.floor(l.index / 4) + 1}`, x + 6, h - 14);
+                    ctx2d.fillText(`bar ${Math.floor(l.index / 4) + 1}`, x + 6, note ? bottom + 20 : h - 14);
                 }
             }
             // sixteenth ticks when synced to a short value
@@ -1077,7 +1082,7 @@ export default function DelayBench({ back }) {
                 <b>{bars} bars, {playing ? bpmRef.current : state.bpm} BPM{state.stereo === 'pingpong' ? ', L and R' : ''}</b>
                 <span>{ORIENT}</span>
             </div>
-            <div className={styles.stageLegend} aria-hidden="true">
+            <div className={`${styles.stageLegend} ${styles.delayLegend}`} aria-hidden="true">
                 <span><i style={{ background: 'var(--hit)' }} />hit</span>
                 {Array.from({ length: legendN }, (_, i) => (
                     <span key={i}><i style={{ background: `var(--gen-${i + 1})` }} />{i + 1}</span>

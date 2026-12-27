@@ -6,6 +6,7 @@ import { Dial, Chips, Why, MoreButton } from '@/components/bench/controls';
 import { PlayColumn, Presets, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { DEPTH_LINES, DEPTH_TEACH, judge, open as openMachine, hearingLine, nextMove } from '@/lib/bench/lane-depth';
 import {
@@ -384,8 +385,8 @@ export default function AutomationLane({ back }) {
     const readRef = useRef(null);
     const liveRef = useRef(50);
     const stageOf = (d) => (d === 'core' ? 'lane' : d === 'alevel' ? 'paper' : 'machine');
-    const geom = (w, h2, d) => {
-        const padL = 44; const padR = 22; const top = 54; const bottom = h2 - 24;
+    const geom = (w, h2, d, note) => {
+        const padL = 44; const padR = 22; const top = Math.max(54, note && note + 26); const bottom = h2 - 24; // note: the wrapped caption's bottom on a phone, else 0
         const H = bottom - top;
         // the lane keeps its height when the bar grows: the clip and the
         // machine give way first
@@ -444,6 +445,8 @@ export default function AutomationLane({ back }) {
             }
         }
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -462,7 +465,7 @@ export default function AutomationLane({ back }) {
             }
             g2.setTransform(dpr, 0, 0, dpr, 0, 0);
             g2.clearRect(0, 0, w, hgt);
-            const g = geom(w, hgt, d);
+            const g = geom(w, hgt, d, noteBottom(canvas, w, d));
             const C = g.clip; const L = g.lane;
             const xOf = (t) => L.x0 + (t / BEATS) * (L.x1 - L.x0);
             const tOf = (x) => ((x - L.x0) / (L.x1 - L.x0)) * BEATS;

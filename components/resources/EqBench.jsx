@@ -6,6 +6,7 @@ import { Dial, Chips, Why, MoreButton } from '@/components/bench/controls';
 import { PlayColumn, Presets, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { FILES, PATTERNS, SOURCE_IDS, scheduleBar } from '@/lib/bench/sources';
 import { DEPTH_LINES, DEPTH_TEACH, judge, open as openMachine, hearingLine, nextMove } from '@/lib/bench/eq-depth';
@@ -224,6 +225,7 @@ export default function EqBench({ back }) {
     // ---- stage ----
     const canvasRef = useRef(null);
     const handlesRef = useRef([]);
+    const topRef = useRef(66); // the plot's top, as last drawn: a drag reads the same scale
     const dragRef = useRef(null);
     const depthRef = useRef(depth);
     depthRef.current = depth;
@@ -251,6 +253,8 @@ export default function EqBench({ back }) {
         const specPre = new Uint8Array(1024);
         const specPost = new Uint8Array(1024);
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -268,7 +272,9 @@ export default function EqBench({ back }) {
 
             const padL = 44;
             const padR = 26;
-            const top = 66;
+            const note = noteBottom(canvas, w, depthRef.current);
+            const top = Math.max(66, note && note + (depthRef.current === 'extension' ? 28 : 12));
+            topRef.current = top;
             const bottom = h - 38;
             const plotW = w - padL - padR;
             const plotH = bottom - top;
@@ -448,7 +454,7 @@ export default function EqBench({ back }) {
     // Drag a band's dot: x is its frequency, y its gain (filters: frequency only).
     const stageGeom = (el) => {
         const rect = el.getBoundingClientRect();
-        const padL = 44; const padR = 26; const top = 66; const bottom = rect.height - 38;
+        const padL = 44; const padR = 26; const top = topRef.current; const bottom = rect.height - 38;
         const plotW = rect.width - padL - padR;
         const plotH = bottom - top;
         return { rect, padL, plotW, top, plotH, midY: top + plotH / 2 };

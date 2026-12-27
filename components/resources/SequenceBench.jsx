@@ -6,6 +6,7 @@ import { Dial, DragNumber, Chips, Why, MoreButton } from '@/components/bench/con
 import { PlayColumn, Presets, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { DEPTH_LINES, DEPTH_TEACH, judge, open as openMachine, hearingLine, nextMove, chordTable, bassRange } from '@/lib/bench/seq-depth';
 import {
@@ -346,6 +347,8 @@ export default function SequenceBench({ back }) {
         let frame = 0;
         let lastLitStep = -2;
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -380,7 +383,8 @@ export default function SequenceBench({ back }) {
 
             // ---- geometry ----
             const short = hgt < 330;
-            const top = short ? 40 : 46; const bottom = hgt - (short ? 24 : 30); const pad = 16; const gap = 14;
+            const note = noteBottom(canvas, w, d);
+            const top = Math.max(short ? 40 : 46, note && note + 10); const bottom = hgt - (short ? 24 : 30); const pad = 16; const gap = 14;
             const gridFrac = d === 'core' ? 0.56 : 0.44;
             const gridW = Math.round((w - pad * 2 - gap) * gridFrac);
             const G = { x0: pad, x1: pad + gridW, top, bottom };
@@ -917,7 +921,7 @@ export default function SequenceBench({ back }) {
                 <b>{presetOf(state.presetId)?.name.toLowerCase() || 'your pattern'}, {state.tempo} bpm<span ref={readRef} style={{ '--read': '19ch' }} /></b>
                 <span>{ORIENTS[depth] || ORIENTS.core}</span>
             </div>
-            <div className={styles.stageLegend} aria-hidden="true">
+            <div className={`${styles.stageLegend} ${styles.seqLegend}`} aria-hidden="true">
                 {LANE_IDS.map((id) => <span key={id}><i style={{ background: LANES[id].colour }} />{LANES[id].label.toLowerCase()}</span>)}
                 <em ref={nowRef} className={styles.seqNow}>stopped</em>
             </div>

@@ -6,6 +6,7 @@ import { Dial, Chips, Why, MoreButton } from '@/components/bench/controls';
 import { PlayColumn, Presets, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { FILES as ALL_FILES } from '@/lib/bench/sources';
 import { DEPTH_LINES, DEPTH_TEACH, judge, open as openMachine, hearingLine, nextMove } from '@/lib/bench/edit-depth';
@@ -267,9 +268,9 @@ export default function EditBench({ back }) {
     // level through the crossfade as the powers add, its dip named, and the
     // zero crossings ticked on the centre line.
     const stageOf = (d) => (d === 'core' ? 'join' : d === 'alevel' ? 'drawing' : 'machine');
-    const geom = (w, h, d) => {
+    const geom = (w, h, d, note) => {
         const padL = 60; const padR = d === 'extension' ? 46 : 22;
-        const ovTop = 50; const ovH = 26;
+        const ovTop = Math.max(50, note && note + 16); const ovH = 26; // note: the wrapped caption's bottom on a phone, else 0
         const top = ovTop + ovH + 26;
         const bottom = h - 26;
         const laneX0 = padL; const laneX1 = w - padR;
@@ -338,6 +339,8 @@ export default function EditBench({ back }) {
             g2.restore();
         }
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -357,7 +360,7 @@ export default function EditBench({ back }) {
             }
             g2.setTransform(dpr, 0, 0, dpr, 0, 0);
             g2.clearRect(0, 0, w, h);
-            const g = geom(w, h, d);
+            const g = geom(w, h, d, noteBottom(canvas, w, d));
             const sp = isSplice(s.take);
             const sr = srRef.current;
             const winMs = winMsOf(s);

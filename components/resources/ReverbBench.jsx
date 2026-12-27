@@ -7,6 +7,7 @@ import { Dial, Chips, Why, MoreButton } from '@/components/bench/controls';
 import { PlayColumn, Presets, Legal, ExamCallout, useBenchMode, useBenchDepth, DEPTHS } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide, envelopeOf } from '@/components/bench/useBenchAudio';
 import styles from '@/components/bench/bench.module.css';
+import { makeNoteBottom } from '@/components/bench/noteClearance';
 import { memberTopicHref, useStudioArrival } from '@/lib/studio-return';
 import { DEPTH_LINES, DEPTH_TEACH, hearingLine, judge, open as openMachine, nextMove, sectionOfLast } from '@/lib/bench/reverb-depth';
 import { isTextHeld } from '@/lib/bench/held-papers';
@@ -364,6 +365,8 @@ export default function ReverbBench({ back }) {
         const mono = `11.5px ${monoFace}`;
         const monoSmall = `10px ${monoFace}`;
 
+        const noteBottom = makeNoteBottom(); // 0 above 700px: a phone's wrapped caption
+
         function draw() {
             const canvas = canvasRef.current;
             if (!canvas) { raf = requestAnimationFrame(draw); return; }
@@ -383,7 +386,8 @@ export default function ReverbBench({ back }) {
 
             const padL = 46;
             const padR = 24;
-            const top = 62;
+            const note = noteBottom(canvas, w, d);
+            const top = Math.max(62, note && note + 24);
             const bottom = h - 34;
             const box = { x0: padL, y0: top, x1: w - padR, y1: bottom };
             let handle = null;
@@ -956,7 +960,7 @@ export default function ReverbBench({ back }) {
                     // ---- Desktop (h = 220..420): 3 mixer blocks side by side ----
                     const ax0 = 24;
                     const ax1 = w - 24;
-                    const ay0 = h < 300 ? 56 : 62;
+                    const ay0 = Math.max(h < 300 ? 56 : 62, note && note + 10);
                     const ay1 = h - (h < 300 ? 14 : 18);
                     const aw = ax1 - ax0;
                     const ah = ay1 - ay0;
@@ -1351,7 +1355,7 @@ export default function ReverbBench({ back }) {
                     // ---- Phone (358 x 520): three stacked full-width mixer bands ----
                     const ax0 = 12;
                     const ax1 = w - 12;
-                    const ay0 = 80;
+                    const ay0 = Math.max(80, note && note + 10);
                     const ay1 = h - 12;
                     const aw = ax1 - ax0;
                     const ah = ay1 - ay0;

@@ -68,6 +68,10 @@
 //      bench plays, at every level, the prose beside the setting keeps its
 //      left edge (a live readout sits in a reserved slot) and is not clipped
 //
+//  32. (every bench, at 390×844) the drawing leaves the caption clear: on a
+//      phone the stage note wraps to between two and five lines, and at every
+//      level no bright mark on the canvas and no overlay sits inside its box
+//
 //  Laws 13 to 15 read the bench's fixtures from BENCHES below, keyed by the
 //  URL's last path segment; a bench with no entry skips them.
 //
@@ -87,6 +91,7 @@ const SIZES = [
     { width: 1280, height: 700 },
     { width: 1440, height: 900 },
 ];
+const PHONE = { width: 390, height: 844 }; // law 32
 const FORBIDDEN_BG = [
     'rgb(247, 242, 232)', // Botanical cream
     'rgb(10, 15, 26)', 'rgb(17, 24, 39)', // the old dark canvas
@@ -980,6 +985,54 @@ for (const url of urls) {
         }
 
         if (errors.length) fail(url, size, `page errors: ${errors.join(' | ').slice(0, 200)}`);
+        await page.close();
+    }
+
+    // 32. the drawing leaves the caption clear on a phone (27 Dec 2026: eight
+    // benches printed their own labels through it). The caption is its own
+    // element, so the canvas is read alone, inside the caption's box: a label
+    // or a line is bright ink, the faint grid (up to a quarter white) is not.
+    {
+        const page = await newPage(PHONE, url);
+        await page.goto(url, { waitUntil: 'networkidle' });
+        await page.waitForSelector('[aria-label="Stage"] canvas', { timeout: 15000 });
+        const play = page.locator('button', { hasText: /Play the bench/ }).first();
+        if (await play.count()) { await play.click(); await page.waitForTimeout(800); }
+        const depthBtn = (label) => page.locator('[aria-label="What the bench does for you"] button', { hasText: new RegExp('^' + label + '$') });
+        const levels = (await depthBtn('Core').count()) ? ['Core', 'A-level', 'Extension'] : [null];
+        const readClear = () => page.evaluate(() => {
+            const stage = document.querySelector('[aria-label="Stage"]');
+            const canvas = stage.querySelector('canvas');
+            const note = stage.querySelector('[class*="stageNote"]');
+            if (!note) return null;
+            const n = note.getBoundingClientRect(); const c = canvas.getBoundingClientRect();
+            const k = canvas.width / c.width;
+            const { data } = canvas.getContext('2d').getImageData(Math.round((n.left - c.left) * k), Math.round((n.top - c.top) * k), Math.round(n.width * k), Math.round(n.height * k));
+            let ink = 0;
+            for (let i = 0; i < data.length; i += 4) if ((0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) * (data[i + 3] / 255) > 77) ink += 1;
+            const over = [...stage.children].filter((el) => {
+                if (el === canvas || el === note || /begin|tip/i.test(el.className)) return false;
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && r.left < n.right && r.right > n.left && r.top < n.bottom && r.bottom > n.top;
+            }).map((el) => el.textContent.trim().slice(0, 24));
+            return { ink: Math.round(ink / (k * k)), over, height: Math.round(n.height) };
+        });
+        for (const lv of levels) {
+            if (lv) await depthBtn(lv).click();
+            await page.waitForTimeout(900);
+            const name = lv ? lv.toLowerCase() : 'the stage';
+            let ink = 0; let height = 0; const over = new Set();
+            for (let i = 0; i < 5; i += 1) {
+                const r = await readClear();
+                if (!r) { ink = -1; break; }
+                ink = Math.max(ink, r.ink); height = r.height; r.over.forEach((o) => over.add(o));
+                await page.waitForTimeout(200);
+            }
+            if (ink < 0) { fail(url, PHONE, 'no stage note to read'); break; }
+            if (ink > 12) fail(url, PHONE, `the drawing runs under the caption at ${name} (${ink} bright px inside its ${height} px)`);
+            else if (over.size) fail(url, PHONE, `an overlay sits on the caption at ${name}: ${[...over].join('; ')}`);
+            else ok(`on a phone the drawing leaves the caption clear at ${name}`);
+        }
         await page.close();
     }
 }
