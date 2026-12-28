@@ -3,6 +3,8 @@
 // Explore teal for wayfinding) instead of the old "Interactive Resources" hub look.
 // Every tool is listed under its topic, so nothing hides behind a hover, and a topic
 // without a bench yet is named once, still linked.
+// 27 Dec 2026 (Mike's "Yes, build it"): the history rooms lead, then the 3D rooms, then the benches. The old
+// /topic/<id> pages now go to the member site's topic pages (vercel.json); /#<id> opens a topic here.
 
 import { getAllTopicDefs } from '@/lib/topics';
 import { getResource } from '@/lib/resources';
@@ -10,11 +12,12 @@ import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
 import { inOrder, sheetHref, pageHref } from '@/lib/workshop-benches';
 import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
 import CommandPalette from '@/components/CommandPalette';
+import rooms from '@/lib/rooms.json';
 import s from './explore-home.module.css';
 
 export const metadata = {
-    title: { absolute: 'Explore: benches you play | Music Tech Studio' },
-    description: 'Benches for the Edexcel A level in Music Technology: machines drawn on screen that you play, every control making a sound. Every bench is free to use.',
+    title: { absolute: 'Explore: studios and equipment you play | Music Tech Studio' },
+    description: 'Studios from 1952 to now, 3D recording rooms and benches for the Edexcel A level in Music Technology. You do the job yourself and hear the result. One Microphone, 1952 and every bench are free.',
     alternates: { canonical: '/' },
 };
 
@@ -24,7 +27,15 @@ const AREAS = [
     { num: '+', name: 'Across every topic', test: (t) => t.id === 'general' },
 ];
 
-const ROOMS = [
+const WORKSHOPS = 'https://workshops.musictechstudio.co.uk';
+const DATED = rooms.history.filter((r) => r.dated);
+const ACROSS = rooms.history.filter((r) => !r.dated);
+const FREE_ROOM = rooms.history.find((r) => r.free);
+// A Second Kit has no picture of its own: it is the next step after Miking the Kit, so it sits on that card.
+const SECOND_KIT = rooms.rooms.find((r) => r.slug === 'kit-room-2');
+const ROOMS_3D = rooms.rooms.filter((r) => r !== SECOND_KIT);
+
+const READING = [
     { name: 'The Library', href: 'https://member.musictechstudio.co.uk/the-library', desc: 'Every book behind the course, with the reading list as a shelf.' },
     { name: 'The Reading Room', href: 'https://member.musictechstudio.co.uk/reading-room', desc: 'Take a volume down from the shelf and turn it over.' },
 ];
@@ -43,19 +54,51 @@ function toolsFor(topic) {
     return inOrder(own, topic.id);
 }
 
+function RoomCard({ room, wide }) {
+    return (
+        <li className={s.room}>
+            <a href={WORKSHOPS + room.path}>
+                <img src={`/explore/rooms/${room.slug}.webp`} alt="" width="720" height={wide ? 405 : 540} loading="lazy"
+                    className={wide ? s.roomPicWide : s.roomPic} />
+                <span className={s.roomHead}>
+                    {room.when ? <span className={s.roomWhen}>{room.when}</span> : null}
+                    <span className={s.roomName}>{room.name}</span>
+                    {room.free ? <span className={s.free}>Free</span> : <><MembersWord /><MembersTag /></>}
+                </span>
+                <span className={s.roomLine}>{room.line}</span>
+            </a>
+            {room.slug === 'kit-room' ? (
+                <p className={s.roomNext}>Then <a href={WORKSHOPS + SECOND_KIT.path}>{SECOND_KIT.name}</a>, with new faults and less help.</p>
+            ) : null}
+        </li>
+    );
+}
+
+function Head({ id, name, count }) {
+    return (
+        <header className={`${s.areaHead} bar`}>
+            <div className={`${s.areaInner} inner`}>
+                <h2 id={id} className={`${s.display} ${s.areaName}`}>{name}</h2>
+                <span className={s.areaCount}>{count}</span>
+            </div>
+        </header>
+    );
+}
+
 function Topic({ topic }) {
     const tools = toolsFor(topic);
     const chapter = chapterUrl(topic.id);
-    // one Explore: its topic opens that page; more than one: the topic page, to choose from
-    const href = tools.length === 1 ? pageHref(tools[0]) : `/topic/${topic.id}`;
+    // one Explore: its topic opens that page; more than one: each is named below, so the name is not a link
+    const href = tools.length === 1 ? pageHref(tools[0]) : null;
+    const picture = <img src={`/explore/${topic.id}.webp`} alt="" width="132" height="132" loading="lazy" />;
     return (
-        <li className={s.topic}>
-            <a className={s.pic} href={href} tabIndex={-1} aria-hidden="true">
-                <img src={`/explore/${topic.id}.webp`} alt="" width="132" height="132" loading="lazy" />
-            </a>
+        <li className={s.topic} id={topic.id}>
+            {href
+                ? <a className={s.pic} href={href} tabIndex={-1} aria-hidden="true">{picture}</a>
+                : <span className={s.pic}>{picture}</span>}
             <div>
                 <div className={s.topicHead}>
-                    <h3 className={s.topicName}><a href={href}>{topic.name}</a></h3>
+                    <h3 className={s.topicName}>{href ? <a href={href}>{topic.name}</a> : topic.name}</h3>
                     {topic.specRef ? <span className={s.spec}>{topic.specRef}</span> : null}
                 </div>
                 {chapter ? (
@@ -91,27 +134,51 @@ export default function ExploreHome() {
             <main className={s.wrap}>
                 <header className={s.hero}>
                     <div>
-                        <h1 className={`${s.display} ${s.title}`}>Turn a control.<br />Hear it change.</h1>
+                        <h1 className={`${s.display} ${s.title}`}>Go into the studio.<br />Make the record.</h1>
                         <p className={s.lede}>
-                            {toolCount} benches on {benches.length} topics of the Edexcel A level, all free. A lesson shows you
-                            something step by step. Here you practise it on the equipment: turn a control, and the
-                            drawing moves with the sound.
+                            Each history room puts you in a studio of its time with a record to make. In 1952 that
+                            is one microphone and one take, so you balance the band by moving the players.
                         </p>
-                        {/* 22 Dec 2026 (Mike: the Lessons page says its lessons have worksheets; "the same thing needs to be done now for Explore") */}
                         <p className={s.lede} style={{ marginTop: 0 }}>
-                            Every Explore has a worksheet for class or homework: numbered steps beside pictures of the
-                            screen, then questions. The worksheets and their answers are for members, and{' '}
-                            <a href="/explore/eq-bench#pack">the EQ bench worksheet</a> is free.
+                            One Microphone, 1952 and all {toolCount} <a href="#benches">benches</a> are free, with no
+                            sign-in. The other history rooms and the <a href="#rooms">3D rooms</a> are for members.
                         </p>
                         <CommandPalette />
                     </div>
-                    {/* one real bench on the right, as Figures and Lessons show their real thing (Mike, 24 Nov 2026) */}
-                    <a className={s.shot} href="/dynamics-bench">
-                        <img src="/explore-hero-dynamics.webp" width="1600" height="828"
-                            alt="The Dynamics bench: a compressor's transfer curve beside two bars of drums, with the threshold, ratio, attack and release knobs below" />
-                        <span className={s.shotCap}><span>Dynamics bench, 1.9</span><span className={s.shotGo}>Play it</span></span>
+                    <a className={s.shot} href={WORKSHOPS + FREE_ROOM.path}>
+                        <img src="/explore/rooms/one-microphone-wide.webp" width="1600" height="800"
+                            alt="One Microphone, 1952: a studio floor with a double bass, drums, a guitar amp and a music stand around one microphone" />
+                        <span className={s.shotCap}><span>One Microphone, 1952</span><span className={s.shotGo}>Go in, free</span></span>
                     </a>
                 </header>
+
+                <section className={s.area} aria-labelledby="history">
+                    <Head id="history" name="History rooms" count={`${rooms.history.length} rooms`} />
+                    <ol className={s.rooms3}>{DATED.map((r) => <RoomCard key={r.slug} room={r} />)}</ol>
+                    <h3 className={s.across}>Across the years</h3>
+                    <ul className={s.rooms4}>{ACROSS.map((r) => <RoomCard key={r.slug} room={r} />)}</ul>
+                </section>
+
+                <section className={s.area} aria-labelledby="rooms">
+                    <Head id="rooms" name="3D rooms: recording and mixing" count={`${rooms.rooms.length} rooms`} />
+                    <ul className={s.rooms3}>{ROOMS_3D.map((r) => <RoomCard key={r.slug} room={r} wide />)}</ul>
+                </section>
+
+                <section className={s.benchesIntro} aria-labelledby="benches">
+                    <h2 id="benches" className={`${s.display} ${s.benchesName}`}>Benches</h2>
+                    <div>
+                        <p>
+                            {toolCount} benches on {benches.length} topics of the Edexcel A level, all free. Turn a
+                            control, and the drawing moves with the sound. The few machines listed beside them
+                            are marked Members.
+                        </p>
+                        {/* 22 Dec 2026 (Mike: the Lessons page says its lessons have worksheets; "the same thing needs to be done now for Explore") */}
+                        <p>
+                            Every bench has a worksheet for class or homework. The worksheets and their answers are for
+                            members, and <a href="/explore/eq-bench#pack">the EQ bench worksheet</a> is free.
+                        </p>
+                    </div>
+                </section>
 
                 {AREAS.map((area) => {
                     const list = withTools.filter(area.test);
@@ -140,7 +207,7 @@ export default function ExploreHome() {
                             <p className={s.comingText}>These topics have no bench yet. Their chapters are already free to read.</p>
                             <ul className={s.comingList}>
                                 {without.map((t) => (
-                                    <li key={t.id}>
+                                    <li key={t.id} id={t.id}>
                                         <a href={chapterUrl(t.id) || `/topic/${t.id}`}>
                                             {t.name}{t.specRef ? <> <span className={s.spec}>{t.specRef}</span></> : null}
                                         </a>
@@ -155,7 +222,7 @@ export default function ExploreHome() {
                     <section aria-labelledby="rooms-h">
                         <h2 id="rooms-h" className={`${s.display} ${s.alsoHead}`}>Reading and maps</h2>
                         <ul className={s.alsoList}>
-                            {ROOMS.map((r) => (
+                            {READING.map((r) => (
                                 <li key={r.name}>
                                     <a href={r.href}>{r.name}</a>
                                     {r.members ? <span className={s.members}>For members</span> : null}

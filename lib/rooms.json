@@ -1,0 +1,184 @@
+{
+  "_note": "The history rooms and the 3D rooms, as the public Explore page shows them. The history rooms are a copy of the member site's one list (grades-dashboard lib/member/historyRooms.js): when a room is added or freed there, change it here too. Pictures: public/explore/rooms/<slug>.webp.",
+  "history": [
+    {
+      "slug": "one-microphone",
+      "when": "1952",
+      "dated": true,
+      "name": "One Microphone",
+      "line": "Balance a band by moving the players, then splice two takes.",
+      "path": "/one-microphone/",
+      "free": true
+    },
+    {
+      "slug": "four-tracks-make",
+      "when": "1966",
+      "dated": true,
+      "name": "Four Tracks",
+      "line": "Make your own record by bouncing six parts onto four tracks.",
+      "path": "/four-tracks-make/",
+      "free": false
+    },
+    {
+      "slug": "one-note",
+      "when": "1972",
+      "dated": true,
+      "name": "One Note",
+      "line": "Tune a portable synth, set up a bass sound by hand, then play a lead.",
+      "path": "/one-note/",
+      "free": false
+    },
+    {
+      "slug": "side-b",
+      "when": "1974",
+      "dated": true,
+      "name": "Side B",
+      "line": "Mute tracks, throw a word into the tape echo, then mix your own dub.",
+      "path": "/side-b/",
+      "free": false
+    },
+    {
+      "slug": "twenty-four",
+      "when": "1976",
+      "dated": true,
+      "name": "Twenty-Four Tracks",
+      "line": "Replace a wrong note, mix by hand, then cut and join the master tape.",
+      "path": "/twenty-four/",
+      "free": false
+    },
+    {
+      "slug": "sixteen-steps",
+      "when": "1984",
+      "dated": true,
+      "name": "Sixteen Steps",
+      "line": "Program a beat, play in a bass line over MIDI, then quantise it.",
+      "path": "/sixteen-steps/",
+      "free": false
+    },
+    {
+      "slug": "ten-seconds",
+      "when": "1987",
+      "dated": true,
+      "name": "Ten Seconds",
+      "line": "Fit a bar of drums into a nearly full sampler, then make a new beat.",
+      "path": "/ten-seconds/",
+      "free": false
+    },
+    {
+      "slug": "too-clean",
+      "when": "1994",
+      "dated": true,
+      "name": "Too Clean",
+      "line": "Distort a voice, drums and guitar, then choose which part stays clean.",
+      "path": "/too-clean/",
+      "free": false
+    },
+    {
+      "slug": "unlimited",
+      "when": "2006",
+      "dated": true,
+      "name": "Unlimited",
+      "line": "Comp a vocal, correct its pitch and automate its level, then use a limiter.",
+      "path": "/unlimited/",
+      "free": false
+    },
+    {
+      "slug": "one-song-eight-studios",
+      "when": "1952 to 2006",
+      "dated": false,
+      "name": "One Song, Eight Studios",
+      "line": "Hear one song change from studio to studio, then go into any of the eight.",
+      "path": "/one-song-eight-studios/",
+      "free": false
+    },
+    {
+      "slug": "six-records",
+      "when": "1952 to 2006",
+      "dated": false,
+      "name": "One Song, Six Records",
+      "line": "Put six recordings of one song in date order by ear, and say why.",
+      "path": "/six-records/",
+      "free": false
+    },
+    {
+      "slug": "one-snare",
+      "when": "1950s to 2000s",
+      "dated": false,
+      "name": "One Snare, Six Decades",
+      "line": "Make each decade’s snare sound, then tell a record’s age from its snare.",
+      "path": "/one-snare/",
+      "free": false
+    },
+    {
+      "slug": "two-versions",
+      "when": "1966 and 2020s",
+      "dated": false,
+      "name": "One Song, Two Versions",
+      "line": "Compare two recordings of one song by ear, and write two points.",
+      "path": "/two-versions/",
+      "free": false
+    }
+  ],
+  "rooms": [
+    {
+      "slug": "kit-room",
+      "name": "Miking the Kit",
+      "line": "Say what each mic on a drum kit hears, then prove it by ear.",
+      "path": "/kit-room/"
+    },
+    {
+      "slug": "kit-room-2",
+      "name": "A Second Kit",
+      "line": "A new kit and new faults: find what is wrong with each mic, with less help.",
+      "path": "/kit-room-2/"
+    },
+    {
+      "slug": "amp-room",
+      "name": "Miking the Amp",
+      "line": "Move one mic across a guitar amp and hear the tone change.",
+      "path": "/amp-room/"
+    },
+    {
+      "slug": "bass-room",
+      "name": "DI and Mic",
+      "line": "Record a bass through a DI box and an amp mic, then make the two add up.",
+      "path": "/bass-room/"
+    },
+    {
+      "slug": "acoustic-room",
+      "name": "Two Mics, One Acoustic",
+      "line": "One mic at the body, one at the neck, then a check in mono.",
+      "path": "/acoustic-room/"
+    },
+    {
+      "slug": "vocal-booth",
+      "name": "The Vocal Booth",
+      "line": "Set up a condenser mic, a pop shield and headphones.",
+      "path": "/vocal-booth/"
+    },
+    {
+      "slug": "stereo-room",
+      "name": "The Stereo Pair",
+      "line": "Set up a spaced pair, an X-Y pair and mid-side over a kit.",
+      "path": "/stereo-room/"
+    },
+    {
+      "slug": "eq-room",
+      "name": "Kick and Bass",
+      "line": "Give a kick drum and a bass guitar their own space with EQ.",
+      "path": "/eq-room/"
+    },
+    {
+      "slug": "mix-room",
+      "name": "Mix the Band",
+      "line": "Find what is wrong with ten raw tracks, then fix it by ear.",
+      "path": "/mix-room/"
+    },
+    {
+      "slug": "live-room",
+      "name": "The Live Room",
+      "line": "Watch a sound leave the speaker, bounce off the walls and reach the mic.",
+      "path": "/live-room/"
+    }
+  ]
+}
