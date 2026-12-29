@@ -123,7 +123,7 @@
     {
       "slug": "kit-room",
       "name": "Miking the Kit",
-      "line": "Say what each mic on a drum kit hears, then prove it by ear.",
+      "line": "Predict what each microphone on a drum kit will pick up, then listen to see if you were right.",
       "path": "/kit-room/"
     },
     {
@@ -141,13 +141,13 @@
     {
       "slug": "bass-room",
       "name": "DI and Mic",
-      "line": "Record a bass through a DI box and an amp mic, then make the two add up.",
+      "line": "Record a bass through a DI box and an amp mic, then get the two signals working together.",
       "path": "/bass-room/"
     },
     {
       "slug": "acoustic-room",
       "name": "Two Mics, One Acoustic",
-      "line": "One mic at the body, one at the neck, then a check in mono.",
+      "line": "Record an acoustic guitar with one mic near the body and one near the neck, then check how they sound together in mono.",
       "path": "/acoustic-room/"
     },
     {

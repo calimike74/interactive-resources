@@ -70,7 +70,7 @@ function RoomCard({ room, wide }) {
                 <span className={s.roomLine}>{room.line}</span>
             </a>
             {room.slug === 'kit-room' ? (
-                <p className={s.roomNext}>Then <a href={WORKSHOPS + SECOND_KIT.path}>{SECOND_KIT.name}</a>, with new faults and less help.</p>
+                <p className={s.roomNext}>When you&apos;ve done that, try <a href={WORKSHOPS + SECOND_KIT.path}>{SECOND_KIT.name}</a>. It has different problems and gives you less help.</p>
             ) : null}
         </li>
     );
@@ -136,13 +136,14 @@ export default function ExploreHome() {
                 <div className={s.top}><CommandPalette /></div>
                 <header className={s.hero}>
                     <div>
-                        <h1 className={`${s.display} ${s.title}`}>Go into the studio.<br />Make the record.</h1>
+                        <h1 className={`${s.display} ${s.title}`}>Work in the studio yourself</h1>
                         <p className={s.lede}>
-                            Explore is where you use the technology yourself. Move it, turn it, and hear what changes.
+                            This is where you get to use the equipment. You can move microphones, change settings and hear
+                            what difference it makes.
                         </p>
                         <p className={s.lede} style={{ marginTop: 0 }}>
-                            Everything is collected on this page. Most topics also have their own Explore tab, with
-                            the rooms and tools for that topic.
+                            Everything is listed on this page. If you&apos;re working on one topic, you&apos;ll usually find its
+                            rooms and tools under the Explore tab on that topic&apos;s page too.
                         </p>
                     </div>
                     <a className={s.shot} href={WORKSHOPS + FREE_ROOM.path}>
@@ -158,11 +159,11 @@ export default function ExploreHome() {
                     <ul className={s.parts}>
                         <li>
                             <a href="#history">History rooms</a>
-                            <p>Work in a studio from a particular year. You solve a recording problem with the equipment they had.</p>
+                            <p>Work in a studio from a particular year, using only the equipment they had at the time.</p>
                         </li>
                         <li>
                             <a href="#rooms">3D rooms</a>
-                            <p>Do one recording or mixing job: put microphones on a drum kit, or fit a kick and a bass together.</p>
+                            <p>Take on one recording or mixing job, such as putting microphones on a drum kit or making a kick and a bass work together.</p>
                         </li>
                         <li>
                             <a href="#benches">Tools</a>
@@ -191,13 +192,13 @@ export default function ExploreHome() {
                     <Head id="history" name="History rooms" count={`${rooms.history.length} rooms`} />
                     <div className={s.roomsIntro}>
                         <p>
-                            In a history room you do a recording job from that year, with the equipment they had. You move
-                            the players, program the drum machine, set up a sound on the synthesiser, or cut the tape.
+                            Each history room gives you a recording job from that year. Depending on the room, you might
+                            move the players, program a drum machine, set up a synth sound or cut the tape.
                         </p>
                         <p>
-                            The room guides you one step at a time, asks you questions,
-                            and lets you hear every change you make. The nine below run from 1952 to 2006.
-                            One Microphone is free. The rest come with membership.
+                            You&apos;re guided through it one step at a time, with questions along the way, and you can hear
+                            every change you make. The nine rooms below run from 1952 to 2006. One Microphone is free and
+                            the others come with membership.
                         </p>
                     </div>
                     <ol className={s.rooms3}>{DATED.map((r) => <RoomCard key={r.slug} room={r} />)}</ol>
@@ -214,14 +215,12 @@ export default function ExploreHome() {
                     <h2 id="benches" className={`${s.display} ${s.benchesName}`}>Tools</h2>
                     <div>
                         <p>
-                            {toolCount} tools on {benches.length} topics of the Edexcel A level, all free. Turn a
-                            control, and the drawing moves with the sound. Four 3D models are listed beside them,
-                            marked Members.
+                            There are {toolCount} free tools covering {benches.length} topics. When you change a setting you
+                            hear it, and you see it on the diagram too. The four 3D models listed with them are for members.
                         </p>
                         {/* 22 Dec 2026 (Mike: the Lessons page says its lessons have worksheets; "the same thing needs to be done now for Explore") */}
                         <p>
-                            If you&apos;re a member, you also get a worksheet for each tool, with the answers. Use them in
-                            class or at home. <a href="/explore/eq-bench#pack">See the EQ worksheet, free</a>.
+                            Members also get a worksheet with answers for each tool, to use in class or at home. <a href="/explore/eq-bench#pack">See the EQ worksheet, free</a>.
                         </p>
                     </div>
                 </section>
