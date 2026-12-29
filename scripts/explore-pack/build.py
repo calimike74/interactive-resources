@@ -310,7 +310,7 @@ def build(slug):
     G = {3: [1, 3, 5], 4: [1, 2, 4, 5]}[len(x["run"])]
     scale = min(1, 20 / max(n for n, _ in x["run"]))    # the lesson page draws a phone's bars at 5% a minute, so 20 is the widest
     period = "\n".join(f'      <button type="button" style="--f:{n * scale:g}" class="g{g}" data-show="worksheet"><i></i><b>{n} min</b><span>{E(t)}</span></button>' for (n, t), g in zip(x["run"], G))
-    steps = "\n".join(f'      <li><span class="n display">{i}</span><span class="k {kw}">{k}</span><p><b>{E(t)}{"" if t[-1] in ".?!" else "."}</b> {E(l)}</p></li>' for i, (t, k, kw, l, _) in enumerate(secs, 1))
+    steps = "\n".join(f'      <li><span class="n display">{i}</span><span class="k {kw}">{k}</span><p><b>{E(t)}{"" if t[-1] in ".?!" else "."}</b> {E(l.replace("**", ""))}</p></li>' for i, (t, k, kw, l, _) in enumerate(secs, 1))
     a = every(); i = [z[0] for z in a].index(slug); pair = {x["topic"]} | ({"microphones", "stereo"} if slug in ("inside-the-microphone", "the-recording-angle") else set()); same = [z for z in a if z[2] in pair]; rest = [z for z in a[i + 1:] + a[:i] if z[2] not in pair]
     others = [f'        <li><span class="n display">{z[3]}</span><div><h3><a href="/explore/{z[0]}">{z[1]}</a> {MEM if z[4] else FREE}</h3><p>{TOPICS[z[2]]["name"]}, with a worksheet</p></div></li>' for z in ([z for z in same if z[0] != slug] + rest)[:3]]
     note = "" if free else f'\n        <p class="note">{LOCK}The worksheet and its answers are for members, on the member site\'s Worksheets page. <a href="{MEMBER}/?start">Join for £39 a year</a>.</p>'

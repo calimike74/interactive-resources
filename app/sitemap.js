@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { getAllResources } from '@/lib/resources';
 
 export const dynamic = 'force-static';
@@ -19,8 +19,9 @@ export default function sitemap() {
     priority: 0.8,
   }));
 
-  // Every Explore's own page (public/explore/<slug>/index.html)
-  const explorePages = readdirSync('public/explore', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => ({
+  // Every Explore's own page (public/explore/<slug>/index.html). A folder of
+  // shared files, such as rooms/, has no page of its own and is left out.
+  const explorePages = readdirSync('public/explore', { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(`public/explore/${d.name}/index.html`)).map((d) => ({
     url: `${baseUrl}/explore/${d.name}`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
