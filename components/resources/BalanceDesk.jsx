@@ -1092,7 +1092,7 @@ export default function BalanceDesk({ back }) {
             render: () => (
                 <>
                     <h2>Balance and blend, in the spec&apos;s words</h2>
-                    <p>Balance is the level of every part against every other; blend is whether they sit together as one sound. Raw multitrack stems often arrive at mismatched levels, so we judge the mix by ear rather than by fader position. Everything on this bench builds that judgement: what sits on top, what clashes, and where each part lives.</p>
+                    <p>Balance is the level of every part against every other; blend is whether they sit together as one sound. Raw multitrack stems often arrive at mismatched levels, so we judge the mix by ear rather than by fader position. Everything in this tool builds that judgement: what sits on top, what clashes, and where each part lives.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Balance</dt><dd>The relative level of every part in the track. In a strong pop mix, every part blends smoothly and the lead vocal sits clearly on top.</dd>
@@ -1109,7 +1109,7 @@ export default function BalanceDesk({ back }) {
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>Fader</td><td>The track&apos;s volume slider in the mixer section</td><td>The channel strip&apos;s fader in the Mixer</td></tr>
                             <tr><td>Pan</td><td>The pan dial above the fader</td><td>The pan knob on the channel strip</td></tr>
@@ -1141,7 +1141,7 @@ export default function BalanceDesk({ back }) {
                     <p>Raw stems often arrive at completely mismatched volumes, so students need to listen closely rather than aiming for tidy fader lines.</p>
                     <p>Leaving the drums too quiet is the most common fault, followed by letting a synth pad or backing vocal crowd the lead. In pop and rock tracks, the lead vocal sits on top and the drums provide the drive underneath it.</p>
                     <p>A part that arrives loud should not stay loud: leaving bass or backing vocals untouched can swamp the mix, while pulling the bass too far down strips away the weight. Aim for a mix where every part is present, the lead vocal is clear, nothing dominates or disappears, and shared frequencies are separated by level, pan or EQ.</p>
-                    <p>Those are the moves on this bench: press <b>As supplied</b> and say which part is on top and which is missing; press <b>Drums too quiet</b> and say what the mix has lost; press <b>Bass and BVs loud</b> and hold the reference; press <b>Synth over the vocal</b>, switch to A-level, and read the shaded region.</p>
+                    <p>Those are the moves in this tool: press <b>As supplied</b> and say which part is on top and which is missing; press <b>Drums too quiet</b> and say what the mix has lost; press <b>Bass and BVs loud</b> and hold the reference; press <b>Synth over the vocal</b>, switch to A-level, and read the shaded region.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>As supplied</b>, play, and balance the five parts by ear before you hold the reference. Then hold it. Say which part you were furthest out on, and whether the fader position would have told you.</li>
@@ -1409,7 +1409,7 @@ export default function BalanceDesk({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>Five raw stems of one song, arriving at mismatched levels. Headphones help.</small>
                         </span>
                     </button>

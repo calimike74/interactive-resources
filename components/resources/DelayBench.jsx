@@ -88,7 +88,7 @@ const PATTERNS = {
 const SOURCE_IDS = ['drums', 'electronic', 'vocal', 'stab'];
 
 const CODE = topicLabel('delay'); // the topic's one name, lib/naming.json
-const TITLE = 'Delay bench';
+const TITLE = 'Delay tool';
 const ORIENT = 'Each pale mark is a hit; the coloured ones to its right are its repeats, one colour per trip round the loop.';
 
 const GEN_VARS = ['--gen-1', '--gen-2', '--gen-3', '--gen-4', '--gen-5', '--gen-6'];
@@ -743,7 +743,7 @@ export default function DelayBench({ back }) {
             render: () => (
                 <>
                     <h2>Delay, in the spec&apos;s words</h2>
-                    <p>The six controls on this bench are the six things an exam answer about delay is built from.</p>
+                    <p>The six controls in this tool are the six things an exam answer about delay is built from.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Delay time</dt><dd>How long after the original each repeat arrives, in milliseconds, or as a note value when synced to tempo.</dd>
@@ -756,7 +756,7 @@ export default function DelayBench({ back }) {
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>Time / Sync</td><td>Delay: Time, Sync, note buttons</td><td>Tape Delay: Delay Time, Note</td></tr>
                             <tr><td>Feedback</td><td>Delay: Feedback</td><td>Tape Delay: Feedback</td></tr>
@@ -785,19 +785,19 @@ export default function DelayBench({ back }) {
                     <p>The stage is showing you the feedback loop itself. Each repeat is the one before it, scaled by the Feedback amount and pushed along by the Delay time. Once you can see that, you will not confuse feedback with volume or distortion.</p>
                     <h3>Three common delay mistakes</h3>
                     <p>Watch out for three habits when judging a vocal delay. First, high feedback gives too many repeats that blur into the next line; feedback controls repeat count, not distortion. Second, always check whether the delay time is synced to the tempo by working out the note value from the BPM. Third, repeats that swing from side to side (ping-pong) are there to create stereo width, so putting them back in mono would narrow the sound rather than fix it.</p>
-                    <p>Those three mistakes are your three moves on this bench: raise Feedback and count the repeats; switch Sync to 1/8 and watch them land on the beat; set Ping-pong and hear why repeats on both sides are the point, not a mistake.</p>
+                    <p>Those three mistakes are your three moves in this tool: raise Feedback and count the repeats; switch Sync to 1/8 and watch them land on the beat; set Ping-pong and hear why repeats on both sides are the point, not a mistake.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Practice task</b>, switch the bench to A-level, and judge all six settings from what you hear before you read the three mistakes above. Then fix it.</li>
+                        <li>Press <b>Practice task</b>, switch the tool to A-level, and judge all six settings from what you hear before you read the three mistakes above. Then fix it.</li>
                         <li>Hold the dry button while it plays, let go, and say out loud what came back.</li>
-                        <li>Set Time by ear until the repeats sit on the beat at 110 BPM, then switch Sync on and compare your number with the bench&apos;s.</li>
+                        <li>Set Time by ear until the repeats sit on the beat at 110 BPM, then switch Sync on and compare your number with the tool&apos;s.</li>
                         <li>Push Feedback to 100% and decide when you would turn it down. Then ask what the limiter is doing for you.</li>
                         <li>Pick Long tail and work out why the later repeats are duller, before you look at High cut.</li>
                     </ul>
                     <h3>Exam practice</h3>
                     <ExamCallout
                         prompt="A producer wants exactly three audible repeats that fade away. Which control, and roughly where?"
-                        answer="Feedback, set low to moderate (around 30 to 40% on this bench). The delay time sets how far apart the three repeats are, not how many there are."
+                        answer="Feedback, set low to moderate (around 30 to 40% in this tool). The delay time sets how far apart the three repeats are, not how many there are."
                     />
                     <ExamCallout
                         prompt="The repeats sound duller than the original. On a tape delay, what is responsible?"
@@ -820,7 +820,7 @@ export default function DelayBench({ back }) {
                     <a className={styles.conn} href={topicHref('eq-filters')}>
                         <i>1.11 EQ and filters</i>
                         <b>Why repeats darken</b>
-                        <span>High cut on this bench is a low-pass filter in the feedback loop. The EQ topic shows what a low-pass filter does to a sound.</span>
+                        <span>High cut in this tool is a low-pass filter in the feedback loop. The EQ topic shows what a low-pass filter does to a sound.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('balance-blend')}>
                         <i>1.13 Balance and blend</i>
@@ -961,7 +961,7 @@ export default function DelayBench({ back }) {
                 <div className={styles.meaning} data-ext={maths && state.sync ? 'true' : undefined}>
                     {maths && state.sync ? `60,000 ÷ ${state.bpm} = ${beatMs} ms per beat` : 'the gap between one repeat and the next'}
                 </div>
-                <Why>The gap between one repeat and the next. Under about 120 ms the ear hears a thickening rather than an echo. Drag the dial to set it by hand; pick a note value and the bench takes it from the tempo instead.</Why>
+                <Why>The gap between one repeat and the next. Under about 120 ms the ear hears a thickening rather than an echo. Drag the dial to set it by hand; pick a note value and the tool takes it from the tempo instead.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secFeedback}`} data-teach={teach || undefined}>
@@ -1108,7 +1108,7 @@ export default function DelayBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>Real drums through a real delay. Headphones help.</small>
                         </span>
                     </button>

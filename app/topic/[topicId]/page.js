@@ -59,7 +59,7 @@ export default async function TopicPage({ params }) {
     const extra = workshopExplores(topic.id);
     const listed = inOrder(tools, topic.id);
     const count = listed.length;
-    const noun = extra.some(r => r.machine) && !tools.length ? 'machine' : 'bench';
+    const noun = extra.some(r => r.machine) && !tools.length ? 'machine' : 'tool';
     const sheetLink = (r) => (sheetHref(r) ? <a className={`${h.sheet} ${s.sheet}`} href={sheetHref(r)}>Worksheet<span className={h.srOnly}> for {r.title}</span></a> : null);
     const chapter = chapterUrl(topic.id);
     const walkthrough = hasLearnContent(topic.id);
@@ -74,7 +74,7 @@ export default async function TopicPage({ params }) {
                 <header className={s.hero}>
                     <img className={s.pic} src={`/explore/${topic.id}.webp`} alt="" width="200" height="200" />
                     <div className={s.heroText}>
-                        <p className={s.eyebrow}>{noun === 'machine' ? 'On Explore for' : 'The benches for'}</p>
+                        <p className={s.eyebrow}>{noun === 'machine' ? 'On Explore for' : 'The tools for'}</p>
                         <h1 className={`${h.display} ${s.title}`}>{topic.name}</h1>
                         {chapter ? (
                             <p className={s.home}>
@@ -87,7 +87,7 @@ export default async function TopicPage({ params }) {
                 <div className={s.body}>
                     <section aria-labelledby="tools-h" className={s.main}>
                         <h2 id="tools-h" className={`${h.display} ${s.head}`}>
-                            {count ? `${count} ${count === 1 ? noun : 'benches'}` : 'No bench yet'}
+                            {count ? `${count} ${count === 1 ? noun : 'tools'}` : 'No tool yet'}
                         </h2>
                         {count ? (
                             <ul className={s.tools}>
@@ -106,7 +106,7 @@ export default async function TopicPage({ params }) {
                             </ul>
                         ) : (
                             <p className={s.none}>
-                                The benches for this topic are still being built.
+                                The tools for this topic are still being built.
                                 {chapter ? <> The <a href={chapter}>chapters</a> are already free to read.</> : null}
                                 {nearest ? <> Meanwhile, try <a href={`/topic/${nearest.id}`}>{nearest.name}</a>.</> : null}
                             </p>

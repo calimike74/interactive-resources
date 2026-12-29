@@ -44,7 +44,7 @@ import { topicLabel } from '@/lib/naming';
 // series, the same biquad, the same four straight lines on the envelope.
 
 const CODE = topicLabel('synthesis'); // the topic's one name, lib/naming.json
-const TITLE = 'Synth bench';
+const TITLE = 'Synth tool';
 const FILES = {};
 const ORIENTS = {
     core: 'The wave leaving the synth and its harmonics, the filter drawn over them in gold. Drag the dot; play the keys.',
@@ -1571,16 +1571,16 @@ export default function SynthBench({ back }) {
             render: () => (
                 <>
                     <h2>Synthesis, in the spec&apos;s words</h2>
-                    <p>We build sounds by selecting and mixing sine, triangle, pulse, square and saw waveforms; shaping them with low-pass and high-pass filters with cutoff and resonance; controlling them with ADSR envelopes and a low frequency oscillator mapped to filter cutoff or pitch; and choosing oscillator octave, tuning, monophonic or polyphonic voicing and portamento. This bench lays those controls out on a classic 1980s-style analogue synth panel, split into LFO, VCO, source mixer, VCF, VCA and ENV. Name each section for what it is, not only by its label.</p>
+                    <p>We build sounds by selecting and mixing sine, triangle, pulse, square and saw waveforms; shaping them with low-pass and high-pass filters with cutoff and resonance; controlling them with ADSR envelopes and a low frequency oscillator mapped to filter cutoff or pitch; and choosing oscillator octave, tuning, monophonic or polyphonic voicing and portamento. This tool lays those controls out on a classic 1980s-style analogue synth panel, split into LFO, VCO, source mixer, VCF, VCA and ENV. Name each section for what it is, not only by its label.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>VCO</dt><dd>The voltage-controlled oscillator, the sound source: a repeating wave at a chosen pitch. This panel&apos;s VCO gives a pulse and a second wave (saw, triangle or sine) at once, mixed below. A second VCO a few cents from the first beats against it, which is detune.</dd>
                         <dt>Source mixer</dt><dd>What goes into the filter, each at its own level: the pulse, the second wave (its slider&apos;s name is the switch: Saw, Tri, Sine), a square sub-oscillator an octave or two down, and white noise. This row of sliders is where we select and mix the raw sound sources.</dd>
-                        <dt>Waveform</dt><dd>Saw: every harmonic at 1/n, the brightest, the usual start for subtractive synthesis. Square: odd harmonics at 1/n, hollow. Pulse: a square whose high and low halves are unequal; as the width narrows the even harmonics come in and it thins. Triangle: odd harmonics falling fast at 1/n², soft. Sine: the fundamental alone, nothing for a filter to remove. Noise: every frequency at once, no harmonics and no pitch. The Oscilloscope bench (2.5) draws the four plain shapes against time.</dd>
+                        <dt>Waveform</dt><dd>Saw: every harmonic at 1/n, the brightest, the usual start for subtractive synthesis. Square: odd harmonics at 1/n, hollow. Pulse: a square whose high and low halves are unequal; as the width narrows the even harmonics come in and it thins. Triangle: odd harmonics falling fast at 1/n², soft. Sine: the fundamental alone, nothing for a filter to remove. Noise: every frequency at once, no harmonics and no pitch. The Oscilloscope tool (2.5) draws the four plain shapes against time.</dd>
                         <dt>Pulse width and PWM</dt><dd>Width is how much of each cycle the pulse is high: 50 % is a square. Pulse-width modulation is the LFO moving that width, so the harmonics shift and the sound moves, like a chorus without one. A pulse under PWM is easy to mistake for a plain square wave: watch the width move.</dd>
                         <dt>Range</dt><dd>The VCO&apos;s octave, in organ feet: 8&apos; the part&apos;s own, 16&apos; an octave down, 4&apos; an octave up. Always check the octave by ear so the part sits in the right register.</dd>
                         <dt>Filter</dt><dd>Removes harmonics. Low-pass keeps what is below the cutoff (darker); high-pass keeps what is above (thinner); band-pass keeps a band (nasal). Subtractive synthesis is the filter doing the subtracting.</dd>
-                        <dt>Cutoff</dt><dd>Where the filter takes hold: the frequency already 3 dB down. Sweeping it is the classic synthesiser movement. A 2-pole filter falls 12 dB an octave beyond it; this bench&apos;s filter is 2-pole.</dd>
+                        <dt>Cutoff</dt><dd>Where the filter takes hold: the frequency already 3 dB down. Sweeping it is the classic synthesiser movement. A 2-pole filter falls 12 dB an octave beyond it; this tool&apos;s filter is 2-pole.</dd>
                         <dt>Resonance</dt><dd>A peak at the cutoff. Low: a gentle emphasis. High: a ringing, whistling quality; at the top, the filter sings a note of its own.</dd>
                         <dt>Envelope (ADSR)</dt><dd>Attack: the time to rise to peak. Decay: the time to fall to the sustain. Sustain: the level held while the key is down, a level not a time. Release: the time to fall to silence after the key lifts. Routed to the amplifier it shapes the note; routed to the cutoff it opens and closes the brightness on every note.</dd>
                         <dt>VCA: Env or Gate</dt><dd>The voltage-controlled amplifier. On Env the envelope sets its gain. On Gate the key does: full while it is down, off when it lifts, the envelope disabled. Not a noise gate, which cuts out background noise.</dd>
@@ -1588,11 +1588,11 @@ export default function SynthBench({ back }) {
                         <dt>Mono, poly, portamento</dt><dd>Monophonic plays one note at a time, the usual for bass and lead; polyphonic plays chords, which pads and keyboard parts need. Portamento, or glide, slides the pitch from one note to the next.</dd>
                         <dt>Coarse and fine tuning</dt><dd>Fine tuning is in cents, used to detune a pair of oscillators. Coarse tuning is in semitones: Osc 2 set to Fifth sits seven semitones above Osc 1, and Sub sits an octave below.</dd>
                         <dt>Arpeggiator</dt><dd>Steps through a held chord&apos;s notes in turn instead of sounding them together. The Arp chip in the More row does it to the pad and the keyboard part, in sixteenths, lowest note first.</dd>
-                        <dt>Pitch bend range</dt><dd>How far the bend wheel moves the pitch at full travel, in semitones, commonly set to 2, 4, 7 or 12. This bench has no wheel; the Piano Roll bench (1.5) has it, and its bass uses this patch.</dd>
+                        <dt>Pitch bend range</dt><dd>How far the bend wheel moves the pitch at full travel, in semitones, commonly set to 2, 4, 7 or 12. This tool has no wheel; the Piano Roll tool (1.5) has it, and its bass uses this patch.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>VCO and source mixer</td><td>Analog: Osc 1 and Osc 2, each with a shape (including a rectangle with a pulse width and white noise), a level, an octave and a detune</td><td>Retro Synth: Osc 1 and Osc 2 with Shape, octave and detune, and a Mix between them</td></tr>
                             <tr><td>PW by LFO</td><td>Analog: the oscillator&apos;s pulse width with LFO modulation on it</td><td>Retro Synth: Shape Mod from the LFO</td></tr>
@@ -1607,9 +1607,9 @@ export default function SynthBench({ back }) {
                     <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Why a control signal</dt><dd>Inside an analogue synthesiser an audio signal and a control voltage are the same kind of thing: a voltage. What makes one a sound and the other a modulation is only where it is plugged in. The LFO&apos;s output goes to a parameter, not to the speakers.</dd>
-                        <dt>Envelope to pitch</dt><dd>The spec also maps an envelope to the pitch: a sweep that starts high and falls on every note, the classic synth tom. This bench routes its envelope to the amplifier and the cutoff only; the LFO reaches the pitch. A pitch envelope is the one routing here that is written, not played.</dd>
+                        <dt>Envelope to pitch</dt><dd>The spec also maps an envelope to the pitch: a sweep that starts high and falls on every note, the classic synth tom. This tool routes its envelope to the amplifier and the cutoff only; the LFO reaches the pitch. A pitch envelope is the one routing here that is written, not played.</dd>
                         <dt>Why the filter is a biquad</dt><dd>The curve on the stage is computed from the same equations the browser&apos;s filter node runs, so what is drawn is what is heard. Resonance is written to the node in decibels for a low-pass and high-pass, and as Q for a band-pass, which is how Web Audio takes it.</dd>
-                        <dt>Two saws make a pulse</dt><dd>A saw minus a copy of itself delayed by part of a cycle is a pulse of that width, and moving the delay moves the width. That is how this bench makes its pulse and its PWM, from two band-limited saws, so the bars on the stage are the harmonics it plays. It is also why two saws detuned a whisker apart move like a chorus: their sum is a pulse whose width sweeps by itself.</dd>
+                        <dt>Two saws make a pulse</dt><dd>A saw minus a copy of itself delayed by part of a cycle is a pulse of that width, and moving the delay moves the width. That is how this tool makes its pulse and its PWM, from two band-limited saws, so the bars on the stage are the harmonics it plays. It is also why two saws detuned a whisker apart move like a chorus: their sum is a pulse whose width sweeps by itself.</dd>
                     </dl>
                     <p className={styles.source}>Built to accompany the Synthesis Learn chapters and the oscillator, filter and envelope notes.</p>
                 </>
@@ -1666,22 +1666,22 @@ export default function SynthBench({ back }) {
                     <a className={styles.conn} href={topicHref('eq')}>
                         <i>1.11 EQ</i>
                         <b>The filter is an EQ</b>
-                        <span>A low-pass at 12 dB an octave is the same biquad the EQ bench draws. That bench has the shelves and bells; this one has the resonance and the envelope.</span>
+                        <span>A low-pass at 12 dB an octave is the same biquad the EQ tool draws. That tool has the shelves and bells; this one has the resonance and the envelope.</span>
                     </a>
                     <a className={topicHref('dynamic-processing') ? styles.conn : styles.conn} href={topicHref('dynamic-processing')}>
                         <i>1.9 Dynamic Processing</i>
                         <b>Attack and release, the other way</b>
-                        <span>An envelope&apos;s attack is how fast a note opens; a compressor&apos;s attack is how fast the gain closes. The Dynamics bench draws the second.</span>
+                        <span>An envelope&apos;s attack is how fast a note opens; a compressor&apos;s attack is how fast the gain closes. The Dynamics tool draws the second.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('modulation')}>
                         <i>1.12 Modulation</i>
                         <b>The LFO as an effect</b>
-                        <span>Tremolo, vibrato and chorus are LFOs at work on a finished signal. That topic is the effects; this bench is the LFO inside the instrument.</span>
+                        <span>Tremolo, vibrato and chorus are LFOs at work on a finished signal. That topic is the effects; this tool is the LFO inside the instrument.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('sequencing')}>
                         <i>1.5 Sequencing</i>
                         <b>The bass on the roll</b>
-                        <span>The Piano Roll&apos;s bass plays on a square wave with a velocity-sensitive filter. This bench is that patch opened up.</span>
+                        <span>The Piano Roll&apos;s bass plays on a square wave with a velocity-sensitive filter. This tool is that patch opened up.</span>
                     </a>
                 </>
             ),
@@ -1975,7 +1975,7 @@ export default function SynthBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>It starts playing straight away; the space bar stops and starts it. Headphones help.</small>
                         </span>
                     </button>

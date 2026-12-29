@@ -56,7 +56,7 @@ import { topicLabel } from '@/lib/naming';
 // A-level judges the way the paper does, Extension opens the machine.
 
 const CODE = topicLabel('dynamics'); // the topic's one name, lib/naming.json
-const TITLE = 'Dynamics bench';
+const TITLE = 'Dynamics tool';
 // What the stage is, for the depth: three levels, three pictures (28 Aug 2026).
 const ORIENTS = {
     core: 'Drag the gold threshold line: the coral band is what is being taken off.',
@@ -915,7 +915,7 @@ export default function DynamicsBench({ back }) {
             render: () => (
                 <>
                     <h2>Dynamics, in the spec&apos;s words</h2>
-                    <p>Every dynamic processor does one thing: it changes the level of a signal according to how loud that signal is right now. The four on this bench are the four the spec names, and they share their controls.</p>
+                    <p>Every dynamic processor does one thing: it changes the level of a signal according to how loud that signal is right now. The four in this tool are the four the spec names, and they share their controls.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Threshold</dt><dd>The level, in dB, at which the processor starts to work: above it for a compressor or limiter, below it for a gate or expander.</dd>
@@ -928,11 +928,11 @@ export default function DynamicsBench({ back }) {
                         <dt>Limiter</dt><dd>A compressor whose ratio is infinity: nothing passes the threshold. Used to stop peaks, not to shape a part.</dd>
                         <dt>Gate</dt><dd>Shuts the signal off below the threshold: noise between notes, spill, the tail of a sound. Its range (or floor) is how far down it shuts; real gates add a hold time.</dd>
                         <dt>Expander</dt><dd>The gate&apos;s gentle cousin: below the threshold it turns the signal further down by a ratio, rather than off.</dd>
-                        <dt>Side-chain</dt><dd>Feeding the processor a different signal to listen to from the one it acts on: a gate on a synth keyed from the kick, a compressor on a bass ducking to the kick. Not on this bench, though it is a standard mixing move.</dd>
+                        <dt>Side-chain</dt><dd>Feeding the processor a different signal to listen to from the one it acts on: a gate on a synth keyed from the kick, a compressor on a bass ducking to the kick. Not in this tool, though it is a standard mixing move.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>Compressor, limiter</td><td>Compressor: Thresh, Ratio, Attack, Release, Knee, Out gain</td><td>Compressor: Threshold, Ratio, Attack, Release, Knee, Make Up</td></tr>
                             <tr><td>Ratio ∞:1</td><td>Compressor with the ratio at ∞, or Limiter</td><td>Compressor with the ratio at its top, or Limiter / Adaptive Limiter</td></tr>
@@ -945,7 +945,7 @@ export default function DynamicsBench({ back }) {
                     <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
                         <dt>Look-ahead</dt><dd>A limiter with no look-ahead lets the first fraction of a millisecond of every peak through. A mastering limiter delays the signal by a few milliseconds so the gain is already down when the peak arrives.</dd>
-                        <dt>Peak against RMS</dt><dd>This bench reads the level as a peak every half millisecond. An RMS detector averages over tens of milliseconds and follows loudness instead of transients, which is why two compressors set the same can sound different.</dd>
+                        <dt>Peak against RMS</dt><dd>This tool reads the level as a peak every half millisecond. An RMS detector averages over tens of milliseconds and follows loudness instead of transients, which is why two compressors set the same can sound different.</dd>
                         <dt>Parallel compression</dt><dd>A heavily compressed copy mixed under the dry signal: the quiet parts come up without the peaks being flattened. The ear notices peaks reduced more than quiet sounds raised.</dd>
                         <dt>Hysteresis and hold</dt><dd>A gate that opens and closes at the same level chatters on a signal hovering there. Real gates close at a lower level than they open (Return, Hysteresis) and hold open for a set time after the signal falls.</dd>
                     </dl>
@@ -966,10 +966,10 @@ export default function DynamicsBench({ back }) {
                     <p>Between 1:1 and ∞:1, the flat horizontal line above the threshold is limiting. It is easy to mix up under pressure, so check which line stops rising.</p>
                     <p>A noise gate is not limiting, compressing or filtering. Do not say it cuts frequencies below the threshold: a gate cuts level, not frequencies. Set the threshold carefully so the background noise drops out while the part stays whole.</p>
                     <p>On a vocal, an attack that is too slow lets the front of each word jump through too loud before the compressor catches it.</p>
-                    <p>Those are the moves on this bench: define every control before you judge it; press <b>Task: curve</b> and read every part of the transfer curve off the stage; press <b>Limiter</b> and spot the flat line; press <b>Gate the hats</b> and find the threshold that keeps the kit; slow the attack on the vocal and hear the transients get through.</p>
+                    <p>Those are the moves in this tool: define every control before you judge it; press <b>Task: curve</b> and read every part of the transfer curve off the stage; press <b>Limiter</b> and spot the flat line; press <b>Gate the hats</b> and find the threshold that keeps the kit; slow the attack on the vocal and hear the transients get through.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Task: vocal</b>, switch the bench to A-level, and judge the ratio and the make-up from what you hear before you read the notes above. Then fix it: bring the ratio to 4:1, match the level, and say what came back.</li>
+                        <li>Press <b>Task: vocal</b>, switch the tool to A-level, and judge the ratio and the make-up from what you hear before you read the notes above. Then fix it: bring the ratio to 4:1, match the level, and say what came back.</li>
                         <li>Press <b>Task: curve</b> and draw the transfer curve on paper from the stage: dB on both axes, 1:1 up to −30 dB, a flatter line above it, a hard corner, and the whole thing lifted by the make-up.</li>
                         <li>Press <b>Limiter</b>, then switch the processor back to Compressor at 20:1 and say what changed on the drawing. Then say which line is limiting.</li>
                         <li>Press <b>Gate the hats</b>, then drag the threshold above the snare and below the hats. Say what goes wrong in each case.</li>
@@ -1332,7 +1332,7 @@ export default function DynamicsBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>Real drums through a real compressor. Headphones help.</small>
                         </span>
                     </button>

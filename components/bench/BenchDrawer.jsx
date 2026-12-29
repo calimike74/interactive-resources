@@ -20,7 +20,7 @@ const DOTS = { reference: 'var(--gold)', teacher: 'var(--green)', connections: '
 
 export function DrawerHandle({ tabs, open, onChange }) {
     return (
-        <nav className={styles.handle} aria-label="Bench drawer">
+        <nav className={styles.handle} aria-label="Tool drawer">
             {tabs.map((t) => (
                 <button
                     key={t.id}
@@ -74,7 +74,7 @@ export function BenchDrawer({ tabs, open, onChange, opener }) {
                 data-open={isOpen}
                 role="dialog"
                 aria-modal="false"
-                aria-label={active ? active.label : 'Bench drawer'}
+                aria-label={active ? active.label : 'Tool drawer'}
                 inert={!isOpen}
                 tabIndex={-1}
             >

@@ -57,7 +57,7 @@ import { topicLabel } from '@/lib/naming';
 // the paper does, Extension opens the machine.
 
 const CODE = topicLabel('eq'); // the topic's one name, lib/naming.json
-const TITLE = 'EQ bench';
+const TITLE = 'EQ tool';
 const ORIENT = 'The gold line is what the EQ does to every frequency; the green shape under it is the sound right now. Drag a band’s dot.';
 const BPM = 110;
 const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
@@ -513,7 +513,7 @@ export default function EqBench({ back }) {
             render: () => (
                 <>
                     <h2>EQ, in the spec&apos;s words</h2>
-                    <p>The bands on this bench are the five things an exam answer about EQ is built from: two filters, two shelves and the parametric bell, of which you can have up to three: one to cut where a part is muddy, another to boost where it is missing.</p>
+                    <p>The bands in this tool are the five things an exam answer about EQ is built from: two filters, two shelves and the parametric bell, of which you can have up to three: one to cut where a part is muddy, another to boost where it is missing.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>High-pass filter</dt><dd>Lets the highs through and rolls the lows off below its cutoff. The cutoff is where the level is 3 dB down, not where the sound stops.</dd>
@@ -527,7 +527,7 @@ export default function EqBench({ back }) {
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>HPF, LPF and slope</td><td>EQ Eight: filter type, 12 / 24 / 48 dB</td><td>Channel EQ: the two outer bands, slope menu</td></tr>
                             <tr><td>Low and high shelf</td><td>EQ Eight: shelf types</td><td>Channel EQ: bands 2 and 7</td></tr>
@@ -558,10 +558,10 @@ export default function EqBench({ back }) {
                     <p>Mixing up filter names: a parametric bell is not a notch filter and not a band-pass filter. Use the right name.</p>
                     <p>Boosting every band on a vocal: lifting the mids and highs adds brightness and brings the vocal forward, while lifting the lows makes plosives and proximity rumble worse. Raising every band at once also pushes the overall level up and risks distortion.</p>
                     <p>Sketching a 48 dB/octave high-pass: keep the cutoff in the right place and draw a very steep drop below it, with the rest of the line flat.</p>
-                    <p>Those are three of the moves on this bench: name a bell as a bell, not a notch; press <b>Task: vocal</b> and hear what boosting everything does to a vocal and to the level; press <b>Task: bass</b> and read a 48 dB/oct high-pass off the stage before you draw one.</p>
+                    <p>Those are three of the moves in this tool: name a bell as a bell, not a notch; press <b>Task: vocal</b> and hear what boosting everything does to a vocal and to the level; press <b>Task: bass</b> and read a 48 dB/oct high-pass off the stage before you draw one.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>Task: vocal</b>, switch the bench to A-level, and judge all three boosts from what you hear before you read the notes above. Then fix it: take the low shelf out and match the level.</li>
+                        <li>Press <b>Task: vocal</b>, switch the tool to A-level, and judge all three boosts from what you hear before you read the notes above. Then fix it: take the low shelf out and match the level.</li>
                         <li>Press <b>Task: bass</b> and sketch the curve on paper from the stage: keep the line flat above the cutoff, drop steeply below it, and leave every other frequency flat.</li>
                         <li>Press <b>Too much</b>, still at A-level, and judge the band from what you hear before you read the line. Then fix it, and say what you changed and why.</li>
                         <li>Choose the 808, press In on the HPF, and drag its dot up until the kick loses its weight. Note the frequency. Then do the same on the vocal and note where the voice thins.</li>
@@ -595,12 +595,12 @@ export default function EqBench({ back }) {
                     <a className={styles.conn} href={topicHref('synthesis')}>
                         <i>1.3 Synthesis</i>
                         <b>The same filter, played</b>
-                        <span>A synth&apos;s low-pass filter is the LPF on this bench with its resonance up and an envelope on the cutoff.</span>
+                        <span>A synth&apos;s low-pass filter is the LPF in this tool with its resonance up and an envelope on the cutoff.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('delay')}>
                         <i>1.12 Delay</i>
                         <b>A filter inside a loop</b>
-                        <span>The Delay bench&apos;s High cut is a low-pass filter in the feedback path, so every repeat goes through it once more.</span>
+                        <span>The Delay tool&apos;s High cut is a low-pass filter in the feedback path, so every repeat goes through it once more.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('balance-blend')}>
                         <i>1.13 Balance and blend</i>
@@ -909,7 +909,7 @@ export default function EqBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>Real drums through a real EQ. Headphones help.</small>
                         </span>
                     </button>

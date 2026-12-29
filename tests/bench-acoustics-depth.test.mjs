@@ -12,7 +12,7 @@ const LASTS = ['preset', 'station', 'source', 'tone', 'listen', 'target', 'targe
 test('each level announces its own job in its own words', () => {
     assert.match(DEPTH_LINES.core, /names what you are hearing/);
     assert.match(DEPTH_LINES.alevel, /judges what you have set/);
-    assert.match(DEPTH_LINES.extension, /opens the machine/);
+    assert.match(DEPTH_LINES.extension, /shows how it works inside/);
     assert.match(DEPTH_TEACH.extension, /soundproofing/);
     for (const l of [...Object.values(DEPTH_LINES), ...Object.values(DEPTH_TEACH)]) noDash(l);
 });

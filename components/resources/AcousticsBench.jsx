@@ -53,7 +53,7 @@ const FILES = {
 };
 
 const CODE = topicLabel('acoustics'); // the topic's one name, lib/naming.json
-const TITLE = 'Acoustics bench';
+const TITLE = 'Acoustics tool';
 
 // Law 24: each of these must read whole at 1280 with the live readout at its
 // widest, so none runs past about 107 characters.
@@ -65,7 +65,7 @@ const ORIENTS = {
     loudness: {
         core: 'What a tone measures and how loud it seems are two different things. This is the difference.',
         alevel: 'Two things to know about the ear: the range it covers, and where it is most sensitive.',
-        extension: 'Every tone leaves this bench at one level. The only thing here that is not flat is the ear.',
+        extension: 'Every tone leaves this tool at one level. The only thing here that is not flat is the ear.',
     },
     masking: {
         core: 'One sound raising the level another one needs. Nothing is taken away, the bar is raised.',
@@ -75,7 +75,7 @@ const ORIENTS = {
     room: {
         core: 'A room adds an early copy that colours the sound, then a tail that runs on after it.',
         alevel: 'A live room from above: watch the snare hit the mic, the walls and next door. Click any part to check it.',
-        extension: 'The room is an answer the bench writes, then stamps on every sample of the stem.',
+        extension: 'The room is an answer the tool writes, then stamps on every sample of the stem.',
     },
 };
 
@@ -569,21 +569,21 @@ export default function AcousticsBench({ back }) {
             render: () => (
                 <>
                     <h2>Acoustics, in the spec&apos;s words</h2>
-                    <p>The specification asks for &quot;the effect of room acoustics on a recording&quot;, &quot;absorption, diffusion and reflection&quot;, &quot;reverberation time (RT60)&quot;, &quot;standing waves and room modes&quot; and, under psychoacoustics, &quot;the frequency range of human hearing&quot; and &quot;masking&quot;. Those are the three stations here. The bench&apos;s own numbers, said as its own and not as the exam&apos;s: the two listening levels it draws (40 and 90 dB SPL), the assumption that full scale is 100 dB SPL, the three band edges of the tail, and the 3 kHz tone, which is here because the ear is most sensitive between 2 and 5 kHz.</p>
+                    <p>The specification asks for &quot;the effect of room acoustics on a recording&quot;, &quot;absorption, diffusion and reflection&quot;, &quot;reverberation time (RT60)&quot;, &quot;standing waves and room modes&quot; and, under psychoacoustics, &quot;the frequency range of human hearing&quot; and &quot;masking&quot;. Those are the three stations here. The tool&apos;s own numbers, said as its own and not as the exam&apos;s: the two listening levels it draws (40 and 90 dB SPL), the assumption that full scale is 100 dB SPL, the three band edges of the tail, and the 3 kHz tone, which is here because the ear is most sensitive between 2 and 5 kHz.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Equal-loudness contour</dt><dd>A line joining the levels at which tones of different frequencies sound equally loud. The curves on this stage are ISO 226:2003&apos;s own formula, not a sketch. At 1 kHz the phon and the decibel are the same number, which is what the phon is defined by.</dd>
-                        <dt>Masking</dt><dd>One sound raising the level another needs before it can be heard. This bench never removes the target; it only raises the bar, and the readout says by how much.</dd>
+                        <dt>Masking</dt><dd>One sound raising the level another needs before it can be heard. This tool never removes the target; it only raises the bar, and the readout says by how much.</dd>
                         <dt>Critical band</dt><dd>The width of the ear&apos;s own analysis at a frequency, about 100 Hz below 500 Hz and about a fifth of the centre frequency above. The masker here is a band of noise exactly that wide.</dd>
                         <dt>Upward spread of masking</dt><dd>A masker reaches further up the spectrum than down, and further still as it gets louder. Move the masker Above the target and it barely touches it; move it Below and it takes it.</dd>
                         <dt>Comb filtering</dt><dd>The peaks and notches a signal gets when it is summed with a short delayed copy of itself. The first notch sits at 1/(2T), and the rest follow at odd multiples of it.</dd>
                         <dt>Reverberation time (RT60)</dt><dd>How long the reflected sound takes to fall by 60 decibels after the source stops. On the stage it is where the line crosses the marked floor, and you can drag it.</dd>
                         <dt>Absorption and diffusion</dt><dd>Absorption removes energy and shortens the tail. Diffusion scatters it without removing it. Thin panels reach the mid and high frequencies only; bass traps are what reach the low end.</dd>
-                        <dt>Soundproofing</dt><dd>Stopping sound passing through a structure to the outside or the next room. It is not acoustic treatment and it does nothing to the reflections inside a room, which is why the chip on this bench changes nothing you can hear.</dd>
+                        <dt>Soundproofing</dt><dd>Stopping sound passing through a structure to the outside or the next room. It is not acoustic treatment and it does nothing to the reflections inside a room, which is why the chip in this tool changes nothing you can hear.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>Reflection delay</td><td>Delay: Delay Time in ms, Feedback at zero</td><td>Sample Delay, or Echo with no repeats</td></tr>
                             <tr><td>Reflection level</td><td>Delay: Dry/Wet</td><td>Echo: Mix</td></tr>
@@ -596,7 +596,7 @@ export default function AcousticsBench({ back }) {
                     <p className={styles.source}>Control names as they appear in Live 12 and Logic Pro 11 device panels. Check against your own version if they move.</p>
                     <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
-                        <dt>Where the contours come from</dt><dd>ISO 226:2003 tabulates three values at each of 29 frequencies and gives one formula that turns them into a contour. This bench carries the table and runs the formula, which is why the curve at 1 kHz returns its own level exactly.</dd>
+                        <dt>Where the contours come from</dt><dd>ISO 226:2003 tabulates three values at each of 29 frequencies and gives one formula that turns them into a contour. This tool carries the table and runs the formula, which is why the curve at 1 kHz returns its own level exactly.</dd>
                         <dt>The Bark scale</dt><dd>Masking spread is not measured in hertz but in critical bands. Zwicker and Terhardt&apos;s 1980 formula turns a frequency into a band number, and the spread is a straight line in those units: 27 dB per band downward, and upward a slope that flattens as the masker gets louder.</dd>
                         <dt>Why the notches are odd multiples</dt><dd>A copy delayed by T is half a cycle late at 1/(2T), and half a cycle late again at three times that, five times that, and so on. The peaks fall between them, wherever the copy is a whole cycle late.</dd>
                         <dt>Why 60 decibels</dt><dd>Wallace Sabine measured reverberation as the time a sound takes to fall to inaudibility in a quiet hall, which is about 60 dB below where it started. Each band of this tail runs under exp(-6.91 t / T), which is exactly -60 dB at t = T.</dd>
@@ -611,7 +611,7 @@ export default function AcousticsBench({ back }) {
             render: () => (
                 <>
                     <h2>Common mistakes to watch for</h2>
-                    <p>Acoustics often comes up inside a long studio evaluation rather than as a standalone question. A few mix-ups catch students out again and again. Read them, then set each fault on the bench and listen to it.</p>
+                    <p>Acoustics often comes up inside a long studio evaluation rather than as a standalone question. A few mix-ups catch students out again and again. Read them, then set each fault in the tool and listen to it.</p>
                     <h3>Acoustic treatment is not soundproofing</h3>
                     <p>Soundproofing means stopping sound leaking in or out through the walls, floor or ceiling, such as isolating a live room from a control room. Acoustic treatment shapes how sound behaves inside the room. Panels on a wall in a photograph are treatment, not soundproofing, and calling them soundproofing describes the wrong job.</p>
                     <h3>What a treated wall actually reaches</h3>
@@ -647,7 +647,7 @@ export default function AcousticsBench({ back }) {
                     <a className={styles.conn} href={topicHref('reverb')}>
                         <i>1.12 Reverb</i>
                         <b>The same tail, on a dial</b>
-                        <span>The Reverb bench sets the space rather than measuring it: the same minus sixty, reached from the other side.</span>
+                        <span>The Reverb tool sets the space rather than measuring it: the same minus sixty, reached from the other side.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('eq-and-filters')}>
                         <i>1.11 EQ</i>
@@ -657,12 +657,12 @@ export default function AcousticsBench({ back }) {
                     <a className={styles.conn} href={topicHref('microphones')}>
                         <i>1.2 Microphones</i>
                         <b>Two mics on one source</b>
-                        <span>Where the comb on this bench comes from in a real session, and the two ways to fix it.</span>
+                        <span>Where the comb in this tool comes from in a real session, and the two ways to fix it.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('monitor-speakers')}>
                         <i>2.2 Monitor Speakers</i>
                         <b>The room the monitors are in</b>
-                        <span>Evaluating a control room brings this bench and monitor speakers together in one long answer.</span>
+                        <span>Evaluating a control room brings this tool and monitor speakers together in one long answer.</span>
                     </a>
                 </>
             ),
@@ -749,7 +749,7 @@ export default function AcousticsBench({ back }) {
                         <div className={styles.secHead}><span className={styles.eyebrow}>Listening</span></div>
                         <Chips label="Listening level" options={LEVEL_IDS.map((id) => ({ id, label: LEVELS[id].label, title: `the ${LEVELS[id].phon} dB SPL contour` }))} value={state.listen} onChange={edit(setListen, 'listen')} />
                         <div className={styles.meaning}>{LEVELS[state.listen].phon} dB SPL at 1 kHz</div>
-                        <Why>How loudly the listener has it. The bench cannot know, so it says which contour it is drawing. Quiet is 40 dB SPL and loud is 90, the two the mixing advice is usually about.</Why>
+                        <Why>How loudly the listener has it. The tool cannot know, so it says which contour it is drawing. Quiet is 40 dB SPL and loud is 90, the two the mixing advice is usually about.</Why>
                     </div>
                 </>
             ) : null}
@@ -860,7 +860,7 @@ export default function AcousticsBench({ back }) {
                             value={state.proof ? 'on' : 'off'}
                             onChange={(v) => { setState((s) => setProof(s, v === 'on')); touch('proof'); }}
                         />
-                        <Why>Absorption removes energy and shortens the tail; thin panels reach the mid and high only, and bass traps reach the low end. Soundproofing stops sound leaving the room, so it changes nothing you can hear in here. On this bench Walls changes the tail only: the single reflection keeps the level on its own Level dial.</Why>
+                        <Why>Absorption removes energy and shortens the tail; thin panels reach the mid and high only, and bass traps reach the low end. Soundproofing stops sound leaving the room, so it changes nothing you can hear in here. In this tool Walls changes the tail only: the single reflection keeps the level on its own Level dial.</Why>
                     </div>
                 </>
             ) : null}
@@ -998,7 +998,7 @@ export default function AcousticsBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>Tones, a band of noise, and a snare in a real room. Headphones help.</small>
                         </span>
                     </button>

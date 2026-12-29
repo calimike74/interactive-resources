@@ -787,20 +787,20 @@ export default function AutomationLane({ back }) {
                     <p>Automation is a parameter changing over time, drawn or recorded into a lane and played back the same way every pass. The spec names what gets automated (volume, panning, effect parameters, sends, instrument parameters), the shapes the data takes (linear, curved, step) and the timing (grid-synchronised or free-form, drawn, recorded, edited). In practical work, accuracy is everything: exact bars, clean shapes and landing on the beat.</p>
                     <h3>Terms</h3>
                     <dl>
-                        <dt>Lane</dt><dd>The strip under a track where one parameter&apos;s value is drawn against time. One lane per parameter; this bench shows one at a time.</dd>
+                        <dt>Lane</dt><dd>The strip under a track where one parameter&apos;s value is drawn against time. One lane per parameter; this tool shows one at a time.</dd>
                         <dt>Breakpoint</dt><dd>A point on the lane: a time and a value. What the DAW stores. Everything between two points is the shape&apos;s rule, not data.</dd>
                         <dt>Step</dt><dd>The value holds until the next point, then jumps. Hard-panning by bar is a step; so is a mute.</dd>
                         <dt>Linear</dt><dd>A constant rate from one point to the next: the fade, the sweep, the ramp to a named level.</dd>
                         <dt>Curved</dt><dd>The rate changes through the move, fast then easing (or the reverse): the filter that opens with intent, the fade that breathes.</dd>
                         <dt>Grid-synchronised</dt><dd>Points snap to the bar or the beat, so a jump lands on the barline and the transient.</dd>
                         <dt>Free-form</dt><dd>Points land where you put them, which is what a recorded pass gives you.</dd>
-                        <dt>Read · Write · Touch · Latch</dt><dd>The DAW&apos;s automation modes. Read plays the lane. Write records everything as it passes, erasing what was there. Touch records while you hold the control and returns to the lane when you let go. Latch keeps writing the last value after you let go. The Value dial on this bench is Touch.</dd>
+                        <dt>Read · Write · Touch · Latch</dt><dd>The DAW&apos;s automation modes. Read plays the lane. Write records everything as it passes, erasing what was there. Touch records while you hold the control and returns to the lane when you let go. Latch keeps writing the last value after you let go. The Value dial in this tool is Touch.</dd>
                         <dt>Channel or plug-in</dt><dd>A fader, a pan pot and a send live on the channel; a cut-off lives inside the insert. Always say which one is being automated.</dd>
                         <dt>LFO</dt><dd>Not automation. A low-frequency oscillator is a modulation source that moves a parameter in a cycle by itself; a lane is drawn or recorded. Both are on the spec, in different places (1.12 Modulation for the LFO).</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>The lane</td><td>Show automation (A); pick the parameter at the top of the track</td><td>Show automation (A); pick the parameter on the track header</td></tr>
                             <tr><td>Add a point</td><td>Click the line; double-click removes</td><td>Click the line; double-click removes</td></tr>
@@ -816,7 +816,7 @@ export default function AutomationLane({ back }) {
                         <dt>Why a step must land on the transient</dt><dd>The attack of a note is where the ear places it. A pan that arrives 70 ms late lets the attack play in the old position; the rest of the note moving is heard as a drift, not a placement.</dd>
                         <dt>Sends and depth</dt><dd>A send lane is not a level lane: more send is further back, not louder. A send that opens at a section boundary is heard as the room growing around the part.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and our automation practice tasks.</p>
+                    <p className={styles.source}>The reading behind this tool is the topic&apos;s own Learn chapters and our automation practice tasks.</p>
                 </>
             ),
         },
@@ -833,7 +833,7 @@ export default function AutomationLane({ back }) {
                     <p>The ramp: an uneven volume ramp, or one that does not reach a suitable level by the end of the chord. A patch whose own volume envelope has a fast decay can fight the ramp and stop it reaching the level.</p>
                     <p>The sweep: a smooth sweep run from right to left instead of left to right. The shape is right, but the direction is backwards.</p>
                     <p>The missing part: leave the named part muted or too quiet in the mix and we cannot hear the automation at all.</p>
-                    <p>Try each fault on this bench: press <b>Late step</b> and hear the first note of bar 2 play centred; press <b>Backwards</b> and spot what is wrong before the stage flags it; press <b>Slow to rise</b> and hear the keys disappear; press <b>Falls short</b> and spot both problems with the rise.</p>
+                    <p>Try each fault in this tool: press <b>Late step</b> and hear the first note of bar 2 play centred; press <b>Backwards</b> and spot what is wrong before the stage flags it; press <b>Slow to rise</b> and hear the keys disappear; press <b>Falls short</b> and spot both problems with the rise.</p>
                     <h3>Do these now</h3>
                     <ul>
                         <li>Press <b>Hard pan</b>, play, and hold the lane off on bar 2. Say what the move adds in one sentence: the part, the bars, the positions, the order.</li>
@@ -869,7 +869,7 @@ export default function AutomationLane({ back }) {
                     <a className={styles.conn} href={topicHref('eq-filters')}>
                         <i>1.11 EQ and filters</i>
                         <b>The cut-off the lane opens</b>
-                        <span>The filter build is a low-pass filter with its cut-off on a timeline. What a cut-off is, and what a slope does, is the EQ bench.</span>
+                        <span>The filter build is a low-pass filter with its cut-off on a timeline. What a cut-off is, and what a slope does, is the EQ tool.</span>
                     </a>
                     <a className={topicHref ? styles.conn : styles.conn} href={topicHref('balance-blend')}>
                         <i>1.13 Balance and blend</i>
@@ -884,7 +884,7 @@ export default function AutomationLane({ back }) {
                     <a className={styles.conn} href={topicHref('modulation')}>
                         <i>1.12 Modulation</i>
                         <b>The LFO is not a lane</b>
-                        <span>Tremolo and auto-pan move a parameter in a cycle by themselves. That is a modulation source; the spec keeps it apart from drawn automation, and so does this bench.</span>
+                        <span>Tremolo and auto-pan move a parameter in a cycle by themselves. That is a modulation source; the spec keeps it apart from drawn automation, and so does this tool.</span>
                     </a>
                 </>
             ),
@@ -1070,7 +1070,7 @@ export default function AutomationLane({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>One loop, one lane, four targets to automate. Headphones help.</small>
                         </span>
                     </button>

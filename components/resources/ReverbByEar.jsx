@@ -209,7 +209,7 @@ export default function ReverbByEar({ back }) {
                     {back ? <a className={bench.back} href={back.href}>{back.label}</a> : null}
                     <span className={bench.code}>{topicLabel('reverb')}</span>
                     <h1 className={bench.title}>Reverb by ear</h1>
-                    <Link className={styles.benchLink} href="/reverb-bench">Open the bench</Link>
+                    <Link className={styles.benchLink} href="/reverb-bench">Open the tool</Link>
                 </header>
 
                 <div className={styles.intro}>

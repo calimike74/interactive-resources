@@ -642,7 +642,7 @@ export default function Oscilloscope({ back }) {
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>The screen</td><td>Max for Live&apos;s Oscilloscope device on the track; the Spectrum device shows frequency, not time</td><td>No oscilloscope on the mixer; zoom into a region in the editor with the ruler set to samples or time</td></tr>
                             <tr><td>The period</td><td>Zoom into a clip until one cycle fills the view; the ruler in Time shows ms</td><td>Same, in the Audio File Editor with the ruler in Time</td></tr>
@@ -658,7 +658,7 @@ export default function Oscilloscope({ back }) {
                         <dt>Playback speed and pitch</dt><dd>The recordings go up an octave by playing at twice the speed, the tape way: the period halves because the samples go past twice as fast. A pitch shifter that keeps the length is a different machine (1.7).</dd>
                         <dt>Why dots</dt><dd>At Extension the trace is drawn as the samples a converter keeps. At 8 kHz there are eight a millisecond; at 44.1 kHz the dots run together, which is why the wave sounds continuous.</dd>
                     </dl>
-                    <p className={styles.source}>Pair this bench with the topic&apos;s Learn chapters for worked examples.</p>
+                    <p className={styles.source}>Pair this tool with the topic&apos;s Learn chapters for worked examples.</p>
                 </>
             ),
         },
@@ -895,7 +895,7 @@ export default function Oscilloscope({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>A sound drawn against time on a millisecond grid. Headphones help.</small>
                         </span>
                     </button>

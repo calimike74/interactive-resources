@@ -44,7 +44,7 @@ const FILES = {
 };
 
 const CODE = topicLabel('reverb'); // the topic's one name, lib/naming.json
-const TITLE = 'Reverb bench';
+const TITLE = 'Reverb tool';
 const ORIENTS = {
     core: 'The dry mark at zero, the gap, the first reflections, then the tail falling to the named floor.',
     alevel: 'Your track, its Send knob, the reverb return and the master meters. Click any part to check it.',
@@ -1683,20 +1683,20 @@ export default function ReverbBench({ back }) {
             render: () => (
                 <>
                     <h2>Reverb, in the spec&apos;s words</h2>
-                    <p>We work with six reverb types (room, hall, plate, spring, gated and reversed) and the main controls: pre-delay, reverb time (RT60), wet/dry balance and bypass. Those are the dials on this bench. The rest of the machine is this bench&apos;s own: the gate&apos;s 120 ms hold, the spring&apos;s pulse every 55 ms, the reflections&apos; times and the 2 kHz split are numbers chosen to be heard, not fixed rules.</p>
+                    <p>We work with six reverb types (room, hall, plate, spring, gated and reversed) and the main controls: pre-delay, reverb time (RT60), wet/dry balance and bypass. Those are the dials in this tool. The rest of the machine is this tool&apos;s own: the gate&apos;s 120 ms hold, the spring&apos;s pulse every 55 ms, the reflections&apos; times and the 2 kHz split are numbers chosen to be heard, not fixed rules.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Reverb time (RT60)</dt><dd>How long the tail takes to fall by 60 decibels from its own starting level. Wet turns the whole tail up or down, so it does not change this time. On the stage the round handle marks it, and you can drag it. With Wet at 100% it sits on the -60 dB line. With less Wet the tail starts lower, so the handle drops under that line.</dd>
                         <dt>Pre-delay</dt><dd>The gap between the dry sound and the first thing the space sends back. A longer gap keeps the voice in front while the space stays where it is.</dd>
-                        <dt>Early reflections</dt><dd>The first few distinct returns, before the tail becomes too dense to count. On this bench a room&apos;s arrive inside 35 ms and a hall&apos;s spread out to 80 ms: the bench&apos;s own numbers, chosen so you can hear the difference.</dd>
-                        <dt>Wet and dry</dt><dd>The balance of the reverb against the original. On this bench Wet sets how much reverb you hear and Dry sets how much of the original, each on its own, so taking Dry to zero leaves the reverb alone. Hold the dry button and the reverb is bypassed: the spec&apos;s bypass setting, heard.</dd>
-                        <dt>Damping</dt><dd>How much faster the top end decays than the rest. On this bench the band above 2 kHz decays first, so the tail darkens as it falls.</dd>
-                        <dt>Send and return</dt><dd>The reverb lives on its own channel and several parts can feed it. On an insert it lives inside one channel, before the fader, so it pans and gates with that channel. On a desk the channel fader turns an insert reverb down too; the Dry dial on this bench does not.</dd>
+                        <dt>Early reflections</dt><dd>The first few distinct returns, before the tail becomes too dense to count. In this tool a room&apos;s arrive inside 35 ms and a hall&apos;s spread out to 80 ms: the tool&apos;s own numbers, chosen so you can hear the difference.</dd>
+                        <dt>Wet and dry</dt><dd>The balance of the reverb against the original. In this tool Wet sets how much reverb you hear and Dry sets how much of the original, each on its own, so taking Dry to zero leaves the reverb alone. Hold the dry button and the reverb is bypassed: the spec&apos;s bypass setting, heard.</dd>
+                        <dt>Damping</dt><dd>How much faster the top end decays than the rest. In this tool the band above 2 kHz decays first, so the tail darkens as it falls.</dd>
+                        <dt>Send and return</dt><dd>The reverb lives on its own channel and several parts can feed it. On an insert it lives inside one channel, before the fader, so it pans and gates with that channel. On a desk the channel fader turns an insert reverb down too; the Dry dial in this tool does not.</dd>
                         <dt>Gated reverb</dt><dd>A gate across the reverb return, held open and then shut. The length comes from the gate, not the decay, which is why the Reverb time dial changes the density here and not the length.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>Type</td><td>Hybrid Reverb: Algorithm and IR pages; Reverb</td><td>ChromaVerb: Room Type; Space Designer IR browser</td></tr>
                             <tr><td>Reverb time</td><td>Reverb: Decay Time</td><td>ChromaVerb: Decay; Space Designer: Length</td></tr>
@@ -1709,9 +1709,9 @@ export default function ReverbBench({ back }) {
                     <p className={styles.source}>Control names as they appear in Live 12 and Logic Pro 11 device panels. Check against your own version if they move.</p>
                     <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
-                        <dt>The answer is synthesised</dt><dd>This bench builds its impulse response rather than playing a recorded one: shaped noise under an exponential decay, with the early reflections written in by hand. A convolution reverb does the same arithmetic with an answer recorded in a real space, which is why swapping one for the other is a change of file, not a change of method.</dd>
+                        <dt>The answer is synthesised</dt><dd>This tool builds its impulse response rather than playing a recorded one: shaped noise under an exponential decay, with the early reflections written in by hand. A convolution reverb does the same arithmetic with an answer recorded in a real space, which is why swapping one for the other is a change of file, not a change of method.</dd>
                         <dt>Convolution</dt><dd>Every sample of the dry sound stamps a scaled copy of the answer, and the wet signal is all those copies added together. That is what the Extension stage draws, and it is why a longer answer costs more processing rather than sounding different in kind.</dd>
-                        <dt>Why 60 decibels</dt><dd>Wallace Sabine measured reverberation as the time for a sound to fall to inaudibility in a quiet hall, which is about 60 dB below its start. The bench builds the tail under exp(-6.91 t / T), which is exactly -60 dB at t = T.</dd>
+                        <dt>Why 60 decibels</dt><dd>Wallace Sabine measured reverberation as the time for a sound to fall to inaudibility in a quiet hall, which is about 60 dB below its start. The tool builds the tail under exp(-6.91 t / T), which is exactly -60 dB at t = T.</dd>
                     </dl>
                     <p className={styles.source}>Sabine, Collected Papers on Acoustics (1922); Cipriani and Giri, Electronic Music and Sound Design vol. 2, ch. 6.</p>
                 </>
@@ -1723,7 +1723,7 @@ export default function ReverbBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>Reverb mixes go wrong in four places, and every one of them is a control on this bench: how much, how long, where it is routed, and whether it is in stereo. Read each fault below, then set it yourself and listen to it.</p>
+                    <p>Reverb mixes go wrong in four places, and every one of them is a control in this tool: how much, how long, where it is routed, and whether it is in stereo. Read each fault below, then set it yourself and listen to it.</p>
                     <h3>How much</h3>
                     <p>Watch the wet level as closely as the length. Pushing a vocal too wet until the reverb swamps it is the most common mistake. A shorter room sound can still work well on the right track.</p>
                     <h3>Where it is routed</h3>
@@ -1767,7 +1767,7 @@ export default function ReverbBench({ back }) {
                     <a className={styles.conn} href={topicHref('delay')}>
                         <i>1.12 Delay</i>
                         <b>Discrete repeats against a dense tail</b>
-                        <span>The Delay bench counts repeats you can hear apart. Reverb is the same idea past the point where you can count them.</span>
+                        <span>The Delay tool counts repeats you can hear apart. Reverb is the same idea past the point where you can count them.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('signal-flow')}>
                         <i>2.3 Signal flow</i>
@@ -2057,7 +2057,7 @@ export default function ReverbBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>A vocal, a guitar and a snare through a real reverb. Headphones help.</small>
                         </span>
                     </button>

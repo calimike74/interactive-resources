@@ -8,7 +8,7 @@ const noDash = (s) => assert.ok(!/—/.test(s) && !/\butilise/i.test(s), `house 
 test('each level announces its own job in its own words', () => {
     assert.match(DEPTH_LINES.core, /names the tail/);
     assert.match(DEPTH_LINES.alevel, /judges every setting/);
-    assert.match(DEPTH_LINES.extension, /opens the machine/);
+    assert.match(DEPTH_LINES.extension, /shows how it works inside/);
     assert.match(DEPTH_TEACH.extension, /Gating is not compression/);
     for (const l of Object.values(DEPTH_LINES)) noDash(l);
     for (const l of Object.values(DEPTH_TEACH)) noDash(l);

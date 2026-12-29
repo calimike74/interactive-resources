@@ -1416,7 +1416,7 @@ export default function ADCExplorer({ back }) {
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>Sample rate</td><td>Settings, Audio: In/Out Sample Rate</td><td>Project Settings, Audio: Sample Rate</td></tr>
                             <tr><td>Bit depth (recording)</td><td>Settings, Record: Bit Depth</td><td>Settings, Audio, General: 24-bit recording</td></tr>
@@ -1632,7 +1632,7 @@ export default function ADCExplorer({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>A sound through a converter, drawn as it is sampled. Headphones help.</small>
                         </span>
                     </button>

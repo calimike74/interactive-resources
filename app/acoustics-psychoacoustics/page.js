@@ -38,7 +38,7 @@ export default function RetiredPage() {
             <p style={{ margin: 0, fontSize: '1.05rem' }}>This resource has been retired.</p>
             <p style={{ margin: 0 }}>
                 <a href={TARGET} style={{ color: '#2d5d4f' }}>
-                    Go to the Acoustics bench
+                    Go to the Acoustics tool
                 </a>
             </p>
         </main>

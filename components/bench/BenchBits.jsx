@@ -35,9 +35,9 @@ export function useBenchMode() {
 // Three jobs, not three lengths (Mike, 27 Aug 2026): Core shows, A-level
 // judges the way the paper does, Extension opens the machine.
 export const DEPTHS = [
-    { id: 'core', label: 'Core', dot: 'var(--teal)', does: 'Core: the bench names what you hear and says what to try' },
-    { id: 'alevel', label: 'A-level', dot: 'var(--gold)', does: 'A-level: the bench judges every setting the way the paper does, and tags the half of the mark' },
-    { id: 'extension', label: 'Extension', dot: 'var(--purple)', does: 'Extension: the bench opens the machine, beyond the paper' },
+    { id: 'core', label: 'Core', dot: 'var(--teal)', does: 'Core: the tool names what you hear and says what to try' },
+    { id: 'alevel', label: 'A-level', dot: 'var(--gold)', does: 'A-level: the tool judges every setting the way the paper does, and tags the half of the mark' },
+    { id: 'extension', label: 'Extension', dot: 'var(--purple)', does: 'Extension: the tool shows how it works inside, beyond the paper' },
 ];
 
 export function useBenchDepth() {
@@ -69,7 +69,7 @@ export function ModeToggle({ mode, onChange }) {
 
 export function DepthToggle({ depth, onChange }) {
     return (
-        <div className={styles.depth} role="group" aria-label="What the bench does for you">
+        <div className={styles.depth} role="group" aria-label="What the tool does for you">
             {DEPTHS.map((d) => (
                 <button key={d.id} type="button" className={styles.depthBtn} aria-pressed={depth === d.id} style={{ '--dot': d.dot }} title={d.does} onClick={() => onChange(d.id)}>
                     {d.label}

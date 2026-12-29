@@ -47,7 +47,7 @@ import { topicLabel } from '@/lib/naming';
 // way the paper does, Extension opens the machine.
 
 const CODE = topicLabel('audio-editing'); // the topic's one name, lib/naming.json
-const TITLE = 'Edit bench';
+const TITLE = 'Edit tool';
 const FILES = { vocal: ALL_FILES.vocal, 'funk-openhat': ALL_FILES['funk-openhat'] };
 // What the stage is, for the depth: three levels, three pictures.
 const ORIENTS = {
@@ -733,7 +733,7 @@ export default function EditBench({ back }) {
             render: () => (
                 <>
                     <h2>Editing, in the spec&apos;s words</h2>
-                    <p>An edit is a decision about where a region starts and ends, and what happens at the join. Everything on this bench is the join: the cut, whether it lands on a zero crossing, and the fade or crossfade over it.</p>
+                    <p>An edit is a decision about where a region starts and ends, and what happens at the join. Everything in this tool is the join: the cut, whether it lands on a zero crossing, and the fade or crossfade over it.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Region</dt><dd>A piece of a recording placed on the timeline (a clip in Live). Editing moves its edges; the audio file underneath is untouched.</dd>
@@ -751,7 +751,7 @@ export default function EditBench({ back }) {
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>Cut</td><td>Split at the insert marker, then trim the clip edges</td><td>Scissors tool, or split at the playhead, then trim the region</td></tr>
                             <tr><td>Snap to zero crossing</td><td>No snap: use the clip&apos;s fade handles instead (fades on clip edges are on by default)</td><td>Snap Edits to Zero Crossings, in the Edit menu</td></tr>
@@ -767,7 +767,7 @@ export default function EditBench({ back }) {
                         <dt>How short is short</dt><dd>At 44.1 kHz a 10 ms fade is 441 samples. Under about 5 ms a fade starts to be heard as a click of its own on low notes, because a cycle at 100 Hz is 10 ms long.</dd>
                         <dt>Where a tail ends</dt><dd>The waveform display is linear, so it hides the last 40 dB of a decay the ear still follows. A cymbal that looks finished at half a second is still sounding at one and a half.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapter, Clean edit points.</p>
+                    <p className={styles.source}>The reading behind this tool is the topic&apos;s own Learn chapter, Clean edit points.</p>
                 </>
             ),
         },
@@ -783,10 +783,10 @@ export default function EditBench({ back }) {
                     <p>Tight vocal edits are easy to catch out. Zoom right in on the waveform and use short fades so the join stays clean.</p>
                     <p>When we explain why fades and crossfades matter, cover three clear ideas: they stop clicks (never call a click &apos;clipping&apos;), because a click happens when a waveform is cut away from zero and leaves a sudden discontinuity; a fade brings the level down to zero at the region edge; and an overlapping crossfade blends two ringing sounds, such as a held synth pad or a ringing piano chord, without a sudden join.</p>
                     <p>A click can also come from a synth envelope: a 0 ms release chops the waveform off mid-cycle while it is away from zero. Name the short release first, then explain or sketch what happens to the waveform itself at the cut.</p>
-                    <p>Those are the moves on this bench: press <b>The click</b> and name the coral bar in one word; press <b>Zero crossing</b> and say what changed on the drawing; press <b>Repair fade</b> and say why 10 ms is enough; press <b>The tail</b>, hold dry, and say what the waveform hid.</p>
+                    <p>Those are the moves in this tool: press <b>The click</b> and name the coral bar in one word; press <b>Zero crossing</b> and say what changed on the drawing; press <b>Repair fade</b> and say why 10 ms is enough; press <b>The tail</b>, hold dry, and say what the waveform hid.</p>
                     <h3>Do these now</h3>
                     <ul>
-                        <li>Press <b>The click</b>, switch the bench to A-level, and write a full three-point explanation from the stage before you read it above: the fault, its cause, and what a fade does. Then snap the cut and check your second sentence against the drawing.</li>
+                        <li>Press <b>The click</b>, switch the tool to A-level, and write a full three-point explanation from the stage before you read it above: the fault, its cause, and what a fade does. Then snap the cut and check your second sentence against the drawing.</li>
                         <li>Press <b>Task: a click</b> and sketch what the stage shows on paper: a waveform cut mid-cycle while it is away from zero.</li>
                         <li>With <b>Repair fade</b> on, drag Length up to 300 ms with Linear chosen and listen to the middle of the crossfade. Switch to Equal power. Say which one sounds smooth, and why.</li>
                         <li>Press <b>The tail</b>, hold dry, and count how long the cymbal really rings. Then turn Length up until the fade reaches the silence, and say why a sudden cut at the end spoils the bounce.</li>
@@ -824,7 +824,7 @@ export default function EditBench({ back }) {
                     <a className={styles.conn} href={topicHref('pitch-correction')}>
                         <i>1.7 Pitch and rhythm correction</i>
                         <b>Slice, move, crossfade</b>
-                        <span>Rhythm repair cuts audio at every transient and moves it; every one of those cuts is a join that needs the crossfade this bench makes.</span>
+                        <span>Rhythm repair cuts audio at every transient and moves it; every one of those cuts is a join that needs the crossfade this tool makes.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('mastering')}>
                         <i>1.14 Mastering</i>
@@ -1089,7 +1089,7 @@ export default function EditBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>A real vocal take, cut by hand. Headphones help.</small>
                         </span>
                     </button>

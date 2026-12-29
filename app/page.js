@@ -17,7 +17,7 @@ import s from './explore-home.module.css';
 
 export const metadata = {
     title: { absolute: 'Explore: studios and equipment you play | Music Tech Studio' },
-    description: 'Studios from 1952 to now, 3D recording rooms and benches for the Edexcel A level in Music Technology. You do the job yourself and hear the result. One Microphone, 1952 and every bench are free.',
+    description: 'Studios from 1952 to now, 3D recording rooms and tools for the Edexcel A level in Music Technology. You do the job yourself and hear the result. One Microphone, 1952 and every tool are free.',
     alternates: { canonical: '/' },
 };
 
@@ -140,7 +140,7 @@ export default function ExploreHome() {
                             is one microphone and one take, so you balance the band by moving the players.
                         </p>
                         <p className={s.lede} style={{ marginTop: 0 }}>
-                            One Microphone, 1952 and all {toolCount} <a href="#benches">benches</a> are free, with no
+                            One Microphone, 1952 and all {toolCount} <a href="#benches">tools</a> are free, with no
                             sign-in. The other history rooms and the <a href="#rooms">3D rooms</a> are for members.
                         </p>
                         <CommandPalette />
@@ -165,17 +165,17 @@ export default function ExploreHome() {
                 </section>
 
                 <section className={s.benchesIntro} aria-labelledby="benches">
-                    <h2 id="benches" className={`${s.display} ${s.benchesName}`}>Benches</h2>
+                    <h2 id="benches" className={`${s.display} ${s.benchesName}`}>Tools</h2>
                     <div>
                         <p>
-                            {toolCount} benches on {benches.length} topics of the Edexcel A level, all free. Turn a
+                            {toolCount} tools on {benches.length} topics of the Edexcel A level, all free. Turn a
                             control, and the drawing moves with the sound. The few machines listed beside them
                             are marked Members.
                         </p>
                         {/* 22 Dec 2026 (Mike: the Lessons page says its lessons have worksheets; "the same thing needs to be done now for Explore") */}
                         <p>
-                            Every bench has a worksheet for class or homework. The worksheets and their answers are for
-                            members, and <a href="/explore/eq-bench#pack">the EQ bench worksheet</a> is free.
+                            Every tool has a worksheet for class or homework. The worksheets and their answers are for
+                            members, and <a href="/explore/eq-bench#pack">the EQ tool’s worksheet</a> is free.
                         </p>
                     </div>
                 </section>
@@ -202,9 +202,9 @@ export default function ExploreHome() {
 
                 {without.length ? (
                     <section className={s.coming} aria-labelledby="coming-h">
-                        <h2 id="coming-h" className={`${s.display} ${s.comingHead}`}>Benches coming</h2>
+                        <h2 id="coming-h" className={`${s.display} ${s.comingHead}`}>More tools coming</h2>
                         <div>
-                            <p className={s.comingText}>These topics have no bench yet. Their chapters are already free to read.</p>
+                            <p className={s.comingText}>These topics have no tool yet. Their chapters are already free to read.</p>
                             <ul className={s.comingList}>
                                 {without.map((t) => (
                                     <li key={t.id} id={t.id}>

@@ -9,7 +9,7 @@ test('each level announces its own job in its own words', () => {
     assert.match(DEPTH_LINES.core, /names what you hear/);
     assert.match(DEPTH_LINES.core, /Cutoff slider follows/);
     assert.match(DEPTH_LINES.alevel, /judges/);
-    assert.match(DEPTH_LINES.extension, /opens the machine/);
+    assert.match(DEPTH_LINES.extension, /shows how it works inside/);
     assert.notEqual(DEPTH_LINES.core, DEPTH_LINES.alevel);
     for (const l of Object.values(DEPTH_LINES)) noDash(l);
     for (const l of Object.values(DEPTH_TEACH)) noDash(l);

@@ -1062,12 +1062,12 @@ export default function PianoRoll({ back }) {
                         <dt>Pitch bend</dt><dd>A message with two data bytes, the LSB and the MSB, 7 bits each: 14 bits, 16,384 values. Shown as −8192 to 8191 by a DAW that counts from the centre, or 0 to 16383 by one that counts from the bottom; the centre is 0 or 8192. The range is set on the synth in semitones, so the same data can be a tone or an octave.</dd>
                         <dt>Controller (CC)</dt><dd>A numbered message for anything else: modulation is CC1, the sustain pedal CC64, volume CC7, pan CC10. Other messages a file can carry: modulation, damper, pitch bend, tempo, time signature, key, text, track name, instrument name, end position.</dd>
                         <dt>Quantise</dt><dd>Moving notes onto a grid. The value is the grid (1/8, 1/16, 1/12 for triplets, 1/32); the strength is how far they move. The most appropriate value for a part is its smallest note value; anything coarser changes the rhythm.</dd>
-                        <dt>Bar · beat · division · tick</dt><dd>A position in a DAW. 960 ticks to a quarter note on this bench, a division a sixteenth, so 4 2 1 161 is bar 4, beat 2, the first sixteenth, 161 ticks in.</dd>
+                        <dt>Bar · beat · division · tick</dt><dd>A position in a DAW. 960 ticks to a quarter note in this tool, a division a sixteenth, so 4 2 1 161 is bar 4, beat 2, the first sixteenth, 161 ticks in.</dd>
                         <dt>Drum map</dt><dd>Which note plays which sound. On a General MIDI kit the kick is C1 (36), the snare D1 (38), the closed hat F#1 (42). If the notes trigger the wrong drums, fix the kit mapping rather than moving notes on the roll.</dd>
                     </dl>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>The piano roll</td><td>Double-click a MIDI clip: the note editor</td><td>Double-click a region: the Piano Roll editor</td></tr>
                             <tr><td>The velocity lane</td><td>The envelope lane under the notes, Velocity chosen</td><td>MIDI Draw, or the velocity tool in the Piano Roll</td></tr>
@@ -1084,7 +1084,7 @@ export default function PianoRoll({ back }) {
                         <dt>Running status</dt><dd>On a real cable the status byte can be sent once and the data bytes follow for every note on that channel until the status changes; the DAW shows every message whole.</dd>
                         <dt>Quantise against warp</dt><dd>Quantise moves MIDI notes; warping moves audio. In a session with both, we fix MIDI timing with a quantise grid and audio timing with warp markers.</dd>
                     </dl>
-                    <p className={styles.source}>The reading behind this bench is the topic&apos;s own Learn chapters and our MIDI sequencing practice tasks.</p>
+                    <p className={styles.source}>The reading behind this tool is the topic&apos;s own Learn chapters and our MIDI sequencing practice tasks.</p>
                 </>
             ),
         },
@@ -1141,7 +1141,7 @@ export default function PianoRoll({ back }) {
                     <a className={styles.conn} href={topicHref('audio-editing')}>
                         <i>1.6 Audio editing</i>
                         <b>Quantise is for MIDI; warp is for audio</b>
-                        <span>Timing fixes work differently on MIDI and audio: a quantise grid for MIDI drums, and warping or slicing for audio drums on the Edit bench.</span>
+                        <span>Timing fixes work differently on MIDI and audio: a quantise grid for MIDI drums, and warping or slicing for audio drums in the Edit tool.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('automation')}>
                         <i>1.8 Automation</i>
@@ -1388,7 +1388,7 @@ export default function PianoRoll({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>Four bars of MIDI drums or bass on the piano roll. Headphones help.</small>
                         </span>
                     </button>

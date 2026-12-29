@@ -37,7 +37,7 @@ import { topicLabel } from '@/lib/naming';
 // drums are the Piano Roll's electronic kit, read from its folder.
 
 const CODE = topicLabel('midi'); // the topic's one name, lib/naming.json
-const TITLE = 'Sequence bench';
+const TITLE = 'Sequence tool';
 const AUDIO = '/bench-audio/midi';
 const FILES = { kick: `${AUDIO}/electronic-kick.mp3`, snare: `${AUDIO}/electronic-snare.mp3`, hat: `${AUDIO}/electronic-chat.mp3` };
 const ORIENTS = {
@@ -646,12 +646,12 @@ export default function SequenceBench({ back }) {
             render: () => (
                 <>
                     <h2>Sequencing, in the spec&apos;s words</h2>
-                    <p>A sequencer records and plays back instructions, not sound. The spec names two ways of putting a part in: real-time input from a MIDI keyboard, played against the clock, and non-real-time input on a step grid or with the pencil, one note at a time. It names quantise as hard values, swing and percentage, and editing on the piano roll and in the list editor. This bench is the step grid with a synth on the end of it: sixteen steps, a note or a chord on each, a swing on the clock, and the part heard through a low-pass filter.</p>
+                    <p>A sequencer records and plays back instructions, not sound. The spec names two ways of putting a part in: real-time input from a MIDI keyboard, played against the clock, and non-real-time input on a step grid or with the pencil, one note at a time. It names quantise as hard values, swing and percentage, and editing on the piano roll and in the list editor. This tool is the step grid with a synth on the end of it: sixteen steps, a note or a chord on each, a swing on the clock, and the part heard through a low-pass filter.</p>
                     <h3>Terms</h3>
                     <dl>
                         <dt>Step sequencer</dt><dd>A grid of steps, here sixteen to a bar: a sixteenth each at the tempo. A lit step sends its note when the clock reaches it. Non-real-time input: the note is placed, not played.</dd>
-                        <dt>Real-time input</dt><dd>Playing the part on a keyboard while the sequencer runs. Record on this bench writes each key to the nearest step as it is played: quantised on entry.</dd>
-                        <dt>Swing</dt><dd>Every second sixteenth held back by a fraction of a step. At 120 bpm a sixteenth is 125 ms, so 60 % swing on this bench is 37.5 ms late. Swing quantise gives a loose, live feel.</dd>
+                        <dt>Real-time input</dt><dd>Playing the part on a keyboard while the sequencer runs. Record in this tool writes each key to the nearest step as it is played: quantised on entry.</dd>
+                        <dt>Swing</dt><dd>Every second sixteenth held back by a fraction of a step. At 120 bpm a sixteenth is 125 ms, so 60 % swing in this tool is 37.5 ms late. Swing quantise gives a loose, live feel.</dd>
                         <dt>Hard quantise</dt><dd>Every note exactly on its step: the mechanical, tight side of the same comparison. A step sequencer is hard quantised by nature; swing is what loosens it.</dd>
                         <dt>Low-pass filter, cutoff, resonance</dt><dd>The filter passes what sits below the cutoff and cuts what sits above; resonance lifts a peak at the corner. The gold curve on the A-level screen is the filter&apos;s own response.</dd>
                         <dt>Envelope, decay</dt><dd>The amplifier opens on each note and closes over the decay time. Short is a pluck; long is a pad.</dd>
@@ -661,7 +661,7 @@ export default function SequenceBench({ back }) {
                     <p>Everything is in {KEY_SIG}. The Bass row runs {bassRange()}; the chords are {chordTable().map((c) => `${c.name} (${c.notes})`).join(', ')}.</p>
                     <h3>In your DAW</h3>
                     <table>
-                        <thead><tr><th>On this bench</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
+                        <thead><tr><th>In this tool</th><th>Ableton Live</th><th>Logic Pro</th></tr></thead>
                         <tbody>
                             <tr><td>The step grid</td><td>A MIDI clip on a Drum Rack: draw hits in the note editor</td><td>A Step Sequencer pattern region: a row per sound, a step per column</td></tr>
                             <tr><td>Record from the keys</td><td>Arm the track, press Record, play; Record Quantization sets the grid</td><td>Arm the track, press Record, play; Time Quantize in the region inspector</td></tr>
@@ -672,10 +672,10 @@ export default function SequenceBench({ back }) {
                     <p className={styles.source}>As the controls appear in Live 12 and Logic Pro 11. Check against your own version if they move.</p>
                     <h3>Going further<span className={styles.ext}>extension</span></h3>
                     <dl>
-                        <dt>Why a sequencer books ahead</dt><dd>A clock in software cannot fire a note at the exact instant; it looks a little ahead and books each step at its true time, so the timing is the audio clock&apos;s, not the screen&apos;s. This bench books 120 ms ahead.</dd>
+                        <dt>Why a sequencer books ahead</dt><dd>A clock in software cannot fire a note at the exact instant; it looks a little ahead and books each step at its true time, so the timing is the audio clock&apos;s, not the screen&apos;s. This tool books 120 ms ahead.</dd>
                         <dt>One filter per note</dt><dd>Every note has its own filter, all set from one cutoff and one resonance, so a chord&apos;s three notes do not share one cut. That is how a polyphonic synth does it.</dd>
                     </dl>
-                    <p className={styles.source}>Pair this bench with the topic&apos;s Learn chapters, alongside the Piano Roll and Synth benches.</p>
+                    <p className={styles.source}>Pair this tool with the topic&apos;s Learn chapters, alongside the Piano Roll and Synth tools.</p>
                 </>
             ),
         },
@@ -685,11 +685,11 @@ export default function SequenceBench({ back }) {
             render: () => (
                 <>
                     <h2>What to listen for</h2>
-                    <p>Press Play and the bass and two chords run under a four-to-the-floor kick. Press <b>Hats and swing</b> and every second hat lands late: that is the whole of swing, heard before it is named. Press <b>Filter sweep</b> and the harmonics arrive low first over four bars, which is what a low-pass cutoff does when it moves. Press <b>Played in</b>, arm Record and play a key while it runs: the note lands on a step, and the bench says how it got there.</p>
+                    <p>Press Play and the bass and two chords run under a four-to-the-floor kick. Press <b>Hats and swing</b> and every second hat lands late: that is the whole of swing, heard before it is named. Press <b>Filter sweep</b> and the harmonics arrive low first over four bars, which is what a low-pass cutoff does when it moves. Press <b>Played in</b>, arm Record and play a key while it runs: the note lands on a step, and the tool says how it got there.</p>
                     <h3>What to listen and say</h3>
                     <p>The feel: pair the quantise setting with the feel it creates. Leaving a part unquantised, or using swing, groove, percentage quantise or humanise, gives a loose, live or human feel. Hard quantising to 1/16 or 1/8 makes it tight, mechanical and locked in time.</p>
                     <p>The filter: a low-pass is not a boost or a cut; it removes harmonics above the cutoff. Do not stop at defining resonance, explain what it does to the sound. The A-level screen puts that impact in front of students: what the blue spectrum lost against the grey.</p>
-                    <p>The envelope: an envelope can shape filter cutoff as well as amplitude, so always say which destination it controls. On this bench the envelope is on the amplifier and the cutoff is a dial, so the two can be told apart before the Synth bench routes one to the other.</p>
+                    <p>The envelope: an envelope can shape filter cutoff as well as amplitude, so always say which destination it controls. In this tool the envelope is on the amplifier and the cutoff is a dial, so the two can be told apart before the Synth tool routes one to the other.</p>
                     <p className={styles.source}>Aligned with topic 1.5 on the topic page.</p>
                     <h3>Do these now</h3>
                     <ul>
@@ -720,7 +720,7 @@ export default function SequenceBench({ back }) {
                     <a className={styles.conn} href={topicHref('synthesis')}>
                         <i>1.3 Synthesis</i>
                         <b>The voice on the end of the sequencer</b>
-                        <span>Two oscillators, a filter and an envelope is the Synth bench&apos;s whole subject. It routes the envelope to the cutoff too, and judges a patch section by section.</span>
+                        <span>Two oscillators, a filter and an envelope is the Synth tool&apos;s whole subject. It routes the envelope to the cutoff too, and judges a patch section by section.</span>
                     </a>
                     <a className={styles.conn} href={topicHref('sequencing')}>
                         <i>1.5 Sequencing</i>
@@ -735,7 +735,7 @@ export default function SequenceBench({ back }) {
                     <a className={styles.conn} href={topicHref('eq')}>
                         <i>1.11 EQ</i>
                         <b>The same curve on a mix</b>
-                        <span>A low-pass filter on a synth and the LPF band on an EQ are the same maths. The EQ bench draws it on a whole mix, with the slope as a choice.</span>
+                        <span>A low-pass filter on a synth and the LPF band on an EQ are the same maths. The EQ tool draws it on a whole mix, with the slope as a choice.</span>
                     </a>
                 </>
             ),
@@ -831,7 +831,7 @@ export default function SequenceBench({ back }) {
                     <Dial label="Decay" value={state.decay} min={DECAY_MIN} max={DECAY_MAX} step={10} pixels={160} pointer="var(--teal)" format={(v2) => `${v2} ms`} onChange={(v2) => { setState((s) => setDecay(s, v2)); touch('decay'); }} title="How long the amplifier takes to close after each note" />
                     <span className={styles.readout}>{state.decay} ms</span>
                 </div>
-                <Why>The amplifier&apos;s envelope: it opens in 6 ms and closes over the decay. On this bench the envelope is on the amplifier, not the cutoff, so the two can be told apart.</Why>
+                <Why>The amplifier&apos;s envelope: it opens in 6 ms and closes over the decay. In this tool the envelope is on the amplifier, not the cutoff, so the two can be told apart.</Why>
             </div>
 
             <div className={`${styles.sec} ${styles.secKeys}`} data-teach={teach || undefined}>
@@ -935,7 +935,7 @@ export default function SequenceBench({ back }) {
                     <button type="button" className={styles.beginBtn} onClick={() => audio.start()}>
                         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L11 6z" fill="currentColor" /></svg>
                         <span>
-                            Play the bench
+                            Start the tool
                             <small>Sixteen steps, a synth on the end of them. Headphones help.</small>
                         </span>
                     </button>
