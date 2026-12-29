@@ -16,7 +16,8 @@
       "dated": true,
       "name": "One Echo Chamber",
       "line": "Send a dry singer to a tiled room, and record the reverb that returns.",
-      "path": "/one-echo-chamber/"
+      "path": "/one-echo-chamber/",
+      "free": true
     },
     {
       "slug": "four-tracks-make",

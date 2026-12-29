@@ -18,7 +18,7 @@ import s from './explore-home.module.css';
 
 export const metadata = {
     title: { absolute: 'Explore: studios and equipment you play | Music Tech Studio' },
-    description: 'Studios from 1952 to now, 3D recording rooms and tools for the Edexcel A level in Music Technology. You do the job yourself and hear the result. One Microphone, 1952 and the 24 tools are free.',
+    description: 'Studios from 1952 to now, 3D recording rooms and tools for the Edexcel A level in Music Technology. You do the job yourself and hear the result. Two history rooms and the 24 tools are free.',
     alternates: { canonical: '/' },
 };
 
@@ -197,8 +197,8 @@ export default function ExploreHome() {
                         </p>
                         <p>
                             You&apos;re guided through it one step at a time, with questions along the way, and you can hear
-                            every change you make. The ten rooms below run from 1952 to 2006. One Microphone is free and
-                            the others come with membership.
+                            every change you make. The ten rooms below run from 1952 to 2006. One Microphone and One Echo
+                            Chamber are free, and the others come with membership.
                         </p>
                     </div>
                     <ol className={s.rooms3}>{DATED.map((r) => <RoomCard key={r.slug} room={r} />)}</ol>
