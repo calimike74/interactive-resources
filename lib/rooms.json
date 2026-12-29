@@ -11,6 +11,14 @@
       "free": true
     },
     {
+      "slug": "one-echo-chamber",
+      "when": "1959",
+      "dated": true,
+      "name": "One Echo Chamber",
+      "line": "Send a dry singer to a tiled room, and record the reverb that returns.",
+      "path": "/one-echo-chamber/"
+    },
+    {
       "slug": "four-tracks-make",
       "when": "1966",
       "dated": true,
