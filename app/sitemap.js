@@ -39,25 +39,6 @@ export default function sitemap() {
     // The Map Room was unlinked on 15 Dec 2026 and left this list on 27 Dec 2026.
     // Free-download story books. Static HTML in public/ — not part of
     // getAllResources() — so they're listed here by hand.
-    {
-      url: `${baseUrl}/story-of-the-studio`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/story-of-synthesis`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    // The recording-history era playlist — same static-HTML-in-public pattern.
-    {
-      url: `${baseUrl}/recording-history`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
     ...explorePages,
     ...resourceUrls,
   ];

@@ -1,56 +1,228 @@
 {
   "redirects": [
-    { "source": "/worksheets/:slug*", "destination": "/explore/:slug*", "permanent": true },
+    {
+      "source": "/worksheets/:slug*",
+      "destination": "/explore/:slug*",
+      "permanent": true
+    },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "music.mikelehnert.co.uk" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "music.mikelehnert.co.uk"
+        }
+      ],
       "destination": "https://resources.musictechstudio.co.uk/",
       "permanent": false
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "music.mikelehnert.co.uk" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "music.mikelehnert.co.uk"
+        }
+      ],
       "destination": "https://resources.musictechstudio.co.uk/:path*",
       "permanent": false
     },
-    { "source": "/topic/software-hardware", "destination": "https://member.musictechstudio.co.uk/member/topics/software-hardware#explore", "permanent": false },
-    { "source": "/topic/microphones", "destination": "https://member.musictechstudio.co.uk/member/topics/microphones#explore", "permanent": false },
-    { "source": "/topic/synthesis", "destination": "https://member.musictechstudio.co.uk/member/topics/synthesis#explore", "permanent": false },
-    { "source": "/topic/sampling", "destination": "https://member.musictechstudio.co.uk/member/topics/sampling#explore", "permanent": false },
-    { "source": "/topic/midi", "destination": "https://member.musictechstudio.co.uk/member/topics/sequencing#explore", "permanent": false },
-    { "source": "/topic/audio-editing", "destination": "https://member.musictechstudio.co.uk/member/topics/audio-editing#explore", "permanent": false },
-    { "source": "/topic/pitch-rhythm-correction", "destination": "https://member.musictechstudio.co.uk/member/topics/pitch-correction#explore", "permanent": false },
-    { "source": "/topic/automation", "destination": "https://member.musictechstudio.co.uk/member/topics/automation#explore", "permanent": false },
-    { "source": "/topic/dynamics", "destination": "https://member.musictechstudio.co.uk/member/topics/dynamic-processing#explore", "permanent": false },
-    { "source": "/topic/stereo", "destination": "https://member.musictechstudio.co.uk/member/topics/stereo#explore", "permanent": false },
-    { "source": "/topic/eq", "destination": "https://member.musictechstudio.co.uk/member/topics/eq-filters#explore", "permanent": false },
-    { "source": "/topic/delay", "destination": "https://member.musictechstudio.co.uk/member/topics/delay#explore", "permanent": false },
-    { "source": "/topic/reverb", "destination": "https://member.musictechstudio.co.uk/member/topics/reverb#explore", "permanent": false },
-    { "source": "/topic/distortion", "destination": "https://member.musictechstudio.co.uk/member/topics/distortion#explore", "permanent": false },
-    { "source": "/topic/modulation", "destination": "https://member.musictechstudio.co.uk/member/topics/modulation#explore", "permanent": false },
-    { "source": "/topic/balance-and-blend", "destination": "https://member.musictechstudio.co.uk/member/topics/balance-blend#explore", "permanent": false },
-    { "source": "/topic/mastering", "destination": "https://member.musictechstudio.co.uk/member/topics/mastering#explore", "permanent": false },
-    { "source": "/topic/acoustics", "destination": "https://member.musictechstudio.co.uk/member/topics/acoustics#explore", "permanent": false },
-    { "source": "/topic/monitor-speakers", "destination": "https://member.musictechstudio.co.uk/member/topics/monitor-speakers#explore", "permanent": false },
-    { "source": "/topic/leads-and-signals", "destination": "https://member.musictechstudio.co.uk/member/topics/signals#explore", "permanent": false },
-    { "source": "/topic/digital-analogue", "destination": "https://member.musictechstudio.co.uk/member/topics/digital-analogue#explore", "permanent": false },
-    { "source": "/topic/numeracy", "destination": "https://member.musictechstudio.co.uk/member/topics/numeracy#explore", "permanent": false },
-    { "source": "/topic/levels", "destination": "https://member.musictechstudio.co.uk/member/topics/levels#explore", "permanent": false },
-    { "source": "/topic/recording", "destination": "https://member.musictechstudio.co.uk/member/topics/microphones#explore", "permanent": false },
-    { "source": "/topic/general", "destination": "/#general", "permanent": false },
-    { "source": "/learn/synthesis/synthesis", "destination": "/learn/synthesis/subtractive", "permanent": true },
-    { "source": "/learn/eq/eq", "destination": "/learn/eq", "permanent": true },
-    { "source": "/learn/dynamics/compression", "destination": "/learn/dynamics", "permanent": true },
-    { "source": "/learn/delay/delay", "destination": "/learn/delay", "permanent": true }
+    {
+      "source": "/topic/software-hardware",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/software-hardware#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/microphones",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/microphones#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/synthesis",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/synthesis#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/sampling",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/sampling#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/midi",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/sequencing#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/audio-editing",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/audio-editing#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/pitch-rhythm-correction",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/pitch-correction#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/automation",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/automation#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/dynamics",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/dynamic-processing#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/stereo",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/stereo#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/eq",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/eq-filters#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/delay",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/delay#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/reverb",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/reverb#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/distortion",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/distortion#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/modulation",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/modulation#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/balance-and-blend",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/balance-blend#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/mastering",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/mastering#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/acoustics",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/acoustics#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/monitor-speakers",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/monitor-speakers#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/leads-and-signals",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/signals#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/digital-analogue",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/digital-analogue#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/numeracy",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/numeracy#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/levels",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/levels#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/recording",
+      "destination": "https://member.musictechstudio.co.uk/member/topics/microphones#explore",
+      "permanent": false
+    },
+    {
+      "source": "/topic/general",
+      "destination": "/#general",
+      "permanent": false
+    },
+    {
+      "source": "/learn/synthesis/synthesis",
+      "destination": "/learn/synthesis/subtractive",
+      "permanent": true
+    },
+    {
+      "source": "/learn/eq/eq",
+      "destination": "/learn/eq",
+      "permanent": true
+    },
+    {
+      "source": "/learn/dynamics/compression",
+      "destination": "/learn/dynamics",
+      "permanent": true
+    },
+    {
+      "source": "/learn/delay/delay",
+      "destination": "/learn/delay",
+      "permanent": true
+    },
+    {
+      "source": "/story-of-the-studio",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/story-of-the-studio/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/story-of-synthesis",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/story-of-synthesis/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/recording-history",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/recording-history/:path*",
+      "destination": "/",
+      "permanent": false
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "microphone=(self)" }
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self)"
+        }
       ]
     }
   ]

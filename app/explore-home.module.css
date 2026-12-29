@@ -142,3 +142,29 @@
     .areaCount { display: none }
 }
 @media (prefers-reduced-motion: reduce) { .pic img, .shot img { transition: none } .pic:hover img, .shot:hover img { transform: none } }
+
+/* what a history room is, before the nine cards: two columns, the full width of the shelf (29 Dec 2026) */
+.roomsIntro { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin: 1.6rem 0 2.2rem; }
+.roomsIntro p { margin: 0; font-size: 1.15rem; line-height: 1.55; max-width: 34em; }
+@media (max-width: 760px) { .roomsIntro { grid-template-columns: 1fr; gap: 1rem; } }
+
+/* search sits at the very top, on the right (Mike, 29 Dec 2026) */
+.top { display: flex; justify-content: flex-end; padding-top: 18px }
+.top + .hero { padding-top: 22px }
+/* free to use now: six tools, three to a row */
+.freeList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px }
+.freeList a { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; text-decoration: none }
+.freeList img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; background: var(--ground); display: block }
+.freeList b { display: block; font-size: 18px; font-weight: 600; color: var(--ink) }
+.freeList a:hover b { text-decoration: underline }
+.freeLine { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--ink-70) }
+.freeAll { margin: 28px 0 40px; font-size: 17px }
+@media (max-width: 960px) { .freeList { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 640px) { .freeList { grid-template-columns: 1fr } }
+
+/* the three parts of Explore, named once at the top (29 Dec 2026) */
+.partsHead { font-size: 20px; font-weight: 600; margin: 0 0 16px }
+.parts { list-style: none; margin: 0 0 56px; padding: 20px 0 0; border-top: 2px solid var(--ink); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 48px }
+.parts a { font-family: var(--font-bebas), "Bebas Neue", sans-serif; font-size: 32px; letter-spacing: .03em; line-height: 1.1 }
+.parts p { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-70); text-wrap: balance }
+@media (max-width: 760px) { .parts { grid-template-columns: 1fr } }
