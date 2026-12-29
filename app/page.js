@@ -136,7 +136,7 @@ export default function ExploreHome() {
                 <div className={s.top}><CommandPalette /></div>
                 <header className={s.hero}>
                     <div>
-                        <h1 className={`${s.display} ${s.title}`}>Work in the studio yourself</h1>
+                        <h1 className={`${s.display} ${s.title}`}>Work in the<br />studio yourself</h1>
                         <p className={s.lede}>
                             This is where you get to use the equipment. You can move microphones, change settings and hear
                             what difference it makes.
