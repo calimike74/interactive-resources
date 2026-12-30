@@ -38,7 +38,7 @@ export default function ExaminerHintBadge({ topicCode, position = 'top' }) {
                 lineHeight: 1,
                 transition: 'background-color 150ms ease',
             }}
-            title="Examiner hints available"
+            title="Exam hints available"
         >
             i
         </span>
@@ -64,7 +64,7 @@ export default function ExaminerHintBadge({ topicCode, position = 'top' }) {
                         color: t.text.primary,
                     }}
                 >
-                    Examiner says
+                    Exam advice
                 </span>
                 <span
                     style={{

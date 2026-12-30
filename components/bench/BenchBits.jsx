@@ -36,8 +36,8 @@ export function useBenchMode() {
 // judges the way the paper does, Extension opens the machine.
 export const DEPTHS = [
     { id: 'core', label: 'Core', dot: 'var(--teal)', does: 'Core: the tool names what you hear and says what to try' },
-    { id: 'alevel', label: 'A-level', dot: 'var(--gold)', does: 'A-level: the tool judges every setting the way the paper does, and tags the half of the mark' },
-    { id: 'extension', label: 'Extension', dot: 'var(--purple)', does: 'Extension: the tool shows how it works inside, beyond the paper' },
+    { id: 'alevel', label: 'A-level', dot: 'var(--gold)', does: 'A-level: the tool judges every setting the way the exam does, and tags the half of the mark' },
+    { id: 'extension', label: 'Extension', dot: 'var(--purple)', does: 'Extension: the tool shows how it works inside, beyond the exam' },
 ];
 
 export function useBenchDepth() {

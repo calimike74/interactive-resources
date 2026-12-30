@@ -518,7 +518,7 @@ function ComponentNotFound({ resource, theme: t, back }) {
                         marginBottom: spacing[2],
                     }}
                 >
-                    Coming Soon
+                    This page is not available
                 </h1>
                 <p
                     style={{
@@ -526,7 +526,7 @@ function ComponentNotFound({ resource, theme: t, back }) {
                         marginBottom: spacing[6],
                     }}
                 >
-                    "{resource.title}" is being prepared and will be available soon.
+                    You can open everything else from the Explore page.
                 </p>
                 <a
                     href={back.href}

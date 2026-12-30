@@ -772,7 +772,7 @@ export default function DelayBench({ back }) {
                         <dt>Multitap</dt><dd>Several delays in parallel from one input, each with its own time and level. Feed them from one line and the taps share its feedback; give each its own line and each can feed back on its own.</dd>
                         <dt>Ping-pong, inside</dt><dd>Two delay lines with the feedback crossed: left feeds right, right feeds left, each panned to its side. Matched times bounce; offset times walk.</dd>
                     </dl>
-                    <p className={styles.source}>Cipriani and Giri, Electronic Music and Sound Design vol. 2, ch. 6 (delay lines), the reading behind the A* tier at Sherborne.</p>
+                    <p className={styles.source}>Cipriani and Giri, Electronic Music and Sound Design vol. 2, ch. 6 (delay lines), the reading behind the A* tier.</p>
                 </>
             ),
         },

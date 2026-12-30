@@ -41,9 +41,9 @@ function TopicWayOut({ dest }) {
                 <p className="text-[12px] leading-snug" style={{ color: '#55594A' }}>
                     <span aria-hidden style={{ color: '#9B7530' }}>⬦ </span>
                     {hasCounts
-                        ? <>The full topic ({chapters} chapters, {papers} past-paper questions
-                            with mark schemes and {traps} examiner traps) is part of membership.</>
-                        : <>The full topic (past-paper questions with mark schemes and examiner
+                        ? <>The full topic ({chapters} chapters, {papers} exam-style questions
+                            with marking points and {traps} common traps) is part of membership.</>
+                        : <>The full topic (exam-style questions with marking points and common
                             traps) is part of membership.</>}
                 </p>
                 <a href="https://member.musictechstudio.co.uk/"

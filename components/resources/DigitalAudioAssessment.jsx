@@ -20,7 +20,7 @@ import { saveQuizResponse, getNextAttemptNumber } from '@/lib/quiz-persistence';
 const TOPIC_ID = 'digital-audio-assessment';
 
 // ──────────────────────────────────────────────────────────────────────
-// Question bank — drawn directly from worksheet 09 + answer key
+// Question bank — after worksheet 09, in our own words
 // ──────────────────────────────────────────────────────────────────────
 const QUESTIONS = [
     {
@@ -47,7 +47,7 @@ const QUESTIONS = [
         id: 'da-q3',
         type: 'mcq',
         section: 'Format ranking',
-        question: 'Rank these audio formats from BEST to WORST sound quality: (A) AAC 320 kbps, (B) AIFF 44.1 kHz 4-bit, (C) CD (44.1 kHz 16-bit stereo), (D) mp3 160 kbps.',
+        question: 'Which order puts these from the BEST sound to the WORST? (A) AAC 320 kbps, (B) AIFF 44.1 kHz 4-bit, (C) CD (44.1 kHz 16-bit stereo), (D) mp3 160 kbps.',
         options: [
             'C, A, D, B',
             'A, C, D, B',
@@ -61,7 +61,7 @@ const QUESTIONS = [
         id: 'da-q4',
         type: 'mcq',
         section: 'Compression type',
-        question: 'What type of data compression is used by AAC files?',
+        question: 'An AAC file has been made smaller. Which kind of process did that?',
         options: [
             'Bit crusher',
             'Dynamic compression',
@@ -75,12 +75,12 @@ const QUESTIONS = [
         id: 'da-q5',
         type: 'mcq',
         section: 'Lossy → uncompressed conversion',
-        question: 'A file downloaded as AAC is converted to .wav. How does the conversion affect the audio?',
+        question: 'You save a downloaded AAC track again as a .wav. What happens?',
         options: [
-            'File size is decreased',
-            'Sound quality is significantly improved',
-            'Sound quality is significantly reduced',
-            'There is no significant difference in sound quality',
+            'The file gets smaller',
+            'It sounds much better',
+            'It sounds much worse',
+            'It sounds much the same',
         ],
         correctIndex: 3,
         explanation: 'Once data has been discarded by lossy compression, converting back to .wav cannot restore it. The .wav file is now larger but contains the same already-compressed audio.',
@@ -89,16 +89,16 @@ const QUESTIONS = [
         id: 'da-q6',
         type: 'short',
         section: 'Audio artefacts',
-        question: 'Define what an audio artefact is.',
-        sampleAnswer: 'An unwanted sonic material caused by editing, processing or a digital process: a sound introduced into the signal that was not present in the original. Aliasing is an example.',
+        question: 'In your own words, what is an artefact in digital audio?',
+        sampleAnswer: 'A sound nobody wanted, added by editing, processing or a digital process, which was not in the original signal. Aliasing is one example.',
         keyPoints: ['unwanted', 'caused by editing/processing/digital process', 'not in original signal', 'aliasing accepted as example'],
-        explanation: 'Marker note: do NOT write "noise picked up from the room": that is capture noise, not an artefact. Examples accepted in the mark scheme include aliasing, pre-echo and warbling from mp3 compression.',
+        explanation: 'Marker note: do NOT write "noise picked up from the room": that is capture noise, not an artefact. Good examples include aliasing, pre-echo and warbling from mp3 compression.',
     },
     {
         id: 'da-q7',
         type: 'mcq',
         section: 'mp3 artefacts',
-        question: 'Name one unwanted sound that mp3 data compression introduces into a vocal phrase.',
+        question: 'A sung line has been saved as a low-quality mp3. Which fault might that have added?',
         options: [
             'Hiss',
             'Pre-echo',
@@ -112,7 +112,7 @@ const QUESTIONS = [
         id: 'da-q8',
         type: 'cloze',
         section: 'Lossy compression: define',
-        question: 'Complete the sentence: "Lossy compression ___ some of the data, so there is a ___ in sound quality. A benefit of lossy compression is that the file size would be ___ than an uncompressed file."',
+        question: 'Fill the gaps: "An mp3 encoder ___ part of the audio data, and the price is a ___ in how good it sounds. The gain is a file that comes out ___ than the uncompressed one."',
         blanks: [
             { id: 'b1', options: ['removes', 'discards', 'adds', 'amplifies'], correctIndex: 1, accept: [0] },
             { id: 'b2', options: ['reduction', 'improvement', 'loss', 'gain'], correctIndex: 0, accept: [2] },
@@ -138,7 +138,7 @@ const QUESTIONS = [
         id: 'da-q10',
         type: 'mcq',
         section: 'Analogue tape features',
-        question: 'A vocal was recorded using analogue tape. Identify ONE feature of analogue tape that you might hear in the recording.',
+        question: 'A singer was recorded to analogue tape. Which of these might you hear because of the tape?',
         options: [
             'Aliasing',
             'Hiss',
@@ -146,7 +146,7 @@ const QUESTIONS = [
             'Lossy compression',
         ],
         correctIndex: 1,
-        explanation: 'Tape hiss is the classic analogue feature: a constant high-frequency noise floor. Wow, flutter and tape saturation are also acceptable in the mark scheme. Aliasing and quantisation are DIGITAL artefacts; lossy compression is a digital file process.',
+        explanation: 'Tape hiss is the classic analogue feature: a constant high-frequency noise floor. Wow, flutter and tape saturation also count. Aliasing and quantisation are DIGITAL artefacts; lossy compression is a digital file process.',
     },
     {
         id: 'da-q11',

@@ -543,7 +543,7 @@ export default function EqBench({ back }) {
                         <dt>Order</dt><dd>A 12 dB/oct filter is second order (one biquad); 24 dB/oct is fourth order (two). Two identical Butterworth sections put the cutoff 6 dB down rather than 3, which is how a Linkwitz-Riley crossover is made.</dd>
                         <dt>Resonance</dt><dd>Raise the Q of a high-pass or low-pass and it peaks at its cutoff before it rolls off. That peak is the synth filter of 1.3: the same filter, played.</dd>
                     </dl>
-                    <p className={styles.source}>Cipriani and Giri, Electronic Music and Sound Design vol. 1, ch. 3 (filters); Mike Senior, Mixing Secrets for the Small Studio, on Q and bandwidth: the reading behind the A* tier at Sherborne.</p>
+                    <p className={styles.source}>Cipriani and Giri, Electronic Music and Sound Design vol. 1, ch. 3 (filters); Mike Senior, Mixing Secrets for the Small Studio, on Q and bandwidth: the reading behind the A* tier.</p>
                 </>
             ),
         },

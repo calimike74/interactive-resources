@@ -267,7 +267,7 @@ def sheet(slug):
             p = re.split(r"(?<=[.?]) ", line); line = p[0] if len(p[0]) > 70 or len(p) < 2 else " ".join(p[:2])
         marks = sum(int(m) for m in re.findall(r"\((\d+) marks?\)", body))
         if t.startswith("Use it"): k, kw, line = "Make", "m", "The same moves on the student’s own work, after the sheet."
-        elif not why: k, kw, line = "Explain", "e", {"Put it together": "Three short tasks on the screen, then a table to finish.", "Put the moves together": "A drawing: three EQ moves for a muddy vocal, on one graph."}.get(t, "One longer question, written the way the paper asks.") 
+        elif not why: k, kw, line = "Explain", "e", {"Put it together": "Three short tasks on the screen, then a table to finish.", "Put the moves together": "A drawing: three EQ moves for a muddy vocal, on one graph."}.get(t, "One longer question, written the way the exam asks.") 
         else: k, kw = "Try", "t"
         secs.append((t, k, kw, line, marks))
     marks = sum(x[4] for x in secs)

@@ -591,7 +591,7 @@ export default function StereoRecordingEssay() {
                                 fontStyle: 'italic',
                                 margin: `0 0 ${spacing[3]}`,
                             }}>
-                                Model response written against the Edexcel mark scheme and examiner reports for this question type.
+                                Model response written to show what earns marks on this type of question.
                             </p>
                             {MODEL_ANSWER.split('\n\n').map((para, i) => (
                                 <p key={i} style={{

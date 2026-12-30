@@ -949,7 +949,7 @@ export default function DynamicsBench({ back }) {
                         <dt>Parallel compression</dt><dd>A heavily compressed copy mixed under the dry signal: the quiet parts come up without the peaks being flattened. The ear notices peaks reduced more than quiet sounds raised.</dd>
                         <dt>Hysteresis and hold</dt><dd>A gate that opens and closes at the same level chatters on a signal hovering there. Real gates close at a lower level than they open (Return, Hysteresis) and hold open for a set time after the signal falls.</dd>
                     </dl>
-                    <p className={styles.source}>Cipriani and Giri, Electronic Music and Sound Design vol. 2, ch. 7 (dynamic processors); Owsinski, The Mixing Engineer&apos;s Handbook, ch. 7, on ratios and parallel compression: the reading behind the A* tier at Sherborne.</p>
+                    <p className={styles.source}>Cipriani and Giri, Electronic Music and Sound Design vol. 2, ch. 7 (dynamic processors); Owsinski, The Mixing Engineer&apos;s Handbook, ch. 7, on ratios and parallel compression: the reading behind the A* tier.</p>
                 </>
             ),
         },
