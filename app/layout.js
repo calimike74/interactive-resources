@@ -63,9 +63,10 @@ export const metadata = {
     siteName: 'Music Tech Studio',
     locale: 'en_GB',
     type: 'website',
+    images: [{ url: 'https://musictechstudio.co.uk/files/og-share.jpg?v=3', width: 1200, height: 630, alt: 'Music Tech Studio: Edexcel A level Music Technology' }],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Interactive Resources | A-Level Music Technology',
     description: 'Interactive learning tools for Pearson Edexcel A-Level Music Technology. Practice EQ, synthesis, dynamics, and more.',
   },

@@ -29,9 +29,10 @@ export async function generateMetadata({ params }) {
             siteName: 'Interactive Resources | A-Level Music Technology',
             locale: 'en_GB',
             type: 'article',
+            images: [{ url: 'https://musictechstudio.co.uk/files/og-share.jpg?v=3', width: 1200, height: 630, alt: 'Music Tech Studio: Edexcel A level Music Technology' }],
         },
         twitter: {
-            card: 'summary',
+            card: 'summary_large_image',
             title: resource.title,
             description: resource.description,
         },
