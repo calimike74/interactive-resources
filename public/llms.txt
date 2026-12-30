@@ -2,7 +2,7 @@
 
 > Interactive resources for the Pearson Edexcel A level in Music Technology (Components 3 and 4).
 
-- History rooms: 3D studios from 1952 to 2006. Students solve a recording problem with the equipment of the time and hear every change they make. One Microphone, 1952 and One Echo Chamber, 1959 are free. The others are for members.
+- History rooms: 3D studios from 1952 to 2024. Students solve a recording problem with the equipment of the time and hear every change they make. One Microphone, 1952 and One Echo Chamber, 1959 are free. The others are for members.
 - 3D rooms: recording and mixing jobs, such as putting microphones on a drum kit. For members.
 - Tools: 24 interactive tools, including a synth, EQ, dynamics, delay, reverb and an analogue-to-digital converter. All free, with no account.
 

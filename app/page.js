@@ -197,7 +197,7 @@ export default function ExploreHome() {
                         </p>
                         <p>
                             You&apos;re guided through it one step at a time, with questions along the way, and you can hear
-                            every change you make. The ten rooms below run from 1952 to 2006. One Microphone and One Echo
+                            every change you make. The thirteen rooms below run from 1952 to 2024. One Microphone and One Echo
                             Chamber are free, and the others come with membership.
                         </p>
                     </div>

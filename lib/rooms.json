@@ -11,6 +11,15 @@
       "free": true
     },
     {
+      "slug": "two-microphones",
+      "when": "1958",
+      "dated": true,
+      "name": "Two Microphones",
+      "line": "Record a band with two microphones, then compare it with a 1976 version.",
+      "path": "/two-microphones/",
+      "free": false
+    },
+    {
       "slug": "one-echo-chamber",
       "when": "1959",
       "dated": true,
@@ -56,6 +65,15 @@
       "free": false
     },
     {
+      "slug": "one-stone-room",
+      "when": "1980",
+      "dated": true,
+      "name": "One Stone Room",
+      "line": "Turn small, dry drums huge with a stone room, a compressor and a gate.",
+      "path": "/one-stone-room/",
+      "free": false
+    },
+    {
       "slug": "sixteen-steps",
       "when": "1984",
       "dated": true,
@@ -89,6 +107,15 @@
       "name": "Unlimited",
       "line": "Comp a vocal, correct its pitch and automate its level, then use a limiter.",
       "path": "/unlimited/",
+      "free": false
+    },
+    {
+      "slug": "one-laptop",
+      "when": "2024",
+      "dated": true,
+      "name": "One Laptop",
+      "line": "Finish a record inside one laptop, then compare it with a 1966 version.",
+      "path": "/one-laptop/",
       "free": false
     },
     {
