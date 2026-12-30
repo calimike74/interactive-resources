@@ -160,7 +160,8 @@
       "slug": "kit-room",
       "name": "Miking the Kit",
       "line": "Predict what each microphone on a drum kit will pick up, then listen to see if you were right.",
-      "path": "/kit-room/"
+      "path": "/kit-room/",
+      "free": true
     },
     {
       "slug": "kit-room-2",

@@ -18,7 +18,7 @@ import s from './explore-home.module.css';
 
 export const metadata = {
     title: { absolute: 'Explore: studios and equipment you play | Music Tech Studio' },
-    description: 'Studios from 1952 to now, 3D recording rooms and tools for the Edexcel A level in Music Technology. You do the job yourself and hear the result. Two history rooms and the 24 tools are free.',
+    description: 'Studios from 1952 to now, 3D recording rooms and tools for the Edexcel A level in Music Technology. You do the job yourself and hear the result. Two history rooms, one recording room and the 24 tools are free.',
     alternates: { canonical: '/' },
 };
 
