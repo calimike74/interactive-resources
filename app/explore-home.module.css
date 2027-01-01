@@ -3,7 +3,7 @@
    Explore teal for wayfinding only. Same 1240px grid as the front door's /topics. */
 
 .page {
-    --paper: #FFFBF5;
+    --paper: #FFFFFF;
     --ink: #2D2D2D;
     --ink-70: rgba(45, 45, 45, .72);
     --ink-55: rgba(45, 45, 45, .68);
@@ -35,9 +35,9 @@
 @media (min-width: 1001px) { .title { margin-top: 4px } }
 .lede { color: var(--ink-70); font-size: 16px; line-height: 1.6; max-width: 34em; margin: 28px 0 20px }
 /* the bench picture: framed like the Figures and Lessons heroes, the whole thing a link */
-.shot { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 32px -18px rgba(0,0,0,.25); text-decoration: none; color: inherit }
-.shot img { display: block; width: 100%; height: auto; transition: transform .4s ease }
-.shot:hover img { transform: scale(1.015) }
+.shot { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; text-decoration: none; color: inherit }
+.shot img { display: block; width: 100%; height: auto }
+.shot:hover .shotGo { text-decoration: underline }
 .shotCap { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-55) }
 .shotGo { color: var(--explore-ink) }
 .key { list-style: none; margin: 0 0 24px; padding: 20px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px }
@@ -61,8 +61,7 @@
 /* each topic opens with a dark rule and a display-face name, so it reads apart from its faint tool rows (Mike, 8 Nov: topics blended together) */
 .topic { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 20px; border-top: 2px solid var(--ink) }
 .pic { display: block; width: 132px; aspect-ratio: 1; border-radius: 10px; background: var(--ground); overflow: hidden }
-.pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s var(--ease) }
-.pic:hover img { transform: scale(1.04) }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block }
 .topicHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 4px }
 .topicName { font-family: var(--font-bebas), "Bebas Neue", sans-serif; font-weight: 400; font-size: 32px; letter-spacing: .03em; line-height: 1; margin: 0 }
 .topicName a { text-decoration: none }
@@ -141,7 +140,6 @@
     .areaHead { gap: 12px; margin-bottom: 24px }
     .areaCount { display: none }
 }
-@media (prefers-reduced-motion: reduce) { .pic img, .shot img { transition: none } .pic:hover img, .shot:hover img { transform: none } }
 
 /* what a history room is, before the nine cards: two columns, the full width of the shelf (29 Dec 2026) */
 .roomsIntro { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin: 1.6rem 0 2.2rem; }
@@ -151,6 +149,9 @@
 /* search sits at the very top, on the right (Mike, 29 Dec 2026) */
 .top { display: flex; justify-content: flex-end; padding-top: 18px }
 .top + .hero { padding-top: 22px }
+/* signed in, the bar has Search already (VisitorSearch.jsx) */
+:global(body:has([data-reader="member"])) .top { display: none }
+:global(body:has([data-reader="member"])) .top + .hero { padding-top: 56px }
 /* free to use now: six tools, three to a row */
 .freeList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px }
 .freeList a { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; text-decoration: none }
@@ -168,3 +169,6 @@
 .parts a { font-family: var(--font-bebas), "Bebas Neue", sans-serif; font-size: 32px; letter-spacing: .03em; line-height: 1.1 }
 .parts p { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-70); text-wrap: balance }
 @media (max-width: 760px) { .parts { grid-template-columns: 1fr } }
+
+/* the cookie strip sits on this white page, so it is white here too (1 Jan 2027) */
+:global(body):has(.page) { --mts-chrome-surface: #FFFFFF }

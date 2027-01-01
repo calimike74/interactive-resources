@@ -12,7 +12,7 @@ import { chapterUrl, kindOf, isHandsOn } from '@/lib/chapters';
 import { inOrder, sheetHref, pageHref } from '@/lib/workshop-benches';
 import RoomFilm from '@/components/explore/RoomFilm';
 import { MembersTag, MembersWord } from '@/components/lock/MembersLock';
-import CommandPalette from '@/components/CommandPalette';
+import VisitorSearch from '@/components/explore/VisitorSearch';
 import rooms from '@/lib/rooms.json';
 import s from './explore-home.module.css';
 
@@ -133,7 +133,7 @@ export default function ExploreHome() {
     return (
         <div className={s.page}>
             <main className={s.wrap}>
-                <div className={s.top}><CommandPalette /></div>
+                <VisitorSearch className={s.top} />
                 <header className={s.hero}>
                     <div>
                         <h1 className={`${s.display} ${s.title}`}>Work in the<br />studio yourself</h1>
@@ -155,7 +155,7 @@ export default function ExploreHome() {
 
                 {/* 29 Dec 2026 (Mike: "Why is this called Tools when this is on the Explore page? Is this yet another area?") */}
                 <section aria-labelledby="parts-h">
-                    <h2 id="parts-h" className={s.partsHead}>Three ways to explore</h2>
+                    <h2 id="parts-h" className={s.partsHead}>What&apos;s in Explore</h2>
                     <ul className={s.parts}>
                         <li>
                             <a href="#history">History rooms</a>

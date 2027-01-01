@@ -211,7 +211,7 @@ export default function CommandPalette() {
                     alignItems: 'center',
                     gap: spacing[2],
                     padding: `${spacing[1]} ${spacing[3]}`,
-                    background: t.bg.primary,
+                    background: '#fff',
                     border: `1px solid ${t.border.subtle}`,
                     borderRadius: borderRadius.full,
                     cursor: 'pointer',
@@ -219,15 +219,12 @@ export default function CommandPalette() {
                     fontSize: typography.size.sm,
                     fontFamily: typography.fontFamily,
                     transition: `all ${transitions.fast} ${transitions.easing}`,
-                    boxShadow: t.shadow.sm,
                 }}
                 onMouseEnter={e => {
                     e.currentTarget.style.borderColor = t.border.medium;
-                    e.currentTarget.style.boxShadow = t.shadow.md;
                 }}
                 onMouseLeave={e => {
                     e.currentTarget.style.borderColor = t.border.subtle;
-                    e.currentTarget.style.boxShadow = t.shadow.sm;
                 }}
             >
                 <SearchIcon size={14} />
