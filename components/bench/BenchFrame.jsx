@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import styles from './bench.module.css';
-import { benchSans, benchSerif } from './fonts';
+import { benchSans, benchTitle } from './fonts';
 import { BenchDrawer, DrawerHandle } from './BenchDrawer';
 import { DepthToggle, ModeToggle } from './BenchBits';
 import { memberSlugForLabel } from '@/lib/naming';
@@ -53,7 +53,7 @@ export default function BenchFrame({
     const onDrawer = useCallback((id, el) => { setDrawer(id); if (el) setOpener(el); }, []);
 
     return (
-        <div className={`${styles.scope} ${benchSans.variable} ${benchSerif.variable}`} data-bench-frame data-mode={mode} data-depth={depth} data-synthesis={synthesis ? 'true' : undefined}>
+        <div className={`${styles.scope} ${benchSans.variable} ${benchTitle.variable}`} data-bench-frame data-mode={mode} data-depth={depth} data-synthesis={synthesis ? 'true' : undefined}>
             <div className={styles.frame}>
                 <header className={styles.head}>
                     {back ? <a className={styles.back} href={back.href}>{back.label}</a> : null}

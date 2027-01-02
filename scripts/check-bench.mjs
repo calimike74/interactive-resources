@@ -14,7 +14,7 @@
 //   1. no vertical or horizontal page scroll, console does not overflow
 //   2. no site header above the bench, no site footer below it
 //   3. the plate is white, the stage is the dark panel, no cream, no status reds/greens
-//   4. sentences resolve to Manrope, the title to Playfair Display, labels to Manrope too
+//   4. sentences resolve to Manrope, the title to Bebas Neue, labels to Manrope too
 //      (Mike's Fonts-Try note, 21 Aug 2026); no coding font anywhere (Mike, 27 Nov 2026)
 //   5. no em-dash in rendered text; no "utilise"
 //   6. the drawer opens from its handle, closes on Escape, returns focus
@@ -287,7 +287,7 @@ for (const url of urls) {
         if (/\butilise/i.test(m.text)) fail(url, size, '"utilise" in rendered text');
         const fontNames = Object.keys(m.fonts).join(' | ');
         if (!/Manrope/i.test(fontNames)) fail(url, size, `sentence face is not Manrope (${fontNames.slice(0, 120)})`);
-        if (!/Playfair/i.test(fontNames)) fail(url, size, `title face is not Playfair Display (${fontNames.slice(0, 120)})`);
+        if (!/Bebas/i.test(fontNames)) fail(url, size, `title face is not Bebas Neue (${fontNames.slice(0, 120)})`);
         if (/JetBrains|Mono\b|monospace/i.test(fontNames)) fail(url, size, `a coding font is present (${fontNames.slice(0, 120)})`);
         if (/Hanken|Inter\b|Geist/i.test(fontNames)) fail(url, size, `a retired face is present (${fontNames.slice(0, 120)})`);
         if (/Space Mono/i.test(fontNames)) fail(url, size, 'Space Mono is present');
@@ -310,7 +310,7 @@ for (const url of urls) {
                 if (tr.width === 0) continue;
                 if (tr.right > er.right + 1 || tr.left < er.left - 1) out.spill.push(`"${node.nodeValue.trim().slice(0, 24)}" ${Math.round(tr.width)}px in a ${Math.round(er.width)}px box`);
             }
-            const begin = [...document.querySelectorAll('button')].find((b) => /Play the bench/.test(b.textContent));
+            const begin = [...document.querySelectorAll('button')].find((b) => /Start the tool/.test(b.textContent));
             if (begin) {
                 const span = begin.querySelector('span');
                 const small = begin.querySelector('small');
@@ -356,7 +356,7 @@ for (const url of urls) {
 
         // 8. audio only after a gesture
         const ctxBefore = await page.evaluate(() => window.__benchAudioContexts || 0);
-        const play = page.locator('button', { hasText: /Play the bench/ }).first();
+        const play = page.locator('button', { hasText: /Start the tool/ }).first();
         if (await play.count()) {
             await play.click();
             await page.waitForTimeout(800);
@@ -396,7 +396,7 @@ for (const url of urls) {
         }
 
         // 14. three levels, three jobs (27 Aug 2026)
-        const depthBtn = (label) => page.locator('[aria-label="What the bench does for you"] button', { hasText: new RegExp('^' + label + '$') });
+        const depthBtn = (label) => page.locator('[aria-label="What the tool does for you"] button', { hasText: new RegExp('^' + label + '$') });
         if (fx.presets && await depthBtn('Core').count()) {
             const sayText = () => page.evaluate(() => document.querySelector('[data-bench-frame] [data-depth]')?.textContent?.trim() || '');
             const preset = (name) => page.locator('[aria-label="Presets"] button', { hasText: name });
@@ -996,9 +996,9 @@ for (const url of urls) {
         const page = await newPage(PHONE, url);
         await page.goto(url, { waitUntil: 'networkidle' });
         await page.waitForSelector('[aria-label="Stage"] canvas', { timeout: 15000 });
-        const play = page.locator('button', { hasText: /Play the bench/ }).first();
+        const play = page.locator('button', { hasText: /Start the tool/ }).first();
         if (await play.count()) { await play.click(); await page.waitForTimeout(800); }
-        const depthBtn = (label) => page.locator('[aria-label="What the bench does for you"] button', { hasText: new RegExp('^' + label + '$') });
+        const depthBtn = (label) => page.locator('[aria-label="What the tool does for you"] button', { hasText: new RegExp('^' + label + '$') });
         const levels = (await depthBtn('Core').count()) ? ['Core', 'A-level', 'Extension'] : [null];
         const readClear = () => page.evaluate(() => {
             const stage = document.querySelector('[aria-label="Stage"]');

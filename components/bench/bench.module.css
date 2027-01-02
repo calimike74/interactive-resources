@@ -40,7 +40,7 @@
     --accent: var(--green);
     --accent-soft: var(--green-soft);
     --sans: var(--bench-sans), 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --serif: var(--bench-serif), 'Playfair Display', Georgia, serif;
+    --title: var(--bench-title), 'Bebas Neue', 'Arial Narrow', sans-serif;
     --radius: 10px;
     --head-h: 54px;
     --console-h: clamp(216px, 30vh, 250px);
@@ -110,10 +110,10 @@
     white-space: nowrap;
 }
 .title {
-    font-family: var(--serif);
-    font-weight: 600;
-    font-size: 22px;
-    letter-spacing: -0.01em;
+    font-family: var(--title);
+    font-weight: 400;
+    font-size: 27px;
+    letter-spacing: 0.01em;
     white-space: nowrap;
     line-height: 1;
 }
@@ -933,12 +933,12 @@ a.code:hover, a.code:focus-visible { text-decoration: underline; text-underline-
     color: var(--ink-2);
 }
 .drawerBody h2 {
-    font-family: var(--serif);
-    font-size: 22px;
-    font-weight: 600;
+    font-family: var(--title);
+    font-size: 27px;
+    font-weight: 400;
     color: var(--ink);
     margin: 0 0 8px;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.01em;
 }
 .drawerBody h3 {
     font-family: var(--sans);

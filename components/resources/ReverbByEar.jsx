@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import bench from '@/components/bench/bench.module.css';
 import styles from './reverb-by-ear.module.css';
-import { benchSans, benchSerif } from '@/components/bench/fonts';
+import { benchSans, benchTitle } from '@/components/bench/fonts';
 import { Legal } from '@/components/bench/BenchBits';
 import { useBenchAudio, glide } from '@/components/bench/useBenchAudio';
 import { buildReverbGraph, SOURCE_TRIM } from '@/components/resources/ReverbBench';
@@ -203,7 +203,7 @@ export default function ReverbByEar({ back }) {
     const shareHref = code ? `/reverb-by-ear?set=${code}${setNo > 1 ? `&n=${setNo}` : ''}` : '/reverb-by-ear';
 
     return (
-        <div className={`${bench.scope} ${benchSans.variable} ${benchSerif.variable} ${styles.scope}`}>
+        <div className={`${bench.scope} ${benchSans.variable} ${benchTitle.variable} ${styles.scope}`}>
             <div className={styles.page}>
                 <header className={styles.head}>
                     {back ? <a className={bench.back} href={back.href}>{back.label}</a> : null}

@@ -86,7 +86,7 @@ FREE = '<span class="tag free">Free</span>'
 # slug: name, spec, topic id here, topic name, learn slug, the Explore's address, shot, members-only Explore, free sheet, key words, lede,
 # what is on the sheet, and one way to run it (minutes from the teacher's note on the sheet's answers)
 X = {
-"eq-bench": dict(name="EQ bench", spec="1.11", topic="eq", tname="EQ", learn="eq-filters", url="/eq-bench", shot="n-eq", free=True, total=60,
+"eq-bench": dict(name="EQ tool", spec="1.11", topic="eq", tname="EQ", learn="eq-filters", url="/eq-bench", shot="n-eq", free=True, total=60,
   words="Gain, Frequency, Q, Shelf, Filter", lede="Real drums, an 808, a vocal and stabs through a real EQ. Clear the lows under a voice, turn lows down without losing them, find a problem and cut it, and make a telephone voice.",
   run=[(12, "Section 1: meet the EQ"), (24, "Sections 2 to 4: three moves for a mix"), (24, "Sections 5 to 7: telephone voice, draw it, too far")]),
 "modulation-pedals": dict(name="Modulation pedals", spec="1.12", topic="modulation", tname="Modulation", learn="modulation", url=WORK + "/pedals/", shot="n-ped", total=65,
